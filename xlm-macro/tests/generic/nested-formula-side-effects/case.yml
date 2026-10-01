@@ -1,0 +1,11 @@
+name: "nested-formula-side-effects"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_pass"
+  - "__xlmacro_nested_one"
+  - "__xlmacro_nested_two"
+  - "__xlmacro_nested_run"
+  - "__xlmacro_nested_count_fill"
+description: "Synthetic fixture covering benign FORMULA and RUN actions extracted from nested side-effect expressions."

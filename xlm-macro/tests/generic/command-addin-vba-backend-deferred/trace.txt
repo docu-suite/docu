@@ -1,0 +1,12 @@
+name: command-addin-vba-backend-deferred
+format: xls
+status: ok
+line_count: 7
+output:
+CELL:A1        , PartialEvaluation   , VBA.INSERT.FILE("module.bas")
+CELL:A2        , PartialEvaluation   , VBA.MAKE.ADDIN()
+CELL:A3        , PartialEvaluation   , MOVIE.COMMAND(1,1,1,1)
+CELL:A4        , HostAction          , ADDIN.MANAGER(1,"Analysis ToolPak")
+CELL:A5        , FullEvaluation      , Kernel32.GetTickCount
+CELL:A6        , FullEvaluation      , SET.NAME(__xlmacro_command_addin_vba_backend_deferred,true)
+CELL:A7        , End                 , HALT()

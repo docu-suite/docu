@@ -1,0 +1,11 @@
+name: "native-memory-emulator"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_native_memory"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering selected Kernel32 memory-staging emulation; disabled for Excel because native calls must not execute on the host."

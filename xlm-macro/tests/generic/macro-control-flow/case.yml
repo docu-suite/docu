@@ -1,0 +1,17 @@
+name: "macro-control-flow"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_wait_ms: 2500
+success_flags:
+  - "__xlmacro_false_if_after"
+  - "__xlmacro_true_if_branch"
+  - "__xlmacro_true_if_after"
+  - "__xlmacro_else_if_branch"
+  - "__xlmacro_true_if_skip_else_if"
+  - "__xlmacro_set_name_condition"
+  - "__xlmacro_blank_if_branch_fallthrough"
+  - "__xlmacro_on_time_name_target"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering macro IF, ELSE.IF, ELSE, END.IF, and ON.TIME branch control-flow variants."

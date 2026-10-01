@@ -1,0 +1,10 @@
+name: "text-byte-date-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_text_byte_date_handlers"
+  - "__xlmacro_unicode_text_handlers"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering byte text helpers, Unicode-aware text positions, full-width text conversion round trips, DATEVALUE, and classic ROMAN rendering."

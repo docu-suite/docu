@@ -1,0 +1,34 @@
+sheet XLM_REF_SELECT_FORMULA
+auto_open A15
+
+A15 =IF(AND(ROW(B12)=12,COLUMN(B12)=2,ROW()=15,ROW(ACTIVE.CELL())=15,COLUMN(ACTIVE.CELL())=1),GOTO(A17),GOTO(A100))
+A16 =HALT()
+A17 =SET.NAME("__xlmacro_reference_coordinates",TRUE)
+A18 =SELECT(C2)
+A19 =IF(AND(GET.CELL(5,ACTIVE.CELL())="END",LEN(ACTIVE.CELL())=3),GOTO(A22),GOTO(A100))
+A20 =HALT()
+A22 =SET.NAME("__xlmacro_active_cell_selection",TRUE)
+A23 =IF(AND(EXACT(GET.FORMULA(B4),"=1+1"),EXACT(GET.FORMULA(D4),""),GET.CELL(5,B6)="payload"),GOTO(A25),GOTO(A100))
+A24 =HALT()
+A25 =SET.NAME("__xlmacro_get_formula_reference",TRUE)
+A26 =SELECT(A1:B20,B12)
+A27 =IF(AND(ROW(ACTIVE.CELL())=12,COLUMN(ACTIVE.CELL())=2),GOTO(A29),GOTO(A100))
+A28 =HALT()
+A29 =SET.NAME("__xlmacro_select_second_reference",TRUE)
+A30 =WORKBOOK.SELECT("Data","Data")
+A31 =IF(EXACT(GET.FORMULA("R7C4"),"=SUM(A1:A2)"),GOTO(A33),GOTO(A100))
+A32 =HALT()
+A33 =SET.NAME("__xlmacro_cross_sheet_formula_lookup",TRUE)
+A34 =SELECT("R6C9")
+A35 =IF(AND(ROW(ACTIVE.CELL())=6,COLUMN(ACTIVE.CELL())=9),GOTO(A37),GOTO(A100))
+A36 =HALT()
+A37 =SET.NAME("__xlmacro_active_sheet_text_reference",TRUE)
+A38 =SET.NAME("__xlmacro_pass",TRUE)
+A39 =HALT()
+A100 =SET.NAME("__xlmacro_fail","reference selection/formula mismatch")
+A101 =HALT()
+worksheet_formula Data D7 =SUM(A1:A2)
+value B2 payload
+B4 =1+1
+B6 =B2
+value C2 END

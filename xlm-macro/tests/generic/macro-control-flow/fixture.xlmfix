@@ -1,0 +1,44 @@
+sheet XLM_IF_FLOW
+auto_open A1
+
+A1 =IF(FALSE)
+A2 =SET.NAME("__xlmacro_fail","false IF body executed")
+A3 =END.IF()
+A4 =SET.NAME("__xlmacro_false_if_after",TRUE)
+A5 =GOTO(R10C1)
+
+A10 =IF(TRUE)
+A11 =SET.NAME("__xlmacro_true_if_branch",TRUE)
+A12 =ELSE()
+A13 =SET.NAME("__xlmacro_fail","ELSE branch executed after true IF")
+A14 =END.IF()
+A15 =SET.NAME("__xlmacro_true_if_after",TRUE)
+A16 =GOTO(R20C1)
+
+A20 =IF(FALSE)
+A21 =SET.NAME("__xlmacro_fail","IF body executed before ELSE.IF")
+A22 =ELSE.IF(TRUE)
+A23 =SET.NAME("__xlmacro_else_if_branch",TRUE)
+A24 =ELSE()
+A25 =SET.NAME("__xlmacro_fail","ELSE branch executed after true ELSE.IF")
+A26 =END.IF()
+A27 =GOTO(R30C1)
+
+A30 =IF(TRUE)
+A31 =SET.NAME("__xlmacro_true_if_skip_else_if",TRUE)
+A32 =ELSE.IF(TRUE)
+A33 =SET.NAME("__xlmacro_fail","ELSE.IF branch executed after true IF")
+A34 =END.IF()
+A35 =IF(SET.NAME("truthy_name","ok"),GOTO(A37),GOTO(A50))
+A36 =HALT()
+A37 =SET.NAME("__xlmacro_set_name_condition",TRUE)
+A38 =IF(TRUE,,GOTO(A50))
+A39 =SET.NAME("__xlmacro_blank_if_branch_fallthrough",TRUE)
+A40 =ON.TIME(NOW()+"00:00:01","scheduled_target")
+A41 =RETURN()
+A50 =SET.NAME("__xlmacro_fail","SET.NAME condition evaluated false")
+A51 =HALT()
+
+name scheduled_target B1
+B1 =SET.NAME("__xlmacro_on_time_name_target",TRUE)
+B2 =HALT()

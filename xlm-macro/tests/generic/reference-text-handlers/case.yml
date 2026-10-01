@@ -1,0 +1,10 @@
+name: "reference-text-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_relref_roundtrip"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering live-compatible relative reference text conversion and dereference helpers."

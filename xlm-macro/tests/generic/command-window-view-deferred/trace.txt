@@ -1,0 +1,26 @@
+name: command-window-view-deferred
+format: xls
+status: ok
+line_count: 21
+output:
+CELL:A1        , PartialEvaluation   , WINDOW.MAXIMIZE()
+CELL:A2        , PartialEvaluation   , WINDOW.RESTORE()
+CELL:A3        , PartialEvaluation   , WINDOW.SIZE(600,400)
+CELL:A4        , PartialEvaluation   , ARRANGE.ALL()
+CELL:A5        , PartialEvaluation   , HLINE()
+CELL:A6        , PartialEvaluation   , HPAGE()
+CELL:A7        , PartialEvaluation   , HSCROLL()
+CELL:A8        , PartialEvaluation   , NEW.WINDOW()
+CELL:A9        , PartialEvaluation   , SPLIT()
+CELL:A10       , PartialEvaluation   , STANDARD.FONT("Arial",10)
+CELL:A11       , PartialEvaluation   , STANDARD.WIDTH(10)
+CELL:A12       , PartialEvaluation   , VLINE()
+CELL:A13       , PartialEvaluation   , VPAGE()
+CELL:A14       , PartialEvaluation   , VSCROLL(1)
+CELL:A15       , PartialEvaluation   , WINDOW.MINIMIZE()
+CELL:A16       , PartialEvaluation   , WINDOW.MOVE(1,1)
+CELL:A17       , PartialEvaluation   , DISPLAY(true)
+CELL:A18       , PartialEvaluation   , FULL.SCREEN(false)
+CELL:A19       , PartialEvaluation   , GRIDLINES(true)
+CELL:A20       , FullEvaluation      , SET.NAME(__xlmacro_command_window_view_deferred,true)
+CELL:A21       , End                 , HALT()

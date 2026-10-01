@@ -1,0 +1,19 @@
+﻿sheet XLM_DIALOG_PROPERTY_DEFERRED
+auto_open A1
+
+A1 =TEXT.BOX("xlmacro")
+A2 =PUSHBUTTON.PROPERTIES()
+A3 =SCROLLBAR.PROPERTIES()
+A4 =SET.DIALOG.DEFAULT(1)
+A5 =SET.DIALOG.FOCUS(1)
+A6 =CHECKBOX.PROPERTIES()
+A7 =EDITBOX.PROPERTIES()
+A8 =FUNCTION.WIZARD()
+A9 =INPUT("prompt","title","default",1,1,1,1)
+A10 =LABEL.PROPERTIES()
+A11 =LISTBOX.PROPERTIES()
+A12 =MENU.EDITOR()
+A13 =SET.NAME("__xlmacro_command_dialog_property_deferred",TRUE)
+A14 =HALT()
+A80 =SET.NAME("__xlmacro_fail","deferred command handler mismatch")
+A81 =HALT()

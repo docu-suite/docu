@@ -1,0 +1,11 @@
+﻿name: "command-formula-tracer-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-backend
+success_flags:
+  - "__xlmacro_command_formula_tracer_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred formula find/convert, tracer, parse, and formula-related command handlers; disabled for Excel because these commands depend on live formula UI/tracer state."

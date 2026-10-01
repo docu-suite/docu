@@ -1,0 +1,293 @@
+syntax = "proto2";
+
+package docu.trace;
+
+import "docu/common.proto";
+
+// Canonical schema for `trace.txt`.
+//
+// Text traces are analyst-facing renderings of this model. The model is shared
+// by single-engine traces (XLM, VBA source, VBA p-code) and unified document
+// traces that interleave DOC, XLM, VBA, VBA-PCODE, and WINRT records.
+//
+// References:
+// - [MS-XLS] / [MS-XLSB] Excel 4.0 macro sheets and formula execution.
+// - [MS-OVBA] VBA source modules and compiled p-code streams:
+//   https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ovba/
+// - [ECMA-376] OOXML package relationships that expose macro projects and
+//   embedded Office documents:
+//   https://ecma-international.org/publications-and-standards/standards/ecma-376/
+// - [MS-CFB] Office binary compound files:
+//   https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cfb/
+// - Win32 API documentation for WINRT `CallDLL` records.
+
+// A complete execution/deobfuscation trace for one document or macro surface.
+message Trace {
+  // Logical trace variant requested by a CLI/test.
+  required TraceKind kind = 1;
+  // Input file sha256 when the trace belongs to a concrete document sample.
+  optional string source_sha256 = 2;
+  // Optional human-readable source name, for example a fixture or file name.
+  optional string source_name = 3;
+  // Ordered trace records. Renderers must preserve order.
+  repeated TraceRecord records = 4;
+}
+
+// Trace scope.
+enum TraceKind {
+  TRACE_KIND_UNSPECIFIED = 0;
+  // Unified document trace with mixed DOC/XLM/VBA/VBA-PCODE/WINRT contexts.
+  TRACE_KIND_DOCUMENT = 1;
+  // Standalone Excel 4.0/XLM macro trace.
+  TRACE_KIND_XLM = 2;
+  // Standalone VBA source-macro trace.
+  TRACE_KIND_VBA = 3;
+  // Standalone compiled VBA p-code trace.
+  TRACE_KIND_VBA_PCODE = 4;
+}
+
+// One rendered trace row.
+message TraceRecord {
+  // Context rendered today as the first trace column, such as `XLM:A1`,
+  // `VBA:Module.bas:12::AutoOpen`, `VBA-PCode:ThisDocument:1597`, or `WINRT`.
+  required TraceContext context = 1;
+  // Shared status rendered today as the second trace column.
+  required TraceStatus status = 2;
+  // Analyst-facing text rendered today as the third trace column.
+  required string text = 3;
+  // Optional indentation level used by XLM branch/loop rendering.
+  optional uint32 indent = 4;
+  // Optional original raw status label when importing an old text-only row.
+  optional string raw_status = 5;
+  // Optional structured detail for known record families.
+  oneof detail {
+    DocumentLoad load = 10;
+    BranchDecision branch = 11;
+    UnresolvedValue unresolved = 12;
+    EnvironmentValue environment = 13;
+    HostAction host_action = 14;
+    WindowsRuntimeCall windows_call = 15;
+    InlineXlmBridge inline_xlm = 16;
+    RuntimeWarning warning = 17;
+  }
+}
+
+// Trace row status shared by all macro/runtime frontends.
+enum TraceStatus {
+  // Missing/invalid status. Real trace records should not use this value.
+  TRACE_STATUS_UNSPECIFIED = 0;
+  // Document or macro surface was opened, selected, or entered.
+  TRACE_STATUS_LOAD = 1;
+  // Expression/statement was evaluated to a concrete result or completed
+  // without unresolved inputs.
+  TRACE_STATUS_FULL_EVALUATION = 2;
+  // Expression/statement was evaluated as far as possible but still contains
+  // symbolic, unresolved, or deferred pieces.
+  TRACE_STATUS_PARTIAL_EVALUATION = 3;
+  // Branch/control-flow statement was encountered and the branch expression is
+  // shown, but execution has not necessarily collapsed to one concrete path.
+  TRACE_STATUS_BRANCHING = 4;
+  // Branch/control-flow statement was evaluated concretely and execution took a
+  // known path.
+  TRACE_STATUS_FULL_BRANCHING = 5;
+  // Macro requested a host-visible action such as shell execution, file I/O,
+  // native DLL call, dialog, or ExecuteExcel4Macro bridge.
+  TRACE_STATUS_HOST_ACTION = 6;
+  // VBA/p-code local procedure call was resolved as an internal call target
+  // rather than an external host action.
+  TRACE_STATUS_CALL_EVALUATION = 7;
+  // String variable/cell value was reconstructed or updated.
+  TRACE_STATUS_STRING_VALUE = 8;
+  // Non-string scalar, object, or binary value was reconstructed or updated.
+  TRACE_STATUS_VALUE = 9;
+  // Deterministic emulation returned a host/environment value such as date,
+  // workspace, user name, dialog result, or similar state.
+  TRACE_STATUS_ENV_EMULATION = 10;
+  // A value that should be available for full evaluation could not be resolved;
+  // the emulator continued with a symbolic name/value.
+  TRACE_STATUS_UNRESOLVED_VALUE = 11;
+  // Function arity, type/coercion, or documented semantic contract was violated.
+  TRACE_STATUS_SEMANTIC_VIOLATION = 12;
+  // External workbook/add-in/function reference was observed.
+  TRACE_STATUS_EXTERNAL_FUNCTION = 13;
+  // Shared Windows runtime layer logged a native DLL call after macro-level
+  // host action processing.
+  TRACE_STATUS_CALL_DLL = 14;
+  // Non-fatal parser/runtime warning, tolerant recovery note, or anomaly.
+  TRACE_STATUS_RUNTIME_WARNING = 15;
+  // Fatal or record-local error surfaced in the trace.
+  TRACE_STATUS_ERROR = 16;
+  // Known function/opcode/construct has no implemented evaluator/emulator path.
+  TRACE_STATUS_NOT_IMPLEMENTED = 17;
+  // Macro/control-flow execution ended.
+  TRACE_STATUS_END = 18;
+  // Record was intentionally skipped or suppressed by the emulator.
+  TRACE_STATUS_IGNORED = 19;
+  // VBA p-code instruction/lifted statement was rendered as decompiled source.
+  TRACE_STATUS_DECOMPILED = 20;
+  // VBA p-code declaration or source-level declaration was rendered.
+  TRACE_STATUS_DECLARATION = 21;
+  // Decoder metadata record, for example p-code module size/layout summary.
+  TRACE_STATUS_DECODE = 22;
+  // Workbook/document cell, range, form, or object data was read from the
+  // analyzed document itself rather than from the external host environment.
+  TRACE_STATUS_DOCUMENT_DATA = 23;
+  // Macro runtime selected an execution mode such as exact entrypoint,
+  // callgraph-inferred entrypoint, preview, or no-entrypoint.
+  TRACE_STATUS_EMULATION_FLOW = 24;
+}
+
+// Typed first-column context. Exactly one variant describes a record.
+message TraceContext {
+  oneof kind {
+    DocumentContext document = 1;
+    XlmContext xlm = 2;
+    VbaContext vba = 3;
+    VbaPcodeContext vba_pcode = 4;
+    WindowsRuntimeContext windows_runtime = 5;
+  }
+}
+
+// Document-level records such as load events and runtime warnings.
+message DocumentContext {
+  // Usually `document`; embedded documents use their recursive display name.
+  required string name = 1;
+}
+
+// Excel 4.0/XLM context. This covers workbook macro-sheet cells and inline XLM
+// formulas produced by VBA `ExecuteExcel4Macro`.
+message XlmContext {
+  // Macro sheet name when known. Existing compact traces may omit it.
+  optional string sheet = 1;
+  // A1-style cell address when the record belongs to a workbook cell.
+  optional string cell = 2;
+  // True for synthetic `XLM:inline` records produced from VBA host calls.
+  optional bool inline_formula = 3;
+}
+
+// VBA source-module context.
+message VbaContext {
+  // Module path/name, for example `ThisDocument.cls` or `Module1.bas`.
+  required string module = 1;
+  // One-based source line when known.
+  optional uint32 line = 2;
+  // Procedure/function/sub name when known.
+  optional string procedure = 3;
+}
+
+// Compiled VBA p-code context.
+message VbaPcodeContext {
+  // Module name from the VBA project.
+  required string module = 1;
+  // Decompiled/source-correlated line index used by the p-code frontend.
+  optional uint32 line = 2;
+  // Procedure name when the p-code control-flow model resolved it.
+  optional string procedure = 3;
+}
+
+// Shared Windows runtime context for DLL calls from XLM, VBA, or p-code.
+message WindowsRuntimeContext {
+  // Kept explicit so future non-Windows runtime bridges can coexist.
+  required string runtime = 1;
+}
+
+// Document load/open event.
+message DocumentLoad {
+  required docu.common.DocumentFormat format = 1;
+  required docu.common.ContainerKind container = 2;
+  optional string entry_point = 3;
+}
+
+// Branch/condition result extracted from source text when known.
+message BranchDecision {
+  required string expression = 1;
+  optional string rendered_value = 2;
+  optional bool boolean_value = 3;
+}
+
+// A value lookup that could not be concretely resolved before continuing with
+// symbolic text.
+message UnresolvedValue {
+  required string name = 1;
+  optional string expression = 2;
+  optional string reason = 3;
+}
+
+// Deterministic host/environment emulation record, for example NOW(),
+// GET.WORKSPACE(), Application.UserName, or similar host state.
+message EnvironmentValue {
+  required string expression = 1;
+  required string rendered_value = 2;
+}
+
+// Host-side action before optional lower-level runtime expansion.
+message HostAction {
+  // Rendered call/action text as it appears in trace.txt.
+  required string rendered = 1;
+  // Optional normalized action family.
+  optional HostActionKind kind = 2;
+}
+
+enum HostActionKind {
+  HOST_ACTION_KIND_UNSPECIFIED = 0;
+  HOST_ACTION_KIND_SHELL_EXECUTE = 1;
+  HOST_ACTION_KIND_FILE_IO = 2;
+  HOST_ACTION_KIND_DLL_CALL = 3;
+  HOST_ACTION_KIND_EXECUTE_EXCEL4_MACRO = 4;
+  HOST_ACTION_KIND_DIALOG = 5;
+}
+
+// WINRT DLL call record emitted after an XLM/VBA/p-code host action.
+message WindowsRuntimeCall {
+  required string module = 1;
+  required string procedure = 2;
+  repeated CallArgument arguments = 3;
+  required string rendered_return_value = 4;
+  required EvaluationCompleteness completeness = 5;
+}
+
+// One rendered call argument. Typed values are optional until individual
+// frontends are migrated away from text-only rendering.
+message CallArgument {
+  optional string name = 1;
+  required string rendered_value = 2;
+  optional TraceValue value = 3;
+}
+
+// Common scalar/binary value container for structured trace details.
+message TraceValue {
+  oneof kind {
+    string string_value = 1;
+    double number_value = 2;
+    bool boolean_value = 3;
+    BytesValue bytes_value = 4;
+    string symbolic_value = 5;
+  }
+}
+
+// Binary data is represented by hash/preview instead of inline bytes.
+message BytesValue {
+  required uint64 size = 1;
+  required string sha256 = 2;
+  optional string hex_preview = 3;
+}
+
+enum EvaluationCompleteness {
+  EVALUATION_COMPLETENESS_UNSPECIFIED = 0;
+  EVALUATION_COMPLETENESS_FULL = 1;
+  EVALUATION_COMPLETENESS_PARTIAL = 2;
+  EVALUATION_COMPLETENESS_ERROR = 3;
+}
+
+// Bridge record connecting a VBA ExecuteExcel4Macro host action to the inline
+// XLM formula trace emitted immediately after it.
+message InlineXlmBridge {
+  required string formula = 1;
+  optional bool fallback_rendering = 2;
+}
+
+// Runtime warning/anomaly emitted by a tolerant parser or emulator.
+message RuntimeWarning {
+  required string message = 1;
+  optional string code = 2;
+}

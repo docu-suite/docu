@@ -1,0 +1,10 @@
+name: "if-run-branch"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_pass"
+  - "__xlmacro_run_return_resumed"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering IF branch execution into RUN(cell) and RETURN continuation."

@@ -1,0 +1,4 @@
+description: "Synthetic VBA parser fixture covering exported UserForm designer nested properties and child controls."
+vba_check: false
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/export-method-vba-add-in-object-model"

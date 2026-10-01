@@ -1,0 +1,17 @@
+name: complex-handlers
+format: xls
+status: ok
+line_count: 12
+output:
+CELL:A1        , Branching           , IF(AND(EXACT(COMPLEX(3,4),"3+4i"),EXACT(COMPLEX(0,1),"i"),EXACT(COMPLEX(3,-1,"j"),"3-j")),GOTO(A3),GOTO(A20))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_COMPLEX!A3)
+CELL:A3        , Branching           , IF(AND(IMREAL("6-9i")=6,IMAGINARY("6-9i")=-9,IMABS("3+4i")=5,EXACT(IMCONJUGATE("3+4i"),"3-4i")),GOTO(A5),GOTO(A20))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_COMPLEX!A5)
+CELL:A5        , Branching           , IF(AND(EXACT(IMSUM("1+i","2+3i"),"3+4i"),EXACT(IMSUB("5+6i","2+i"),"3+5i"),EXACT(IMPRODUCT("1+i","1-i"),"2"),EXACT(IMDIV("3+4i","1-i"),"-0.5+3.5i")),GOTO(A7),GOTO(A20))
+CELL:A5        , FullEvaluation      , [TRUE] GOTO(XLM_COMPLEX!A7)
+CELL:A7        , Branching           , IF(AND(ROUND(IMARGUMENT("i"),6)=1.570796,EXACT(IMEXP("0"),"1"),EXACT(IMLN("1"),"0"),EXACT(IMLOG10("100"),"2"),EXACT(IMLOG2("8"),"3")),GOTO(A9),GOTO(A20))
+CELL:A7        , FullEvaluation      , [TRUE] GOTO(XLM_COMPLEX!A9)
+CELL:A9        , Branching           , IF(AND(EXACT(IMSIN("0"),"0"),EXACT(IMCOS("0"),"1"),ROUND(IMREAL(IMPOWER("1+i",2)),6)=0,IMAGINARY(IMPOWER("1+i",2))=2,ROUND(IMREAL(IMSQRT("-4")),6)=0,IMAGINARY(IMSQRT("-4"))=2),GOTO(A11),GOTO(A20))
+CELL:A9        , FullEvaluation      , [TRUE] GOTO(XLM_COMPLEX!A11)
+CELL:A11       , FullEvaluation      , SET.NAME(__xlmacro_complex_handlers,true)
+CELL:A12       , End                 , HALT()

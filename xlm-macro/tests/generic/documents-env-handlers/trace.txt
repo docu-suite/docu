@@ -1,0 +1,12 @@
+name: documents-env-handlers
+format: xls
+status: ok
+line_count: 7
+output:
+CELL:A1        , Branching           , IF(NOT(ISERROR(MATCH("WZTEMPLT.XLA",DOCUMENTS(3),0))),GOTO(A3),GOTO(A20))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_DOCUMENTS_ENV!A3)
+CELL:A3        , Branching           , IF(ISERROR(MATCH("missing.xla",DOCUMENTS(3),0)),GOTO(A5),GOTO(A20))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_DOCUMENTS_ENV!A5)
+CELL:A5        , FullEvaluation      , SET.NAME(__xlmacro_documents_environment,true)
+CELL:A6        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A7        , End                 , HALT()

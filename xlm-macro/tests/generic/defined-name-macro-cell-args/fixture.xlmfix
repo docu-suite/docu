@@ -1,0 +1,19 @@
+sheet XLM_DEFINED_ARGS
+auto_open A1
+name helper B1
+
+value C1 first
+value C2 second
+A1 =SET.NAME("payload",C1)
+A2 =SET.NAME("answer",helper(123,payload))
+A3 =SET.NAME("after",answer)
+A4 =IF(after=123,GOTO(R6C1),GOTO(R10C1))
+A5 =HALT()
+A6 =SET.NAME("__xlmacro_pass",TRUE)
+A7 =HALT()
+A10 =SET.NAME("__xlmacro_fail","argument return mismatch")
+A11 =HALT()
+B1 =ARGUMENT("n",1)
+B2 =ARGUMENT("ref",8)
+B3 =SET.NAME("next",ABSREF("R[1]C",ref))
+B4 =RETURN(n)

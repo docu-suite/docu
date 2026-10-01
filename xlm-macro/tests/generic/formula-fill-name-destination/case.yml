@@ -1,0 +1,7 @@
+name: "formula-fill-name-destination"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_pass"
+description: "Synthetic fixture covering FORMULA.FILL destinations resolved through defined cell-reference names."

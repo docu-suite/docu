@@ -1,0 +1,27 @@
+name: command-file-link-backend-deferred
+format: xls
+status: ok
+line_count: 22
+output:
+CELL:A1        , PartialEvaluation   , FIND.FILE()
+CELL:A2        , PartialEvaluation   , CHANGE.LINK("old.xls","new.xls",1)
+CELL:A3        , PartialEvaluation   , CONSOLIDATE()
+CELL:A4        , PartialEvaluation   , ROUTE.DOCUMENT()
+CELL:A5        , PartialEvaluation   , ROUTING.SLIP()
+CELL:A6        , PartialEvaluation   , SAVE.COPY.AS("copy.xls")
+CELL:A7        , PartialEvaluation   , SAVE.NEW.OBJECT()
+CELL:A8        , PartialEvaluation   , SAVE.TOOLBAR("Standard",1)
+CELL:A9        , PartialEvaluation   , SAVE.WORKBOOK()
+CELL:A10       , PartialEvaluation   , SAVE.WORKSPACE("workspace.xlw")
+CELL:A11       , PartialEvaluation   , SHARE()
+CELL:A12       , PartialEvaluation   , SHARE.NAME("xlmacro")
+CELL:A13       , PartialEvaluation   , SPELLING()
+CELL:A14       , PartialEvaluation   , SUBSCRIBE.TO("topic")
+CELL:A15       , PartialEvaluation   , UPDATE.LINK("book.xls",1)
+CELL:A16       , PartialEvaluation   , OPEN.LINKS()
+CELL:A17       , PartialEvaluation   , OPEN.TEXT("input.txt")
+CELL:A18       , PartialEvaluation   , SPELLING.CHECK("word","custom.dic",true)
+CELL:A19       , FullEvaluation      , C:\Users\user\Documents
+CELL:A20       , PartialEvaluation   , EDITION.OPTIONS()
+CELL:A21       , FullEvaluation      , SET.NAME(__xlmacro_command_file_link_backend_deferred,true)
+CELL:A22       , End                 , HALT()

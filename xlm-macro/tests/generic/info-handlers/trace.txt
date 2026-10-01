@@ -1,0 +1,13 @@
+name: info-handlers
+format: xls
+status: ok
+line_count: 8
+output:
+CELL:A1        , FullEvaluation      , FORMULA("SET.NAME(""caller_text"",REFTEXT(CALLER(),TRUE))",B1)
+CELL:A2        , FullEvaluation      , B1()
+CELL:B1        , FullEvaluation      , SET.NAME(caller_text,B1)
+CELL:B2        , FullEvaluation      , RETURN()
+CELL:A3        , Branching           , IF(EXACT(caller_text,"B1"),GOTO(A5),GOTO(A20))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_INFO!A5)
+CELL:A5        , FullEvaluation      , SET.NAME(__xlmacro_caller,true)
+CELL:A6        , End                 , HALT()

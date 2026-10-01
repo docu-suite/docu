@@ -1,0 +1,11 @@
+﻿name: "command-print-page-dialog-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_print_page_dialog_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred print, page setup, printer, print-area, and print-preview command handlers; disabled for Excel because these commands can display modal print/page prompts."

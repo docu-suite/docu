@@ -1,0 +1,13 @@
+description: "Synthetic VBA emulator fixture covering implicit Empty variants, IsEmpty, string + string concatenation, form-control host defaults, GetObject, and bang-member host actions."
+vba_check: true
+run_macros:
+  - "EmulatorSemanticsFixture.CheckEmulatorSemanticsFixture"
+success_flags:
+  - "__vbamacro_emulator_semantics_pass"
+fail_flags:
+  - "__vbamacro_emulator_semantics_fail"
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/declaring-variables"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/isempty-function"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-explicit-statement"
+  - "https://learn.microsoft.com/en-us/openspecs/microsoft_general_purpose_programming_languages/ms-vbal/"

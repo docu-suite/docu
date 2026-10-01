@@ -1,0 +1,11 @@
+name: inline-named-macro-return
+format: xls
+status: ok
+line_count: 6
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(acc,)
+CELL:A2        , FullEvaluation      , SET.NAME(acc,X)
+CELL:A3        , Branching           , IF(acc="X",GOTO(A5),GOTO(A8))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_INLINE_RETURN!A5)
+CELL:A5        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A6        , End                 , HALT()

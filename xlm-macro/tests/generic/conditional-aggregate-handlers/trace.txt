@@ -1,0 +1,13 @@
+name: conditional-aggregate-handlers
+format: xls
+status: ok
+line_count: 8
+output:
+CELL:A1        , Branching           , IF(AND(_xlfn.COUNTIFS(B10:B14,"Fruit",E10:E14,"East")=2,SUMIF(B10:B14,"Fruit",D10:D14)=30,_xlfn.AVERAGEIF(B10:B14,"Fruit",D10:D14)=10),GOTO(A3),GOTO(A40))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_COND_AGG!A3)
+CELL:A3        , Branching           , IF(AND(SUMIF(D10:D14,">10")=35,_xlfn.SUMIFS(D10:D14,B10:B14,"Fruit",E10:E14,"East")=25,_xlfn.AVERAGEIFS(D10:D14,B10:B14,"Fruit",E10:E14,"East")=12.5),GOTO(A5),GOTO(A40))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_COND_AGG!A5)
+CELL:A5        , Branching           , IF(AND(COUNTIF(B10:B14,"*ruit")=3,COUNTIF(D10:D14,"<>10")=4,_xlfn.COUNTIFS(D10:D14,">=10",E10:E14,"<>West")=2,COUNTIF(F10:G10,"Windows*")=1,COUNTIF(F10:G10,7)=1),GOTO(A7),GOTO(A40))
+CELL:A5        , FullEvaluation      , [TRUE] GOTO(XLM_COND_AGG!A7)
+CELL:A7        , FullEvaluation      , SET.NAME(__xlmacro_conditional_aggregates,true)
+CELL:A8        , End                 , HALT()

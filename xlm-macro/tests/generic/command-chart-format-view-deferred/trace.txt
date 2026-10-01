@@ -1,0 +1,21 @@
+name: command-chart-format-view-deferred
+format: xls
+status: ok
+line_count: 16
+output:
+CELL:A1        , PartialEvaluation   , FORMAT.AUTO(1)
+CELL:A2        , PartialEvaluation   , FORMAT.CHART(1)
+CELL:A3        , PartialEvaluation   , FORMAT.CHARTTYPE(1)
+CELL:A4        , PartialEvaluation   , FORMAT.LEGEND(1)
+CELL:A5        , PartialEvaluation   , FORMAT.MAIN(1)
+CELL:A6        , PartialEvaluation   , FORMAT.MOVE(1,1)
+CELL:A7        , PartialEvaluation   , FORMAT.OVERLAY(1)
+CELL:A8        , PartialEvaluation   , FORMAT.SHAPE(1)
+CELL:A9        , PartialEvaluation   , FORMAT.SIZE(1,1)
+CELL:A10       , PartialEvaluation   , SCALE(1)
+CELL:A11       , PartialEvaluation   , VIEW.3D(1)
+CELL:A12       , PartialEvaluation   , VIEW.DEFINE("xlmacro")
+CELL:A13       , PartialEvaluation   , VIEW.DELETE("xlmacro")
+CELL:A14       , PartialEvaluation   , VIEW.SHOW("xlmacro")
+CELL:A15       , FullEvaluation      , SET.NAME(__xlmacro_command_chart_format_view_deferred,true)
+CELL:A16       , End                 , HALT()

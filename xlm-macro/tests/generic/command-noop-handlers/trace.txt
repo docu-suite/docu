@@ -1,0 +1,18 @@
+name: command-noop-handlers
+format: xls
+status: ok
+line_count: 13
+output:
+CELL:A1        , PartialEvaluation   , VOLATILE(false)
+CELL:A2        , PartialEvaluation   , BEEP()
+CELL:A3        , PartialEvaluation   , CANCEL.COPY()
+CELL:A4        , HostAction          , WINDOW.TITLE("xlmacro fixture")
+CELL:A5        , PartialEvaluation   , ZOOM(100)
+CELL:A6        , PartialEvaluation   , ACTIVATE()
+CELL:A7        , PartialEvaluation   , ACTIVATE.NEXT()
+CELL:A8        , PartialEvaluation   , CALCULATE.DOCUMENT()
+CELL:A9        , PartialEvaluation   , FREEZE.PANES(false,0,0)
+CELL:A10       , PartialEvaluation   , CALCULATE.NOW()
+CELL:A11       , PartialEvaluation   , PRECISION(true)
+CELL:A12       , FullEvaluation      , SET.NAME(__xlmacro_command_noops,true)
+CELL:A13       , End                 , HALT()

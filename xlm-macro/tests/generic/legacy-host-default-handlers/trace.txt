@@ -1,0 +1,13 @@
+name: legacy-host-default-handlers
+format: xls
+status: ok
+line_count: 8
+output:
+CELL:A1        , Branching           , IF(AND(ISNA(DATESTRING(DATE(2020,1,2))),ISNA(NUMBERSTRING(123,1)),ISERROR(_xlfn.ROUNDBAHTDOWN(1.2)),ISERROR(_xlfn.ROUNDBAHTUP(1.2))),GOTO(A3),GOTO(A7))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_LEGACY_HOST!A3)
+CELL:A3        , Branching           , IF(AND(ISERROR(_xlfn.THAIDAYOFWEEK(DATE(2020,1,2))),ISERROR(_xlfn.THAIDIGIT(123)),ISERROR(_xlfn.THAIMONTHOFYEAR(DATE(2020,1,2))),ISERROR(_xlfn.THAINUMSOUND(123)),ISERROR(_xlfn.THAINUMSTRING(123)),ISERROR(_xlfn.THAISTRINGLENGTH("abc")),ISERROR(_xlfn.ISTHAIDIGIT("1")),ISERROR(_xlfn.THAIYEAR(DATE(2020,1,2)))),GOTO(A5),GOTO(A7))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_LEGACY_HOST!A5)
+CELL:A5        , Branching           , IF(AND(GET.CHART.ITEM(1,1,1)=0,ISNA(GET.MOVIE(1,1,1)),ISNA(NAMES(1,1,1)),RESULT(1)=FALSE,RESUME(1)=FALSE),GOTO(A9),GOTO(A7))
+CELL:A5        , FullEvaluation      , [TRUE] GOTO(XLM_LEGACY_HOST!A9)
+CELL:A9        , FullEvaluation      , SET.NAME(__xlmacro_legacy_host_default_handlers,true)
+CELL:A10       , End                 , HALT()

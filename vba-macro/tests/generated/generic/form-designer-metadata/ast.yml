@@ -1,0 +1,78 @@
+case: form-designer-metadata
+modules:
+- path: scripts/synthetic/DesignerMetadataForm.frm
+  ast:
+    items:
+    - type: form_designer
+      line: 1
+      version: '5.00'
+      root:
+        line: 2
+        class_name: '{C62A69F0-16DC-11CE-9E98-00AA00574A4F}'
+        name: DesignerMetadataForm
+        properties:
+        - line: 3
+          name: Caption
+          value: '"Designer metadata"'
+        - line: 4
+          name: Font
+          value: null
+          children:
+          - line: 5
+            name: Name
+            value: '"Calibri"'
+          - line: 6
+            name: Size
+            value: '9.75'
+          - line: 7
+            name: Charset
+            value: '0'
+        - line: 9
+          name: ClientHeight
+          value: '3015'
+        - line: 10
+          name: ClientWidth
+          value: '4560'
+        children:
+        - line: 11
+          class_name: MSForms.Label
+          name: CaptionLabel
+          properties:
+          - line: 12
+            name: Caption
+            value: '"Ready"'
+          - line: 13
+            name: Height
+            value: '240'
+          - line: 14
+            name: Left
+            value: '120'
+          - line: 15
+            name: Top
+            value: '120'
+          - line: 16
+            name: Width
+            value: '900'
+          children: []
+    - type: attribute
+      line: 19
+      name: VB_Name
+      value: '"DesignerMetadataForm"'
+    - type: attribute
+      line: 20
+      name: VB_GlobalNameSpace
+      value: 'False'
+    - type: attribute
+      line: 21
+      name: VB_Creatable
+      value: 'False'
+    - type: attribute
+      line: 22
+      name: VB_PredeclaredId
+      value: 'True'
+    - type: attribute
+      line: 23
+      name: VB_Exposed
+      value: 'False'
+    diagnostics: []
+  expressions: []

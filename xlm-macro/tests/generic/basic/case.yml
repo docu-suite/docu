@@ -1,0 +1,9 @@
+name: "basic"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering basic names, string concatenation, environment lookup, branching, and HALT."

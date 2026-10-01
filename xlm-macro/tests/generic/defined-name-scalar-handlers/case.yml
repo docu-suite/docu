@@ -1,0 +1,13 @@
+name: "defined-name-scalar-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_named_scalar_expression"
+  - "__xlmacro_set_name_text_builder"
+  - "__xlmacro_set_name_leading_equals_builder"
+  - "__xlmacro_define_name_scalar_formula"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering scalar defined-name values and text-building updates."

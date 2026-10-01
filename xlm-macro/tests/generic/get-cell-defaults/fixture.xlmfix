@@ -1,0 +1,40 @@
+sheet XLM_GET_CELL_DEFAULTS
+auto_open A1
+
+# BC42801 mirrors an absent-cell probe used by real obfuscated workbooks.
+A1 =SET.NAME("__xlmacro_gc_absent_8_value",GET.CELL(8,BC42801))
+A2 =SET.NAME("__xlmacro_gc_absent_17_value",GET.CELL(17,BC42801))
+A3 =SET.NAME("__xlmacro_gc_absent_19_value",GET.CELL(19,BC42801))
+A4 =SET.NAME("__xlmacro_gc_absent_24_value",GET.CELL(24,BC42801))
+A5 =SET.NAME("__xlmacro_gc_absent_38_value",GET.CELL(38,BC42801))
+A6 =SET.NAME("__xlmacro_gc_absent_50_value",GET.CELL(50,BC42801))
+
+A7 =IF(__xlmacro_gc_absent_8_value=1,GOTO(A9),GOTO(A80))
+A8 =HALT()
+A9 =SET.NAME("__xlmacro_get_cell_absent_8",TRUE)
+
+A10 =IF(__xlmacro_gc_absent_17_value=15,GOTO(A12),GOTO(A80))
+A11 =HALT()
+A12 =SET.NAME("__xlmacro_get_cell_absent_17",TRUE)
+
+A13 =IF(__xlmacro_gc_absent_19_value=11,GOTO(A15),GOTO(A80))
+A14 =HALT()
+A15 =SET.NAME("__xlmacro_get_cell_absent_19",TRUE)
+
+A16 =IF(__xlmacro_gc_absent_24_value=1,GOTO(A18),GOTO(A80))
+A17 =HALT()
+A18 =SET.NAME("__xlmacro_get_cell_absent_24",TRUE)
+
+A19 =IF(__xlmacro_gc_absent_38_value=0,GOTO(A21),GOTO(A80))
+A20 =HALT()
+A21 =SET.NAME("__xlmacro_get_cell_absent_38",TRUE)
+
+A22 =IF(__xlmacro_gc_absent_50_value=3,GOTO(A24),GOTO(A80))
+A23 =HALT()
+A24 =SET.NAME("__xlmacro_get_cell_absent_50",TRUE)
+
+A25 =SET.NAME("__xlmacro_pass",TRUE)
+A26 =HALT()
+
+A80 =SET.NAME("__xlmacro_fail","GET.CELL absent-cell default mismatch")
+A81 =HALT()

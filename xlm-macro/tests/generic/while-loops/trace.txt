@@ -1,0 +1,42 @@
+name: while-loops
+format: xls
+status: ok
+line_count: 37
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(flag_false,0)
+CELL:A2        , FullEvaluation      , WHILE(flag_false) -> [0]
+CELL:A7        , FullEvaluation      , SET.NAME(__xlmacro_while_false_after,true)
+CELL:A8        , FullEvaluation      , GOTO(XLM_WHILE_FLOW!A20)
+CELL:A20       , FullEvaluation      , SET.NAME(flag_reference,B1)
+CELL:A21       , FullEvaluation      , WHILE(flag_reference<>"done") -> [true]
+CELL:A22       , FullEvaluation      , 	SET.NAME(flag_reference,B2)
+CELL:A23       , FullEvaluation      , NEXT
+CELL:A21       , FullEvaluation      , WHILE(flag_reference<>"done") -> [true]
+CELL:A22       , FullEvaluation      , 	SET.NAME(flag_reference,B3)
+CELL:A23       , FullEvaluation      , NEXT
+CELL:A21       , FullEvaluation      , WHILE(flag_reference<>"done") -> [false]
+CELL:A24       , FullEvaluation      , SET.NAME(__xlmacro_while_reference,true)
+CELL:A25       , FullEvaluation      , GOTO(XLM_WHILE_FLOW!A40)
+CELL:A40       , FullEvaluation      , SELECT(C1)
+CELL:A41       , FullEvaluation      , WHILE(GET.CELL(5,ACTIVE.CELL())<>"END") -> [true]
+CELL:A42       , FullEvaluation      , 	SELECT(,"R[1]C")
+CELL:A43       , FullEvaluation      , NEXT
+CELL:A41       , FullEvaluation      , WHILE(GET.CELL(5,ACTIVE.CELL())<>"END") -> [true]
+CELL:A42       , FullEvaluation      , 	SELECT(,"R[1]C")
+CELL:A43       , FullEvaluation      , NEXT
+CELL:A41       , FullEvaluation      , WHILE(GET.CELL(5,ACTIVE.CELL())<>"END") -> [false]
+CELL:A44       , FullEvaluation      , SET.NAME(__xlmacro_while_active_cell,true)
+CELL:A45       , FullEvaluation      , GOTO(XLM_WHILE_FLOW!A50)
+CELL:A50       , FullEvaluation      , SELECT(D1)
+CELL:A51       , FullEvaluation      , WHILE(LEN(ACTIVE.CELL())>0) -> [true]
+CELL:A52       , FullEvaluation      , 	SELECT(,"R[1]C")
+CELL:A53       , FullEvaluation      , NEXT
+CELL:A51       , FullEvaluation      , WHILE(LEN(ACTIVE.CELL())>0) -> [false]
+CELL:A54       , FullEvaluation      , SET.NAME(__xlmacro_while_active_blank,true)
+CELL:A55       , FullEvaluation      , GOTO(XLM_WHILE_FLOW!A60)
+CELL:A60       , FullEvaluation      , SELECT(B2)
+CELL:A61       , FullEvaluation      , SET.NAME(selection_seen,again)
+CELL:A62       , Branching           , IF(EXACT(selection_seen,"again"),GOTO(A64),GOTO(A70))
+CELL:A62       , FullEvaluation      , [TRUE] GOTO(XLM_WHILE_FLOW!A64)
+CELL:A64       , FullEvaluation      , SET.NAME(__xlmacro_selection_reference,true)
+CELL:A65       , End                 , HALT()

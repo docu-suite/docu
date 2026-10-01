@@ -1,0 +1,11 @@
+name: "matrix-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: excel-incompatible
+description: "Synthetic fixture covering documented array-shape matrix function handlers with range-backed numeric inputs; disabled for Excel because array-returning worksheet functions do not execute as scalar macro-sheet checks on this host."
+success_flags:
+  - "__xlmacro_matrix_handlers"
+fail_flags:
+  - "__xlmacro_fail"

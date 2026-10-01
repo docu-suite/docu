@@ -1,0 +1,57 @@
+sheet XLM_LOOKUP
+auto_open A1
+
+value B1 key1
+value C1 one
+value B2 key2
+value C2 two
+value E1 key1
+value F1 key2
+value E2 upper-one
+value F2 upper-two
+value K1 1
+value K2 5
+value K3 10
+value L1 low
+value L2 mid
+value L3 high
+value M1 low
+blank M2
+value M3 high
+value K82 header
+blank K83
+value K85 payload
+
+A1 =SET.NAME("vhit",VLOOKUP("key2",B1:C2,2,FALSE))
+A2 =IF(EXACT(vhit,"two"),GOTO(R4C1),GOTO(R20C1))
+A3 =HALT()
+A4 =SET.NAME("__xlmacro_vlookup_exact",TRUE)
+A5 =SET.NAME("hhit",HLOOKUP("key2",E1:F2,2,FALSE))
+A6 =IF(EXACT(hhit,"upper-two"),GOTO(R8C1),GOTO(R20C1))
+A7 =HALT()
+A8 =SET.NAME("__xlmacro_hlookup_exact",TRUE)
+A9 =SET.NAME("lhit",LOOKUP(8,K1:K3,L1:L3))
+A10 =IF(EXACT(lhit,"mid"),GOTO(R12C1),GOTO(R20C1))
+A11 =HALT()
+A12 =SET.NAME("__xlmacro_lookup_vector",TRUE)
+A13 =IF(EXACT(INDEX(R1C2:R2C3,2,2),"two"),GOTO(R15C1),GOTO(R40C1))
+A14 =HALT()
+A15 =SET.NAME("__xlmacro_index_range_intersection",TRUE)
+A16 =IF(AND(SUM(INDEX(R1C11:R3C12,0,1))=16,COUNTA(INDEX(R1C11:R3C12,2,0))=2,ISERROR(INDEX(R1C2:R2C3,3,1))),GOTO(R18C1),GOTO(R40C1))
+A17 =HALT()
+A18 =SET.NAME("__xlmacro_index_range_references",TRUE)
+A19 =SET.NAME("hwild",HLOOKUP("*",K82:K91,2,FALSE))
+A20 =IF(hwild=0,GOTO(R22C1),GOTO(R40C1))
+A21 =HALT()
+A22 =SET.NAME("__xlmacro_hlookup_wildcard_exact_blank",TRUE)
+A23 =SET.NAME("vblank",VLOOKUP("header",K82:L91,2,FALSE))
+A24 =IF(vblank=0,GOTO(R26C1),GOTO(R40C1))
+A25 =HALT()
+A26 =SET.NAME("__xlmacro_vlookup_blank_result",TRUE)
+A27 =SET.NAME("lblank",LOOKUP(8,K1:K3,M1:M3))
+A28 =IF(lblank=0,GOTO(R30C1),GOTO(R40C1))
+A29 =HALT()
+A30 =SET.NAME("__xlmacro_lookup_blank_result",TRUE)
+A31 =HALT()
+A40 =SET.NAME("__xlmacro_fail","lookup handler mismatch")
+A41 =HALT()

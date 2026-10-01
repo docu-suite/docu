@@ -1,0 +1,11 @@
+﻿name: "command-workbook-structure-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_workbook_structure_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred workbook, workspace, workgroup, and sheet-structure command handlers; disabled for Excel because these commands create, move, hide, or protect workbook state."

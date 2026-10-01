@@ -1,0 +1,12 @@
+name: "file-size-loop-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+success_flags:
+  - "__xlmacro_file_size_loop"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering lightweight simulated FSIZE-driven WHILE progress; disabled for Excel because it depends on emulator-owned file contents."

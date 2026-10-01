@@ -1,0 +1,12 @@
+sheet XLM_DOCUMENTS_ENV
+auto_open A1
+
+A1 =IF(NOT(ISERROR(MATCH("WZTEMPLT.XLA",DOCUMENTS(3),0))),GOTO(A3),GOTO(A20))
+A2 =HALT()
+A3 =IF(ISERROR(MATCH("missing.xla",DOCUMENTS(3),0)),GOTO(A5),GOTO(A20))
+A4 =HALT()
+A5 =SET.NAME("__xlmacro_documents_environment",TRUE)
+A6 =SET.NAME("__xlmacro_pass",TRUE)
+A7 =HALT()
+A20 =SET.NAME("__xlmacro_fail","documents environment mismatch")
+A21 =HALT()

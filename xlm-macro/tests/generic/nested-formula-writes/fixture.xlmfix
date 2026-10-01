@@ -1,0 +1,8 @@
+sheet XLM_FORMULA
+auto_open A1
+
+A1 =FORMULA("=SET.NAME(""__xlmacro_written"",TRUE)",B1)=FORMULA("done",C1)
+A2 =B1()
+A3 =SET.NAME("__xlmacro_pass",TRUE)
+A4 =HALT()
+B2 =RETURN()

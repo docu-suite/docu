@@ -1,0 +1,51 @@
+[package]
+name = "docu"
+version = "0.1.0"
+description = "CLI suite for static inspection and deterministic emulation of Microsoft Office documents"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+base64.workspace = true
+chrono.workspace = true
+clap.workspace = true
+docu-core = { version = "0.1.0", path = "../docu-core" }
+docu-win-rt = { version = "0.1.0", path = "../docu-win-rt" }
+flate2.workspace = true
+indicatif.workspace = true
+md-5.workspace = true
+roxmltree.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+sha2.workspace = true
+vba-pcode = { version = "0.1.0", path = "../vba-pcode" }
+vba-macro = { version = "0.1.0", path = "../vba-macro" }
+xlm-macro = { version = "0.1.0", path = "../xlm-macro" }
+zip.workspace = true
+
+[[bin]]
+name = "docu-xlm"
+path = "src/main.rs"
+
+[[bin]]
+name = "docu"
+path = "src/bin/docu.rs"
+
+[[bin]]
+name = "docu-crypto"
+path = "src/bin/docu_crypto.rs"
+
+[[bin]]
+name = "docu-vba"
+path = "src/bin/docu_vba.rs"
+
+[[bin]]
+name = "docu-emul"
+path = "src/bin/docu_emul.rs"
+
+[[bin]]
+name = "docu-file"
+path = "src/bin/docu_file.rs"

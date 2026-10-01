@@ -1,0 +1,13 @@
+name: nested-macro-cell-call
+format: xls
+status: ok
+line_count: 8
+output:
+CELL:A1        , FullEvaluation      , B1()
+CELL:A1        , FullEvaluation      , false
+CELL:B1        , FullEvaluation      , C1()
+CELL:B1        , FullEvaluation      , true
+CELL:C1        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:C2        , FullEvaluation      , RETURN()
+CELL:B2        , FullEvaluation      , RETURN()
+CELL:A2        , End                 , HALT()

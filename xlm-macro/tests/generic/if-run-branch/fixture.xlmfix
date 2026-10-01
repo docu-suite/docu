@@ -1,0 +1,8 @@
+sheet XLM_IF_RUN
+auto_open A1
+
+A1 =IF(FALSE,,RUN(B1))
+A2 =SET.NAME("__xlmacro_run_return_resumed",TRUE)
+A3 =HALT()
+B1 =SET.NAME("__xlmacro_pass",TRUE)
+B2 =RETURN()

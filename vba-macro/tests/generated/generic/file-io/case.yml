@@ -1,0 +1,14 @@
+description: "Synthetic VBA parser fixture covering file I/O statements and file locking forms."
+vba_check: true
+run_macros:
+  - "FileIoFixture.CheckFileIoFixture"
+success_flags:
+  - "__vbamacro_file_io_pass"
+fail_flags:
+  - "__vbamacro_file_io_fail"
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/open-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/writestatement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/printstatement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/line-inputstatement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lock-unlock-statements"

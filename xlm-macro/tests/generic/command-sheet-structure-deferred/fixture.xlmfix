@@ -1,0 +1,22 @@
+﻿sheet XLM_SHEET_STRUCTURE_DEFERRED
+auto_open A1
+
+A1 =ROW.HEIGHT(15,1,1,FALSE)
+A2 =SET.PAGE.BREAK()
+A3 =REMOVE.PAGE.BREAK()
+A4 =GROUP()
+A5 =MERGE.STYLES()
+A6 =MOVE.BRK()
+A7 =OUTLINE()
+A8 =UNGROUP()
+A9 =UNGROUP.SHEETS()
+A10 =SHEET.BACKGROUND("background.bmp")
+A11 =TABLE()
+A12 =TEXT.TO.COLUMNS()
+A13 =AUTO.OUTLINE()
+A14 =CREATE.NAMES(1,1,1,1)
+A15 =INSERTDATATABLE()
+A16 =SET.NAME("__xlmacro_command_sheet_structure_deferred",TRUE)
+A17 =HALT()
+A80 =SET.NAME("__xlmacro_fail","deferred command handler mismatch")
+A81 =HALT()

@@ -1,0 +1,15 @@
+name: "file-read-delete-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+success_flags:
+  - "__xlmacro_fread_unknown_empty"
+  - "__xlmacro_fclose"
+  - "__xlmacro_file_delete_clears_size"
+  - "__xlmacro_fread_known_content"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering lightweight simulated FREAD, FPOS, FCLOSE, and FILE.DELETE state; disabled for Excel because it depends on emulator-owned file contents."

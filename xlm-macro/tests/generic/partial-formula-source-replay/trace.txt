@@ -1,0 +1,13 @@
+name: partial-formula-source-replay
+format: xls
+status: ok
+flags:
+  - anomaly
+warnings:
+  - 'anomaly: installing concrete FORMULA source despite partial source status'
+line_count: 4
+output:
+CELL:A1        , ExternalFunction    , external-function: UNKNOWNPAD(args=1) is declared by workbook external-name metadata; using generic argument-list evaluation
+CELL:A1        , PartialEvaluation   , FORMULA.FILL("=A" & UNKNOWNPAD(999) & "Z",B1)
+CELL:A2        , PartialEvaluation   , FORMULA.FILL("=A" & UNKNOWNPAD(999) & "ZQ",C1)
+CELL:A3        , End                 , HALT()

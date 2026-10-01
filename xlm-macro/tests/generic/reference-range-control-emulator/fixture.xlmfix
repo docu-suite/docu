@@ -1,0 +1,22 @@
+sheet XLM_REF_RANGE_CONTROL
+auto_open A1
+
+A1 =IF(AND(ROW(OFFSET(area,1,2,1,1))=5,COLUMN(OFFSET(area,1,2,1,1))=7),GOTO(A3),GOTO(A80))
+A2 =HALT()
+A3 =SET.NAME("__xlmacro_range_offset_reference",TRUE)
+A4 =GOTO(jump_target)
+A5 =RUN(run_target)
+A6 =IF(AND(__xlmacro_goto_range_target,__xlmacro_run_range_target),GOTO(A8),GOTO(A80))
+A7 =HALT()
+A8 =SET.NAME("__xlmacro_range_control_targets",TRUE)
+A9 =SET.NAME("__xlmacro_pass",TRUE)
+A10 =HALT()
+A80 =SET.NAME("__xlmacro_fail","reference range/sheet mismatch")
+A81 =HALT()
+name_range area E4:I4
+name_range jump_target B20:B22
+name_range run_target B24:B26
+B20 =SET.NAME("__xlmacro_goto_range_target",TRUE)
+B21 =GOTO(A5)
+B24 =SET.NAME("__xlmacro_run_range_target",TRUE)
+B25 =RETURN()

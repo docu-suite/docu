@@ -1,0 +1,22 @@
+name: database-handlers
+format: xls
+status: ok
+line_count: 17
+output:
+CELL:A1        , Branching           , IF(AND(DCOUNT(A20:D24,"Score",F20:G22)=2,DCOUNTA(A20:D24,"Name",F20:G22)=2),GOTO(A3),GOTO(A40))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_DATABASE!A3)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_database_count,true)
+CELL:A4        , Branching           , IF(AND(DSUM(A20:D24,"Score",F20:G22)=50,DAVERAGE(A20:D24,"Score",F20:G22)=25),GOTO(A6),GOTO(A40))
+CELL:A4        , FullEvaluation      , [TRUE] GOTO(XLM_DATABASE!A6)
+CELL:A6        , FullEvaluation      , SET.NAME(__xlmacro_database_sum_average,true)
+CELL:A7        , Branching           , IF(AND(DMAX(A20:D24,"Score",F20:G22)=30,DMIN(A20:D24,"Score",F20:G22)=20,DPRODUCT(A20:D24,"Qty",F20:G22)=12),GOTO(A9),GOTO(A40))
+CELL:A7        , FullEvaluation      , [TRUE] GOTO(XLM_DATABASE!A9)
+CELL:A9        , FullEvaluation      , SET.NAME(__xlmacro_database_minmax_product,true)
+CELL:A10       , Branching           , IF(AND(ROUND(DSTDEV(A20:D24,"Score",F20:G22),6)=7.071068,DSTDEVP(A20:D24,"Score",F20:G22)=5,DVAR(A20:D24,"Score",F20:G22)=50,DVARP(A20:D24,"Score",F20:G22)=25),GOTO(A12),GOTO(A40))
+CELL:A10       , FullEvaluation      , [TRUE] GOTO(XLM_DATABASE!A12)
+CELL:A12       , FullEvaluation      , SET.NAME(__xlmacro_database_variance,true)
+CELL:A13       , Branching           , IF(AND(DGET(A20:D24,"Name",J20:K21)="Cat",DSUM(A20:D24,3,J20:K21)=30),GOTO(A15),GOTO(A40))
+CELL:A13       , FullEvaluation      , [TRUE] GOTO(XLM_DATABASE!A15)
+CELL:A15       , FullEvaluation      , SET.NAME(__xlmacro_database_get,true)
+CELL:A16       , FullEvaluation      , SET.NAME(__xlmacro_database_handlers,true)
+CELL:A17       , End                 , HALT()

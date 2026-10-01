@@ -1,0 +1,7 @@
+sheet XLM_COMMAND_CELL_ARGS
+auto_open A1
+
+A1 =EXEC(B1)
+A2 =SET.NAME("__xlmacro_pass",TRUE)
+A3 =HALT()
+B1 =CONCATENATE("cmd ","/c echo ","xlmacro")

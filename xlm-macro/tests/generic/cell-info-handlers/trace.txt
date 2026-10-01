@@ -1,0 +1,20 @@
+name: cell-info-handlers
+format: xls
+status: ok
+line_count: 15
+output:
+CELL:A1        , FullEvaluation      , SELECT(B1)
+CELL:A2        , FullEvaluation      , SET.NAME(implicit_contents,alpha)
+CELL:A3        , Branching           , IF(EXACT(implicit_contents,"alpha"),GOTO(A5),GOTO(A40))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_CELL_INFO!A5)
+CELL:A5        , FullEvaluation      , SET.NAME(__xlmacro_cell_implicit_contents,true)
+CELL:A6        , FullEvaluation      , SET.NAME(explicit_contents,beta)
+CELL:A7        , Branching           , IF(EXACT(explicit_contents,"beta"),GOTO(A9),GOTO(A40))
+CELL:A7        , FullEvaluation      , [TRUE] GOTO(XLM_CELL_INFO!A9)
+CELL:A9        , FullEvaluation      , SET.NAME(__xlmacro_cell_explicit_contents,true)
+CELL:A10       , FullEvaluation      , SET.NAME(areas_selected,1)
+CELL:A11       , Branching           , IF(areas_selected=1,GOTO(A13),GOTO(A40))
+CELL:A11       , FullEvaluation      , [TRUE] GOTO(XLM_CELL_INFO!A13)
+CELL:A13       , FullEvaluation      , SET.NAME(__xlmacro_areas_selection,true)
+CELL:A14       , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A15       , End                 , HALT()

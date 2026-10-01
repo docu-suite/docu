@@ -1,0 +1,11 @@
+﻿name: "command-filter-sort-edit-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_filter_sort_edit_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred edit, filter, sort, clear, delete, and insert command handlers; disabled for Excel because these commands mutate workbook data ranges."

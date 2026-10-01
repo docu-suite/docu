@@ -1,0 +1,11 @@
+﻿name: "command-clipboard-fill-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_clipboard_fill_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred clipboard, paste, fill, duplicate, and move command handlers; disabled for Excel because these commands mutate workbook selection/sheet contents."

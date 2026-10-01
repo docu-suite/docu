@@ -1,0 +1,11 @@
+﻿name: "command-mail-web-backend-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_mail_web_backend_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred mail, web query, publish, post, and send-mail backend command handlers; disabled for Excel because these commands use external mail/web integrations."

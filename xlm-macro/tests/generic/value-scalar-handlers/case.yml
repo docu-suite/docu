@@ -1,0 +1,10 @@
+name: "value-scalar-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_value_scalars"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering live-compatible VALUE numeric string coercion."

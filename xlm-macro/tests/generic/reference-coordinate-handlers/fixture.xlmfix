@@ -1,0 +1,10 @@
+sheet XLM_REF_COORDS
+auto_open A1
+
+A1 =IF(AND(ROW(R12C2)=12,COLUMN(R12C2)=2,ROW()=1,COLUMN()=1),GOTO(R3C1),GOTO(R20C1))
+A2 =HALT()
+A3 =SET.NAME("__xlmacro_row_column_refs",TRUE)
+A4 =SET.NAME("__xlmacro_pass",TRUE)
+A5 =HALT()
+A20 =SET.NAME("__xlmacro_fail","ROW/COLUMN reference helper mismatch")
+A21 =HALT()

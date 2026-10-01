@@ -1,0 +1,7 @@
+sheet XLM_FILL
+auto_open A1
+
+A1 =SET.NAME("dst",B1)
+A2 =FORMULA.FILL("payload",dst)
+A3 =SET.NAME("__xlmacro_pass",TRUE)
+A4 =HALT()

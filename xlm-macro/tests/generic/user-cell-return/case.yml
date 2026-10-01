@@ -1,0 +1,8 @@
+name: "user-cell-return"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+interactive: true
+success_flags:
+  - "__xlmacro_after"
+description: "Synthetic fixture covering User(cell) macro calls returning to the following caller formula."

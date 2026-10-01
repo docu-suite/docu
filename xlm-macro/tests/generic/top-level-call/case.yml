@@ -1,0 +1,9 @@
+name: "top-level-call"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_pass"
+description: "Synthetic fixture covering top-level CALL output without duplicate side-effect emission; disabled for Excel because native calls must not run."

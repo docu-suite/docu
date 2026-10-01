@@ -1,0 +1,7 @@
+description: "Synthetic VBA emulator-only fixture covering host collection actions that should be traced without executing Office I/O."
+vba_check: false
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/api/word.documents.open"
+  - "https://learn.microsoft.com/en-us/office/vba/api/excel.workbooks.open"
+emulator_entrypoints:
+  - "AutoOpen"

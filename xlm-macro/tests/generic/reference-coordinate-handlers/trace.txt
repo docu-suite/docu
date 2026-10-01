@@ -1,0 +1,10 @@
+name: reference-coordinate-handlers
+format: xls
+status: ok
+line_count: 5
+output:
+CELL:A1        , Branching           , IF(AND(ROW(B12)=12,COLUMN(B12)=2,ROW()=1,COLUMN()=1),GOTO(A3),GOTO(A20))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_REF_COORDS!A3)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_row_column_refs,true)
+CELL:A4        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A5        , End                 , HALT()

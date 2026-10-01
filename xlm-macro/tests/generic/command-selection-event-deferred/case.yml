@@ -1,0 +1,11 @@
+﻿name: "command-selection-event-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-backend
+success_flags:
+  - "__xlmacro_command_selection_event_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred selection, event-hook, navigation, and scheduling command handlers; disabled for Excel because these commands depend on live host selection/event state."

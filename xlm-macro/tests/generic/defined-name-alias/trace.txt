@@ -1,0 +1,21 @@
+name: defined-name-alias
+format: xls
+status: ok
+line_count: 16
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(alias_target,B1)
+CELL:A2        , FullEvaluation      , alias_target()
+CELL:B1        , FullEvaluation      , SET.NAME(__xlmacro_alias_target,true)
+CELL:B2        , FullEvaluation      , RETURN()
+CELL:A3        , FullEvaluation      , SET.NAME(tzdshgqzjltszp,C1)
+CELL:A4        , FullEvaluation      , TZdSHgqZjLTSZP()
+CELL:C1        , FullEvaluation      , SET.NAME(__xlmacro_mixed_case_alias,true)
+CELL:C2        , FullEvaluation      , RETURN()
+CELL:A5        , Branching           , IF(ISERROR(GET.NAME("Auto_Open")),GOTO(A20),GOTO(A8))
+CELL:A5        , FullEvaluation      , [FALSE] GOTO(XLM_ALIAS!A8)
+CELL:A8        , FullEvaluation      , DELETE.NAME(auto_open)
+CELL:A9        , Branching           , IF(ISERROR(GET.NAME("Auto_Open")),GOTO(A11),GOTO(A20))
+CELL:A9        , FullEvaluation      , [TRUE] GOTO(XLM_ALIAS!A11)
+CELL:A11       , FullEvaluation      , SET.NAME(__xlmacro_delete_name,true)
+CELL:A12       , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A13       , End                 , HALT()

@@ -1,0 +1,15 @@
+name: "get-cell-defaults"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_get_cell_absent_8"
+  - "__xlmacro_get_cell_absent_17"
+  - "__xlmacro_get_cell_absent_19"
+  - "__xlmacro_get_cell_absent_24"
+  - "__xlmacro_get_cell_absent_38"
+  - "__xlmacro_get_cell_absent_50"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering GET.CELL defaults for absent cells."

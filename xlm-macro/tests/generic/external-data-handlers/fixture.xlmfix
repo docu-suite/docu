@@ -1,0 +1,9 @@
+sheet XLM_EXTERNAL
+auto_open A1
+
+A1 =IF(AND(ISNA(CUBEVALUE("ThisWorkbookDataModel","[Measures].[x]")),ISNA(CUBEMEMBER("ThisWorkbookDataModel","[Measures].[x]")),ISNA(CUBEMEMBERPROPERTY("ThisWorkbookDataModel","[Measures].[x]","Caption")),ISNA(CUBERANKEDMEMBER("ThisWorkbookDataModel","{}" ,1)),ISERROR(CUBEKPIMEMBER("ThisWorkbookDataModel","KPI","Value")),ISNA(CUBESET("ThisWorkbookDataModel","{}")),ISNA(CUBESETCOUNT(CUBESET("ThisWorkbookDataModel","{}"))),ISNA(RTD("prog.id",,"topic")),ISERROR(GETPIVOTDATA("x",A10))),GOTO(R3C1),GOTO(R20C1))
+A2 =HALT()
+A3 =SET.NAME("__xlmacro_external_data_defaults",TRUE)
+A4 =HALT()
+A20 =SET.NAME("__xlmacro_fail","external data default mismatch")
+A21 =HALT()

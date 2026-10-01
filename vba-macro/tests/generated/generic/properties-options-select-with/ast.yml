@@ -1,0 +1,1116 @@
+case: properties-options-select-with
+modules:
+- path: scripts/synthetic/PropertyBox.cls
+  ast:
+    items:
+    - type: attribute
+      line: 1
+      name: VB_Name
+      value: '"PropertyBox"'
+    - type: option
+      line: 2
+      kind:
+        type: explicit
+    - type: option
+      line: 3
+      kind:
+        type: compare
+        mode: Text
+    - type: statement
+      line: 5
+      kind:
+        type: declaration
+        visibility: private
+        keyword: dim
+        declarators:
+        - name: mValue
+          dimensions: null
+          with_events: false
+          new: false
+          typ: String
+          value: null
+    - type: statement
+      line: 6
+      kind:
+        type: declaration
+        visibility: private
+        keyword: dim
+        declarators:
+        - name: mItem
+          dimensions: null
+          with_events: false
+          new: false
+          typ: Object
+          value: null
+    - type: procedure
+      procedure:
+        line: 8
+        end_line: 10
+        name: Value
+        kind: property_get
+        visibility: public
+        is_static: false
+        parameters: []
+        return_type: String
+        body:
+        - line: 9
+          kind:
+            type: assignment
+            target:
+              source: Value
+              kind:
+                type: identifier
+                name: Value
+            value:
+              source: mValue
+              kind:
+                type: identifier
+                name: mValue
+            set: false
+            explicit_let: false
+    - type: procedure
+      procedure:
+        line: 12
+        end_line: 14
+        name: Value
+        kind: property_let
+        visibility: public
+        is_static: false
+        parameters:
+        - name: newValue
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        return_type: null
+        body:
+        - line: 13
+          kind:
+            type: assignment
+            target:
+              source: mValue
+              kind:
+                type: identifier
+                name: mValue
+            value:
+              source: newValue
+              kind:
+                type: identifier
+                name: newValue
+            set: false
+            explicit_let: false
+    - type: procedure
+      procedure:
+        line: 16
+        end_line: 18
+        name: Item
+        kind: property_set
+        visibility: public
+        is_static: false
+        parameters:
+        - name: newItem
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: Object
+          default: null
+        return_type: null
+        body:
+        - line: 17
+          kind:
+            type: assignment
+            target:
+              source: mItem
+              kind:
+                type: identifier
+                name: mItem
+            value:
+              source: newItem
+              kind:
+                type: identifier
+                name: newItem
+            set: true
+            explicit_let: false
+    - type: procedure
+      procedure:
+        line: 20
+        end_line: 22
+        name: Item
+        kind: property_get
+        visibility: public
+        is_static: false
+        parameters: []
+        return_type: Object
+        body:
+        - line: 21
+          kind:
+            type: assignment
+            target:
+              source: Item
+              kind:
+                type: identifier
+                name: Item
+            value:
+              source: mItem
+              kind:
+                type: identifier
+                name: mItem
+            set: true
+            explicit_let: false
+    diagnostics: []
+  expressions:
+  - line: 9
+    context: assignment.target
+    expression:
+      source: Value
+      kind:
+        type: identifier
+        name: Value
+  - line: 9
+    context: assignment.value
+    expression:
+      source: mValue
+      kind:
+        type: identifier
+        name: mValue
+  - line: 13
+    context: assignment.target
+    expression:
+      source: mValue
+      kind:
+        type: identifier
+        name: mValue
+  - line: 13
+    context: assignment.value
+    expression:
+      source: newValue
+      kind:
+        type: identifier
+        name: newValue
+  - line: 17
+    context: assignment.target
+    expression:
+      source: mItem
+      kind:
+        type: identifier
+        name: mItem
+  - line: 17
+    context: assignment.value
+    expression:
+      source: newItem
+      kind:
+        type: identifier
+        name: newItem
+  - line: 21
+    context: assignment.target
+    expression:
+      source: Item
+      kind:
+        type: identifier
+        name: Item
+  - line: 21
+    context: assignment.value
+    expression:
+      source: mItem
+      kind:
+        type: identifier
+        name: mItem
+- path: scripts/synthetic/PropertyOptionSelectWithFixture.bas
+  ast:
+    items:
+    - type: option
+      line: 1
+      kind:
+        type: explicit
+    - type: option
+      line: 2
+      kind:
+        type: base
+        value: '1'
+    - type: option
+      line: 3
+      kind:
+        type: compare
+        mode: Binary
+    - type: procedure
+      procedure:
+        line: 5
+        end_line: 27
+        name: ExerciseSelectAndWith
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 6
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: box
+              dimensions: null
+              with_events: false
+              new: false
+              typ: PropertyBox
+              value: null
+        - line: 7
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: value
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 8
+          kind:
+            type: assignment
+            target:
+              source: box
+              kind:
+                type: identifier
+                name: box
+            value:
+              source: New PropertyBox
+              kind:
+                type: new
+                class_name: PropertyBox
+            set: true
+            explicit_let: false
+        - line: 10
+          kind:
+            type: with_block
+            expression:
+              source: box
+              kind:
+                type: identifier
+                name: box
+            body:
+            - line: 11
+              kind:
+                type: assignment
+                target:
+                  source: .Value
+                  kind:
+                    type: with_member
+                    member: Value
+                value:
+                  source: '"alpha"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: alpha
+                set: false
+                explicit_let: false
+            - line: 12
+              kind:
+                type: assignment
+                target:
+                  source: value
+                  kind:
+                    type: identifier
+                    name: value
+                value:
+                  source: .Value
+                  kind:
+                    type: with_member
+                    member: Value
+                set: false
+                explicit_let: false
+        - line: 15
+          kind:
+            type: select_case_block
+            expression:
+              source: value
+              kind:
+                type: identifier
+                name: value
+            cases:
+            - line: 16
+              clauses:
+              - type: expression
+                value:
+                  source: '"alpha"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: alpha
+              - type: expression
+                value:
+                  source: '"ALPHA"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: ALPHA
+              body:
+              - line: 17
+                kind:
+                  type: assignment
+                  target:
+                    source: value
+                    kind:
+                      type: identifier
+                      name: value
+                  value:
+                    source: '"matched"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: matched
+                  set: false
+                  explicit_let: false
+            - line: 18
+              clauses:
+              - type: range
+                start:
+                  source: '1'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '1'
+                end:
+                  source: '3'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '3'
+              body:
+              - line: 19
+                kind:
+                  type: assignment
+                  target:
+                    source: value
+                    kind:
+                      type: identifier
+                      name: value
+                  value:
+                    source: '"range"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: range
+                  set: false
+                  explicit_let: false
+            - line: 20
+              clauses:
+              - type: comparison
+                operator: '>='
+                value:
+                  source: '"z"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: z
+              body:
+              - line: 21
+                kind:
+                  type: assignment
+                  target:
+                    source: value
+                    kind:
+                      type: identifier
+                      name: value
+                  value:
+                    source: '"comparison"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: comparison
+                  set: false
+                  explicit_let: false
+            - line: 22
+              clauses:
+              - type: else
+              body:
+              - line: 23
+                kind:
+                  type: assignment
+                  target:
+                    source: value
+                    kind:
+                      type: identifier
+                      name: value
+                  value:
+                    source: '"else"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: else
+                  set: false
+                  explicit_let: false
+        - line: 26
+          kind:
+            type: call
+            callee:
+              source: NamedArgumentTarget
+              kind:
+                type: identifier
+                name: NamedArgumentTarget
+            args:
+            - source: flagName:="fixture"
+              kind:
+                type: named_argument
+                name: flagName
+                value:
+                  source: '"fixture"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: fixture
+            - source: flagValue:=True
+              kind:
+                type: named_argument
+                name: flagValue
+                value:
+                  source: 'True'
+                  kind:
+                    type: literal
+                    literal: boolean
+                    value: 'True'
+            explicit_call: false
+    - type: procedure
+      procedure:
+        line: 29
+        end_line: 33
+        name: NamedArgumentTarget
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters:
+        - name: flagName
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: flagValue
+          dimensions: null
+          mode: by_val
+          optional: true
+          param_array: false
+          typ: Boolean
+          default:
+            source: 'False'
+            kind:
+              type: literal
+              literal: boolean
+              value: 'False'
+        return_type: null
+        body:
+        - line: 30
+          kind:
+            type: if_block
+            condition:
+              source: flagValue
+              kind:
+                type: identifier
+                name: flagValue
+            then_branch:
+            - line: 31
+              kind:
+                type: assignment
+                target:
+                  source: flagName
+                  kind:
+                    type: identifier
+                    name: flagName
+                value:
+                  source: flagName & "-ok"
+                  kind:
+                    type: binary
+                    operator: '&'
+                    left:
+                      source: flagName
+                      kind:
+                        type: identifier
+                        name: flagName
+                    right:
+                      source: '"-ok"'
+                      kind:
+                        type: literal
+                        literal: string
+                        value: -ok
+                set: false
+                explicit_let: false
+            else_if_branches: []
+            else_branch: []
+    - type: procedure
+      procedure:
+        line: 35
+        end_line: 42
+        name: CheckPropertyOptionSelectWithFixture
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 36
+          kind:
+            type: on_error
+            mode:
+              type: go_to
+              target: fail
+        - line: 37
+          kind:
+            type: call
+            callee:
+              source: ExerciseSelectAndWith
+              kind:
+                type: identifier
+                name: ExerciseSelectAndWith
+            args: []
+            explicit_call: false
+        - line: 38
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_properties_options_select_with_pass"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_properties_options_select_with_pass
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+        - line: 39
+          kind:
+            type: exit
+            target: Sub
+        - line: 40
+          kind:
+            type: label
+            name: fail
+        - line: 41
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_properties_options_select_with_fail"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_properties_options_select_with_fail
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+    - type: procedure
+      procedure:
+        line: 44
+        end_line: 49
+        name: SetFixtureFlag
+        kind: sub
+        visibility: private
+        is_static: false
+        parameters:
+        - name: flagName
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: flagValue
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: Boolean
+          default: null
+        return_type: null
+        body:
+        - line: 45
+          kind:
+            type: on_error
+            mode:
+              type: resume_next
+        - line: 46
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names(flagName).Delete
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names(flagName)
+                  kind:
+                    type: call
+                    callee:
+                      source: ThisWorkbook.Names
+                      kind:
+                        type: member
+                        target:
+                          source: ThisWorkbook
+                          kind:
+                            type: identifier
+                            name: ThisWorkbook
+                        member: Names
+                    args:
+                    - name: null
+                      value:
+                        source: flagName
+                        kind:
+                          type: identifier
+                          name: flagName
+                member: Delete
+            args: []
+            explicit_call: false
+        - line: 47
+          kind:
+            type: on_error
+            mode:
+              type: go_to_zero
+        - line: 48
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names.Add
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names
+                  kind:
+                    type: member
+                    target:
+                      source: ThisWorkbook
+                      kind:
+                        type: identifier
+                        name: ThisWorkbook
+                    member: Names
+                member: Add
+            args:
+            - source: flagName
+              kind:
+                type: identifier
+                name: flagName
+            - source: '"=" & UCase$(CStr(flagValue))'
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: '"="'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: =
+                right:
+                  source: UCase$(CStr(flagValue))
+                  kind:
+                    type: call
+                    callee:
+                      source: UCase$
+                      kind:
+                        type: identifier
+                        name: UCase$
+                    args:
+                    - name: null
+                      value:
+                        source: CStr(flagValue)
+                        kind:
+                          type: call
+                          callee:
+                            source: CStr
+                            kind:
+                              type: identifier
+                              name: CStr
+                          args:
+                          - name: null
+                            value:
+                              source: flagValue
+                              kind:
+                                type: identifier
+                                name: flagValue
+            explicit_call: false
+    diagnostics: []
+  expressions:
+  - line: 8
+    context: assignment.target
+    expression:
+      source: box
+      kind:
+        type: identifier
+        name: box
+  - line: 8
+    context: assignment.value
+    expression:
+      source: New PropertyBox
+      kind:
+        type: new
+        class_name: PropertyBox
+  - line: 10
+    context: with.expression
+    expression:
+      source: box
+      kind:
+        type: identifier
+        name: box
+  - line: 11
+    context: assignment.target
+    expression:
+      source: .Value
+      kind:
+        type: with_member
+        member: Value
+  - line: 11
+    context: assignment.value
+    expression:
+      source: '"alpha"'
+      kind:
+        type: literal
+        literal: string
+        value: alpha
+  - line: 12
+    context: assignment.target
+    expression:
+      source: value
+      kind:
+        type: identifier
+        name: value
+  - line: 12
+    context: assignment.value
+    expression:
+      source: .Value
+      kind:
+        type: with_member
+        member: Value
+  - line: 15
+    context: select.expression
+    expression:
+      source: value
+      kind:
+        type: identifier
+        name: value
+  - line: 16
+    context: case.expression
+    expression:
+      source: '"alpha"'
+      kind:
+        type: literal
+        literal: string
+        value: alpha
+  - line: 16
+    context: case.expression
+    expression:
+      source: '"ALPHA"'
+      kind:
+        type: literal
+        literal: string
+        value: ALPHA
+  - line: 17
+    context: assignment.target
+    expression:
+      source: value
+      kind:
+        type: identifier
+        name: value
+  - line: 17
+    context: assignment.value
+    expression:
+      source: '"matched"'
+      kind:
+        type: literal
+        literal: string
+        value: matched
+  - line: 18
+    context: case.range.start
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 18
+    context: case.range.end
+    expression:
+      source: '3'
+      kind:
+        type: literal
+        literal: number
+        value: '3'
+  - line: 19
+    context: assignment.target
+    expression:
+      source: value
+      kind:
+        type: identifier
+        name: value
+  - line: 19
+    context: assignment.value
+    expression:
+      source: '"range"'
+      kind:
+        type: literal
+        literal: string
+        value: range
+  - line: 20
+    context: case.comparison.value
+    expression:
+      source: '"z"'
+      kind:
+        type: literal
+        literal: string
+        value: z
+  - line: 21
+    context: assignment.target
+    expression:
+      source: value
+      kind:
+        type: identifier
+        name: value
+  - line: 21
+    context: assignment.value
+    expression:
+      source: '"comparison"'
+      kind:
+        type: literal
+        literal: string
+        value: comparison
+  - line: 23
+    context: assignment.target
+    expression:
+      source: value
+      kind:
+        type: identifier
+        name: value
+  - line: 23
+    context: assignment.value
+    expression:
+      source: '"else"'
+      kind:
+        type: literal
+        literal: string
+        value: else
+  - line: 26
+    context: call.callee
+    expression:
+      source: NamedArgumentTarget
+      kind:
+        type: identifier
+        name: NamedArgumentTarget
+  - line: 26
+    context: call.arg
+    expression:
+      source: flagName:="fixture"
+      kind:
+        type: named_argument
+        name: flagName
+        value:
+          source: '"fixture"'
+          kind:
+            type: literal
+            literal: string
+            value: fixture
+  - line: 26
+    context: call.arg
+    expression:
+      source: flagValue:=True
+      kind:
+        type: named_argument
+        name: flagValue
+        value:
+          source: 'True'
+          kind:
+            type: literal
+            literal: boolean
+            value: 'True'
+  - line: 30
+    context: if.condition
+    expression:
+      source: flagValue
+      kind:
+        type: identifier
+        name: flagValue
+  - line: 31
+    context: assignment.target
+    expression:
+      source: flagName
+      kind:
+        type: identifier
+        name: flagName
+  - line: 31
+    context: assignment.value
+    expression:
+      source: flagName & "-ok"
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: flagName
+          kind:
+            type: identifier
+            name: flagName
+        right:
+          source: '"-ok"'
+          kind:
+            type: literal
+            literal: string
+            value: -ok
+  - line: 37
+    context: call.callee
+    expression:
+      source: ExerciseSelectAndWith
+      kind:
+        type: identifier
+        name: ExerciseSelectAndWith
+  - line: 38
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 38
+    context: call.arg
+    expression:
+      source: '"__vbamacro_properties_options_select_with_pass"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_properties_options_select_with_pass
+  - line: 38
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 41
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 41
+    context: call.arg
+    expression:
+      source: '"__vbamacro_properties_options_select_with_fail"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_properties_options_select_with_fail
+  - line: 41
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 46
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names(flagName).Delete
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names(flagName)
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook
+                  kind:
+                    type: identifier
+                    name: ThisWorkbook
+                member: Names
+            args:
+            - name: null
+              value:
+                source: flagName
+                kind:
+                  type: identifier
+                  name: flagName
+        member: Delete
+  - line: 48
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names.Add
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names
+          kind:
+            type: member
+            target:
+              source: ThisWorkbook
+              kind:
+                type: identifier
+                name: ThisWorkbook
+            member: Names
+        member: Add
+  - line: 48
+    context: call.arg
+    expression:
+      source: flagName
+      kind:
+        type: identifier
+        name: flagName
+  - line: 48
+    context: call.arg
+    expression:
+      source: '"=" & UCase$(CStr(flagValue))'
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: '"="'
+          kind:
+            type: literal
+            literal: string
+            value: =
+        right:
+          source: UCase$(CStr(flagValue))
+          kind:
+            type: call
+            callee:
+              source: UCase$
+              kind:
+                type: identifier
+                name: UCase$
+            args:
+            - name: null
+              value:
+                source: CStr(flagValue)
+                kind:
+                  type: call
+                  callee:
+                    source: CStr
+                    kind:
+                      type: identifier
+                      name: CStr
+                  args:
+                  - name: null
+                    value:
+                      source: flagValue
+                      kind:
+                        type: identifier
+                        name: flagValue

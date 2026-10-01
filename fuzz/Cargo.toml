@@ -1,0 +1,59 @@
+[package]
+name = "docu-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+docu-core = { path = "../docu-core" }
+libfuzzer-sys = "0.4"
+vba-macro = { path = "../vba-macro" }
+xlm-macro = { path = "../xlm-macro" }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[[bin]]
+name = "document_bytes"
+path = "fuzz_targets/document_bytes.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cfb_container"
+path = "fuzz_targets/cfb_container.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ole_object"
+path = "fuzz_targets/ole_object.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "xlm_formula"
+path = "fuzz_targets/xlm_formula.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "vba_module"
+path = "fuzz_targets/vba_module.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "seed_corpus"
+path = "src/bin/seed_corpus.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

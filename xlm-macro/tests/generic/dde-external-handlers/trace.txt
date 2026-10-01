@@ -1,0 +1,10 @@
+name: dde-external-handlers
+format: xls
+status: ok
+line_count: 5
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(chan,INITIATE("Excel","System") -> 1)
+CELL:A2        , Branching           , IF(AND(chan=1,REQUEST(chan,"Topics")="",POKE(chan,"Item","Value"),EXECUTE(chan,"[OPEN(""x"")]"),TERMINATE(chan)),GOTO(A4),GOTO(A20))
+CELL:A2        , FullEvaluation      , [TRUE] GOTO(XLM_DDE!A4)
+CELL:A4        , FullEvaluation      , SET.NAME(__xlmacro_dde_external_defaults,true)
+CELL:A5        , End                 , HALT()

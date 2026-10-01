@@ -1,0 +1,11 @@
+name: "info-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: excel-incompatible
+success_flags:
+  - "__xlmacro_caller"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering CALLER inside an invoked macro cell; disabled for Excel because CALLER entry/evaluation crashes the current host."

@@ -1,0 +1,9 @@
+name: "nested-macro-cell-call"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_first_cell"
+  - "__xlmacro_second_cell"
+  - "__xlmacro_pass"
+description: "Synthetic fixture covering nested macro cell calls emitted from staged expressions."

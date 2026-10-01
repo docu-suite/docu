@@ -1,0 +1,10 @@
+name: return-no-continuation
+format: xls
+status: ok
+line_count: 5
+output:
+CELL:A5        , FullEvaluation      , SET.NAME(fn,A1)
+CELL:A6        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A7        , FullEvaluation      , fn()
+CELL:A1        , FullEvaluation      , WHILE(0) -> [0]
+CELL:A4        , FullEvaluation      , RETURN()

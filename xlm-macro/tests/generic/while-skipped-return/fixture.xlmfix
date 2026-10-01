@@ -1,0 +1,11 @@
+sheet XLM_RETURN
+auto_open A5
+
+A1 =WHILE(0)
+A2 =SET.NAME("ran",1)
+A3 =NEXT()
+A4 =RETURN()
+A5 =SET.NAME("fn",A1)
+A6 =SET.NAME("__xlmacro_pass",TRUE)
+A7 =fn()
+A8 =HALT()

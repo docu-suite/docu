@@ -1,0 +1,9 @@
+name: "financial-date-rank-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_financial_date_rank_handlers"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deterministic finance, depreciation, date-difference, and ordered-array handlers."

@@ -1,0 +1,10 @@
+sheet XLM_DDE
+auto_open A1
+
+A1 =SET.NAME("chan",INITIATE("Excel","System"))
+A2 =IF(AND(chan=1,REQUEST(chan,"Topics")="",POKE(chan,"Item","Value"),EXECUTE(chan,"[OPEN(""x"")]"),TERMINATE(chan)),GOTO(R4C1),GOTO(R20C1))
+A3 =HALT()
+A4 =SET.NAME("__xlmacro_dde_external_defaults",TRUE)
+A5 =HALT()
+A20 =SET.NAME("__xlmacro_fail","DDE external default mismatch")
+A21 =HALT()

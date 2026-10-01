@@ -1,0 +1,16 @@
+name: "reference-name-lookup-emulator"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+success_flags:
+  - "__xlmacro_get_def"
+  - "__xlmacro_get_name_lookup"
+  - "__xlmacro_formula_text_defined_names"
+  - "__xlmacro_set_name_direct_reference"
+  - "__xlmacro_isref_reference_identity"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering emulator-owned defined-name introspection, formula-text defined names, and direct reference identity checks; disabled for Excel because these flows rely on emulator reference/name semantics."

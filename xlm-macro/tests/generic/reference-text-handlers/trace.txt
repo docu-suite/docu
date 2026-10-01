@@ -1,0 +1,10 @@
+name: reference-text-handlers
+format: xls
+status: ok
+line_count: 5
+output:
+CELL:A1        , Branching           , IF(AND(RELREF(B3,A1)="R[2]C[1]",RELREF(A1,B3)="R[-2]C[-1]",DEREF(B2)="payload"),GOTO(A3),GOTO(A20))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_REFTEXT!A3)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_relref_roundtrip,true)
+CELL:A4        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A5        , End                 , HALT()

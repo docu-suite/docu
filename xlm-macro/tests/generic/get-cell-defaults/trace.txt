@@ -1,0 +1,31 @@
+name: get-cell-defaults
+format: xls
+status: ok
+line_count: 26
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(__xlmacro_gc_absent_8_value,1)
+CELL:A2        , FullEvaluation      , SET.NAME(__xlmacro_gc_absent_17_value,15)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_gc_absent_19_value,11)
+CELL:A4        , FullEvaluation      , SET.NAME(__xlmacro_gc_absent_24_value,1)
+CELL:A5        , FullEvaluation      , SET.NAME(__xlmacro_gc_absent_38_value,0)
+CELL:A6        , FullEvaluation      , SET.NAME(__xlmacro_gc_absent_50_value,3)
+CELL:A7        , Branching           , IF(__xlmacro_gc_absent_8_value=1,GOTO(A9),GOTO(A80))
+CELL:A7        , FullEvaluation      , [TRUE] GOTO(XLM_GET_CELL_DEFAULTS!A9)
+CELL:A9        , FullEvaluation      , SET.NAME(__xlmacro_get_cell_absent_8,true)
+CELL:A10       , Branching           , IF(__xlmacro_gc_absent_17_value=15,GOTO(A12),GOTO(A80))
+CELL:A10       , FullEvaluation      , [TRUE] GOTO(XLM_GET_CELL_DEFAULTS!A12)
+CELL:A12       , FullEvaluation      , SET.NAME(__xlmacro_get_cell_absent_17,true)
+CELL:A13       , Branching           , IF(__xlmacro_gc_absent_19_value=11,GOTO(A15),GOTO(A80))
+CELL:A13       , FullEvaluation      , [TRUE] GOTO(XLM_GET_CELL_DEFAULTS!A15)
+CELL:A15       , FullEvaluation      , SET.NAME(__xlmacro_get_cell_absent_19,true)
+CELL:A16       , Branching           , IF(__xlmacro_gc_absent_24_value=1,GOTO(A18),GOTO(A80))
+CELL:A16       , FullEvaluation      , [TRUE] GOTO(XLM_GET_CELL_DEFAULTS!A18)
+CELL:A18       , FullEvaluation      , SET.NAME(__xlmacro_get_cell_absent_24,true)
+CELL:A19       , Branching           , IF(__xlmacro_gc_absent_38_value=0,GOTO(A21),GOTO(A80))
+CELL:A19       , FullEvaluation      , [TRUE] GOTO(XLM_GET_CELL_DEFAULTS!A21)
+CELL:A21       , FullEvaluation      , SET.NAME(__xlmacro_get_cell_absent_38,true)
+CELL:A22       , Branching           , IF(__xlmacro_gc_absent_50_value=3,GOTO(A24),GOTO(A80))
+CELL:A22       , FullEvaluation      , [TRUE] GOTO(XLM_GET_CELL_DEFAULTS!A24)
+CELL:A24       , FullEvaluation      , SET.NAME(__xlmacro_get_cell_absent_50,true)
+CELL:A25       , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A26       , End                 , HALT()

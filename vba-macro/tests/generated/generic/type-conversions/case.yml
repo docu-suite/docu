@@ -1,0 +1,11 @@
+description: "Synthetic VBA parser fixture covering scalar conversion functions."
+vba_check: true
+run_macros:
+  - "TypeConversionFixture.CheckTypeConversionFixture"
+success_flags:
+  - "__vbamacro_type_conversions_pass"
+fail_flags:
+  - "__vbamacro_type_conversions_fail"
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/type-conversion-functions"
+

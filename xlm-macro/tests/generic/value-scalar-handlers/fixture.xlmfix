@@ -1,0 +1,10 @@
+sheet XLM_VALUE
+auto_open A1
+
+A1 =IF(VALUE("42")=42,GOTO(R3C1),GOTO(R20C1))
+A2 =HALT()
+A3 =SET.NAME("__xlmacro_value_scalars",TRUE)
+A4 =SET.NAME("__xlmacro_pass",TRUE)
+A5 =HALT()
+A20 =SET.NAME("__xlmacro_fail","VALUE scalar handler mismatch")
+A21 =HALT()

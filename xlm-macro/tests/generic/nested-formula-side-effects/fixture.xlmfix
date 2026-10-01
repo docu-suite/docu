@@ -1,0 +1,17 @@
+sheet XLM_SIDE_EFFECTS
+auto_open A1
+
+A1 =_xlfn.CEILING.PRECISE(7842542893242349568,42)=278452452478923=FORMULA("=SET.NAME(""__xlmacro_nested_one"",TRUE)",B1)
+A2 =_xlfn.CEILING.PRECISE(7842542893242349568,42)=FORMULA("=SET.NAME(""__xlmacro_nested_two"",TRUE)",C1)
+A3 =B1()
+A4 =C1()
+A5 =_xlfn.CEILING.PRECISE(7842542893242349568,42)=RUN(D1)
+A6 =COUNT(FORMULA.FILL("=SET.NAME(""__xlmacro_nested_count_fill"",TRUE)",E1))
+A7 =E1()
+A8 =SET.NAME("__xlmacro_pass",TRUE)
+A9 =HALT()
+B2 =RETURN()
+C2 =RETURN()
+D1 =SET.NAME("__xlmacro_nested_run",TRUE)
+D2 =RETURN()
+E2 =RETURN()

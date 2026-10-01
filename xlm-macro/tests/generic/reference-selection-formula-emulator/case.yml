@@ -1,0 +1,17 @@
+name: "reference-selection-formula-emulator"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+success_flags:
+  - "__xlmacro_reference_coordinates"
+  - "__xlmacro_active_cell_selection"
+  - "__xlmacro_get_formula_reference"
+  - "__xlmacro_select_second_reference"
+  - "__xlmacro_cross_sheet_formula_lookup"
+  - "__xlmacro_active_sheet_text_reference"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering emulator-owned active-cell selection, formula lookup, and cross-sheet reference text behavior; disabled for Excel because these flows depend on deterministic emulator selection/reference state."

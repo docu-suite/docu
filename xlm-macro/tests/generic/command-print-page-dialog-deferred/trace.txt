@@ -1,0 +1,14 @@
+name: command-print-page-dialog-deferred
+format: xls
+status: ok
+line_count: 9
+output:
+CELL:A1        , PartialEvaluation   , PRINT()
+CELL:A2        , PartialEvaluation   , SET.PRINT.AREA()
+CELL:A3        , PartialEvaluation   , PAGE.SETUP()
+CELL:A4        , PartialEvaluation   , PRINT.PREVIEW()
+CELL:A5        , PartialEvaluation   , PRINTER.SETUP()
+CELL:A6        , PartialEvaluation   , RM.PRINT.AREA()
+CELL:A7        , PartialEvaluation   , ADD.PRINT.AREA()
+CELL:A8        , FullEvaluation      , SET.NAME(__xlmacro_command_print_page_dialog_deferred,true)
+CELL:A9        , End                 , HALT()

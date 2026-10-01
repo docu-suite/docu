@@ -1,0 +1,9 @@
+name: lookup-files-emulator
+format: xls
+status: ok
+line_count: 4
+output:
+CELL:A1        , Branching           , IF(ISERROR(INDEX(FILES("C:\Windows\win.ini"),1,1)),GOTO(A20),GOTO(A3))
+CELL:A1        , FullEvaluation      , [FALSE] GOTO(XLM_LOOKUP_FILES!A3)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_index_files_list,true)
+CELL:A4        , End                 , HALT()

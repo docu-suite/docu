@@ -1,0 +1,7 @@
+name: "defined-name-macro-cell-args"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_pass"
+description: "Synthetic fixture covering argument values and references bound for defined-name macro calls."

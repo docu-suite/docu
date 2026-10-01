@@ -1,0 +1,9 @@
+name: "command-cell-arguments"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_pass"
+description: "Synthetic fixture covering command arguments that reference cells containing generated string values; disabled for Excel because it executes a shell command."

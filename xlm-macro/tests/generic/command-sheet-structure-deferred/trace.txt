@@ -1,0 +1,22 @@
+name: command-sheet-structure-deferred
+format: xls
+status: ok
+line_count: 17
+output:
+CELL:A1        , PartialEvaluation   , ROW.HEIGHT(15,1,1,false)
+CELL:A2        , PartialEvaluation   , SET.PAGE.BREAK()
+CELL:A3        , PartialEvaluation   , REMOVE.PAGE.BREAK()
+CELL:A4        , PartialEvaluation   , GROUP()
+CELL:A5        , PartialEvaluation   , MERGE.STYLES()
+CELL:A6        , PartialEvaluation   , MOVE.BRK()
+CELL:A7        , PartialEvaluation   , OUTLINE()
+CELL:A8        , PartialEvaluation   , UNGROUP()
+CELL:A9        , PartialEvaluation   , UNGROUP.SHEETS()
+CELL:A10       , PartialEvaluation   , SHEET.BACKGROUND("background.bmp")
+CELL:A11       , PartialEvaluation   , TABLE()
+CELL:A12       , PartialEvaluation   , TEXT.TO.COLUMNS()
+CELL:A13       , PartialEvaluation   , AUTO.OUTLINE()
+CELL:A14       , PartialEvaluation   , CREATE.NAMES(1,1,1,1)
+CELL:A15       , PartialEvaluation   , INSERTDATATABLE()
+CELL:A16       , FullEvaluation      , SET.NAME(__xlmacro_command_sheet_structure_deferred,true)
+CELL:A17       , End                 , HALT()

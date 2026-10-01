@@ -1,0 +1,1029 @@
+syntax = "proto2";
+
+package docu.file_info;
+
+import "docu/common.proto";
+
+// Canonical schema for static file information.
+//
+// The protocol is intentionally non-recursive. Each FileInfo message describes
+// one exact byte sequence; nested/embedded documents are represented by
+// FileInfoSummary references in the owning record and by separate FileInfo
+// records linked with parent_sha256. Dynamic execution belongs to trace output,
+// not this schema.
+//
+// References used by the fields below:
+// - [ECMA-376] Office Open XML / OPC packages and relationships:
+//   https://ecma-international.org/publications-and-standards/standards/ecma-376/
+// - [MS-CFB] Compound File Binary File Format:
+//   https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cfb/
+// - [MS-OLEDS] OLE 1.0 object and Ole10Native structures:
+//   https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-oleds/
+// - [MS-OXMSG] Outlook MSG/OFT compound-file properties:
+//   https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxmsg/
+// - [MS-OLEPS] OLE property sets, including SummaryInformation and
+//   DocumentSummaryInformation metadata:
+//   https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-oleps/
+// - [MS-OVBA] VBA project streams, dir records, and compressed modules:
+//   https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ovba/
+// - [MS-OFFCRYPTO] Office encryption:
+//   https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-offcrypto/
+// - [MS-ONE] OneNote File Format and [MS-ONESTORE] revision store files:
+//   https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-one/
+//   https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-onestore/
+// - [MS-PPT] Binary PowerPoint file format:
+//   https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ppt/
+// - RFC 5322 / RFC 2045 for Internet messages and MIME parts.
+// - Microsoft Rich Text Format (RTF) Specification 1.9.1 for `\object` and
+//   `\objdata` groups.
+
+message FileInfo {
+  // SHA-256 of the parent file that contains this file, when this record is an
+  // embedded child. Absent for the root input file.
+  optional string parent_sha256 = 1;
+  // Non-recursive summary for the exact bytes represented by this record.
+  required FileInfoSummary summary = 2;
+  // Decrypted child package when a password was available.
+  optional DecryptedPackage decrypted_package = 12;
+  // PowerPoint-specific stream decryption summary.
+  optional PowerPointDecryption powerpoint_decryption = 13;
+  // Primary format-specific structure for this exact byte sequence.
+  oneof format_detail {
+    // OOXML/OPC ZIP package structure.
+    OoxmlPackage ooxml = 14;
+    // RTF-specific object summary.
+    Rtf rtf = 16;
+    // CFB/OLE-specific storage and stream summary.
+    Cfb cfb = 17;
+    // MIME/EML message summary.
+    InternetMessage internet_message = 18;
+    // SYLK/SLK spreadsheet summary.
+    Sylk sylk = 19;
+    // OneNote revision-store summary.
+    OneNote onenote = 21;
+    // [MS-OLEDS] OLE 1.0 object wrapper.
+    OleObject ole = 22;
+  }
+  // Extracted VBA projects.
+  repeated VbaProject vba_projects = 20;
+}
+
+// Non-recursive static summary for one exact byte sequence.
+message FileInfoSummary {
+  // Display name used for this node. Top-level samples usually use sha256.
+  optional string name = 1;
+  // SHA-256 of the exact bytes represented by this node.
+  required string sha256 = 2;
+  // Raw byte size of this node.
+  required uint64 size = 3;
+  // Top-level byte container family.
+  required docu.common.ContainerKind container = 4;
+  // Normalized document/package format.
+  required docu.common.DocumentFormat format = 5;
+  // Office application family.
+  required docu.common.OfficeFamily office_family = 6;
+  reserved 7;
+  // High-level feature flags for this exact byte sequence.
+  required Features features = 8;
+  // Format-aware DDE evidence records.
+  repeated DdeIndicator dde = 9;
+  // Exact exploit records detected from parser-level vulnerability predicates.
+  repeated ExploitIndicator exploits = 15;
+  // Human-readable warnings emitted by tolerant parsers or strict recovery.
+  repeated string warnings = 10;
+  // Machine-readable known-but-not-yet-supported feature records.
+  repeated UnsupportedFeature unsupported_features = 11;
+  // High-level feature flags inherited from this byte sequence and all
+  // recursively analyzed embedded child documents.
+  required Features inherited_features = 12;
+  // Static author/title/time metadata from OLE property sets or OOXML core/app
+  // properties, when present.
+  optional DocumentMetadata metadata = 13;
+  // Structured encryption summary for this exact byte sequence.
+  required EncryptionInfo encryption = 14;
+}
+
+// Static document properties.
+message DocumentMetadata {
+  // Codepage used for string properties in OLE SummaryInformation property
+  // sets, when present.
+  optional uint32 codepage = 1;
+  // Title property.
+  optional string title = 2;
+  // Subject property.
+  optional string subject = 3;
+  // Author/creator property.
+  optional string author = 4;
+  // Last saved by / last modified by property.
+  optional string last_saved_by = 5;
+  // Company property.
+  optional string company = 6;
+  // Manager property.
+  optional string manager = 7;
+  // Creating application.
+  optional string application = 8;
+  // Creation time, serialized as the normalized string currently emitted by
+  // the parser.
+  optional string created = 9;
+  // Last modification time, serialized as the normalized string currently
+  // emitted by the parser.
+  optional string modified = 10;
+}
+
+// Static encryption/protection summary.
+message EncryptionInfo {
+  // True when this exact byte sequence is protected by Office file encryption.
+  required bool encrypted = 1;
+  // Concrete supported scheme when the verifier can identify it, for example
+  // `XLS BIFF8 RC4` or `Word XOR obfuscation`.
+  optional string scheme = 2;
+  // True when this analysis run was given a password candidate for this file.
+  required bool password_provided = 3;
+}
+
+// High-level triage feature flags for one file-analysis scope.
+message Features {
+  // True when a VBA project is present.
+  required bool vba_project = 1;
+  // True/false for known Excel workbook states; absent for non-Excel formats.
+  optional bool xlm_macros = 2;
+  // True when at least one DDE evidence record is present.
+  required bool dde_indicators = 3;
+  // True when at least one exact exploit record is present.
+  required bool exploit_indicators = 6;
+  // True when at least one embedded object or child document is present.
+  required bool embedded_objects = 4;
+  // True when at least one external relationship is present.
+  required bool external_relationships = 5;
+}
+
+// Format-aware DDE evidence.
+message DdeIndicator {
+  // Parser/container that found the evidence.
+  required DdeFormat format = 1;
+  // Source location such as an OOXML part path, CFB stream, or XML node path.
+  required string location = 2;
+  // Evidence kind.
+  required DdeKind kind = 3;
+  // Raw target when the format stores a target string.
+  optional string target = 4;
+  // Raw expression when the format stores a formula or relationship expression.
+  optional string expression = 5;
+  // Parsed DDE application/server name, when recovered from a field or link.
+  optional string application = 6;
+  // Parsed DDE topic, when recovered from a field or link.
+  optional string topic = 7;
+  // Parsed DDE item, when recovered from a field or link.
+  optional string item = 8;
+  // True for DDEAUTO fields, false for DDE fields, absent for non-field links.
+  optional bool auto = 9;
+}
+
+// Exact exploit evidence. This is intentionally CVE-first: do not add generic
+// exploit families here unless a parser predicate proves a specific CVE.
+message ExploitIndicator {
+  required ExploitCve cve = 1;
+  // Source location such as an RTF objdata group or embedded stream path.
+  required string location = 2;
+  // Short evidence strings explaining the exact parser-level predicate.
+  repeated string evidence = 3;
+}
+
+// CVEs with implemented exact detectors.
+enum ExploitCve {
+  EXPLOIT_CVE_UNSPECIFIED = 0;
+  EXPLOIT_CVE_2009_3129 = 1;
+  EXPLOIT_CVE_2010_0822 = 2;
+  EXPLOIT_CVE_2010_1245 = 3;
+  EXPLOIT_CVE_2010_1246 = 4;
+  EXPLOIT_CVE_2010_2568 = 5;
+  EXPLOIT_CVE_2010_3333 = 6;
+  EXPLOIT_CVE_2012_0158 = 7;
+  EXPLOIT_CVE_2012_1856 = 8;
+  EXPLOIT_CVE_2014_1761 = 9;
+  EXPLOIT_CVE_2014_4114 = 10;
+  EXPLOIT_CVE_2014_6352 = 11;
+  EXPLOIT_CVE_2015_0096 = 12;
+  EXPLOIT_CVE_2015_0097 = 13;
+  EXPLOIT_CVE_2015_1641 = 14;
+  EXPLOIT_CVE_2015_1770 = 15;
+  EXPLOIT_CVE_2015_2424 = 16;
+  EXPLOIT_CVE_2015_6128 = 17;
+  EXPLOIT_CVE_2015_6132 = 18;
+  EXPLOIT_CVE_2015_6133 = 19;
+  EXPLOIT_CVE_2015_6172 = 20;
+  EXPLOIT_CVE_2016_0015 = 21;
+  EXPLOIT_CVE_2016_0041 = 22;
+  EXPLOIT_CVE_2016_0100 = 23;
+  EXPLOIT_CVE_2016_3235 = 24;
+  EXPLOIT_CVE_2016_3316 = 25;
+  EXPLOIT_CVE_2016_3361 = 26;
+  EXPLOIT_CVE_2016_7193 = 27;
+  EXPLOIT_CVE_2017_0199 = 28;
+  EXPLOIT_CVE_2017_8464 = 29;
+  EXPLOIT_CVE_2017_8570 = 30;
+  EXPLOIT_CVE_2017_8759 = 31;
+  EXPLOIT_CVE_2017_11826 = 32;
+  EXPLOIT_CVE_2017_11882 = 33;
+  EXPLOIT_CVE_2018_0798 = 34;
+  EXPLOIT_CVE_2018_0802 = 35;
+  EXPLOIT_CVE_2018_15982 = 36;
+  EXPLOIT_CVE_2019_0801 = 37;
+  EXPLOIT_CVE_2019_1448 = 38;
+  EXPLOIT_CVE_2021_40444 = 39;
+  EXPLOIT_CVE_2021_42292 = 40;
+  EXPLOIT_CVE_2022_21971 = 41;
+  EXPLOIT_CVE_2022_21974 = 42;
+  EXPLOIT_CVE_2022_30190 = 43;
+  EXPLOIT_CVE_2023_21716 = 44;
+  EXPLOIT_CVE_2023_23397 = 45;
+  EXPLOIT_CVE_2023_35636 = 46;
+  EXPLOIT_CVE_2023_36025 = 47;
+  EXPLOIT_CVE_2023_36563 = 48;
+  EXPLOIT_CVE_2023_36884 = 49;
+  EXPLOIT_CVE_2024_20670 = 50;
+  EXPLOIT_CVE_2024_21412 = 51;
+  EXPLOIT_CVE_2024_21413 = 52;
+  EXPLOIT_CVE_2024_38217 = 53;
+  EXPLOIT_CVE_2024_43451 = 54;
+  EXPLOIT_CVE_2025_33053 = 55;
+  EXPLOIT_CVE_2025_50154 = 56;
+  EXPLOIT_CVE_2025_59214 = 57;
+  EXPLOIT_CVE_2025_62552 = 58;
+  EXPLOIT_CVE_2025_9491 = 59;
+  EXPLOIT_CVE_2026_21509 = 60;
+  EXPLOIT_CVE_2026_21510 = 61;
+  EXPLOIT_CVE_2026_21513 = 62;
+  EXPLOIT_CVE_2026_32202 = 63;
+}
+
+// Parser/container that observed DDE evidence.
+enum DdeFormat {
+  DDE_FORMAT_UNSPECIFIED = 0;
+  DDE_FORMAT_BIFF = 1;
+  DDE_FORMAT_CFB = 2;
+  DDE_FORMAT_CSV = 3;
+  DDE_FORMAT_OOXML = 4;
+  DDE_FORMAT_RTF = 5;
+  DDE_FORMAT_SPREADSHEET_XML = 6;
+  DDE_FORMAT_WORD_XML = 7;
+  DDE_FORMAT_XLSB = 8;
+}
+
+// DDE evidence class.
+enum DdeKind {
+  DDE_KIND_UNSPECIFIED = 0;
+  DDE_KIND_BYTE_SCAN = 1;
+  DDE_KIND_RELATIONSHIP = 2;
+  DDE_KIND_MALFORMED_RELATIONSHIP = 3;
+  DDE_KIND_PATH = 4;
+  DDE_KIND_FORMULA = 5;
+  DDE_KIND_FIELD = 6;
+  DDE_KIND_LINK = 7;
+}
+
+// Known feature that was identified but is not yet fully supported.
+message UnsupportedFeature {
+  // Location of the missing capability.
+  required string location = 1;
+  // Stable feature key.
+  required string feature = 2;
+  // Human-readable explanation.
+  required string detail = 3;
+}
+
+// Decrypted package subtree.
+message DecryptedPackage {
+  // Password that successfully decrypted the child package.
+  required string password = 1;
+  // Non-recursive summary of decrypted bytes; full details are emitted as a
+  // separate FileInfo record with parent_sha256 set to this file.
+  required FileInfoSummary file = 2;
+}
+
+// PowerPoint decrypted document and picture stream summary.
+message PowerPointDecryption {
+  // Password used for decryption.
+  required string password = 1;
+  // Count of decrypted persist objects.
+  required uint64 decrypted_persist_objects = 2;
+  // SHA-256 of the rewritten Current User stream.
+  required string current_user_stream_sha256 = 3;
+  // Size of the rewritten Current User stream.
+  required uint64 current_user_stream_size = 4;
+  // SHA-256 of the decrypted PowerPoint Document stream.
+  required string document_stream_sha256 = 5;
+  // Size of the decrypted PowerPoint Document stream.
+  required uint64 document_stream_size = 6;
+  // SHA-256 of the decrypted Pictures stream, when present.
+  optional string pictures_stream_sha256 = 7;
+  // Size of the decrypted Pictures stream, when present.
+  optional uint64 pictures_stream_size = 8;
+}
+
+// [ECMA-376] OPC package detail: relationships plus package-relative parts.
+message OoxmlPackage {
+  // Root-level OOXML/OPC relationships.
+  repeated Relationship relationships = 1;
+  // OOXML/OPC part list. Serialized as `struct` in YAML today.
+  repeated StructEntry struct = 2;
+}
+
+// [ECMA-376] OPC relationship from a `.rels` part.
+message Relationship {
+  // Relationship id such as `rId1`.
+  required string id = 1;
+  // Raw relationship type tail from the source relationship URI. Serialized as
+  // `type` in YAML today for compatibility.
+  required string raw_type = 2;
+  // Normalized known role when it adds information beyond `type`.
+  optional OoxmlRelationshipKind role = 3;
+  // True when the relationship type is not currently classified.
+  optional bool unknown_type = 4;
+  // Relationship target path or URI.
+  required string target = 5;
+  // Optional TargetMode, commonly `External`.
+  optional string target_mode = 6;
+}
+
+// Normalized OOXML/OPC relationship kind.
+enum OoxmlRelationshipKind {
+  OOXML_RELATIONSHIP_KIND_UNSPECIFIED = 0;
+  OOXML_RELATIONSHIP_KIND_OFFICE_DOCUMENT = 1;
+  OOXML_RELATIONSHIP_KIND_CORE_PROPERTIES = 2;
+  OOXML_RELATIONSHIP_KIND_EXTENDED_PROPERTIES = 3;
+  OOXML_RELATIONSHIP_KIND_WORKBOOK = 4;
+  OOXML_RELATIONSHIP_KIND_WORKSHEET = 5;
+  OOXML_RELATIONSHIP_KIND_MACRO_SHEET = 6;
+  OOXML_RELATIONSHIP_KIND_VBA_PROJECT = 7;
+  OOXML_RELATIONSHIP_KIND_STYLES = 8;
+  OOXML_RELATIONSHIP_KIND_SETTINGS = 9;
+  OOXML_RELATIONSHIP_KIND_THEME = 10;
+  OOXML_RELATIONSHIP_KIND_SHARED_STRINGS = 11;
+  OOXML_RELATIONSHIP_KIND_TABLE = 12;
+  OOXML_RELATIONSHIP_KIND_COMMENTS = 13;
+  OOXML_RELATIONSHIP_KIND_DRAWING = 14;
+  OOXML_RELATIONSHIP_KIND_CHART = 15;
+  OOXML_RELATIONSHIP_KIND_CHART_STYLE = 16;
+  OOXML_RELATIONSHIP_KIND_CHART_EX = 17;
+  OOXML_RELATIONSHIP_KIND_IMAGE = 18;
+  OOXML_RELATIONSHIP_KIND_HYPERLINK = 19;
+  OOXML_RELATIONSHIP_KIND_PIVOT = 20;
+  OOXML_RELATIONSHIP_KIND_EXTERNAL_LINK = 21;
+  OOXML_RELATIONSHIP_KIND_OLE_OBJECT = 22;
+  OOXML_RELATIONSHIP_KIND_PACKAGE = 23;
+  OOXML_RELATIONSHIP_KIND_ACTIVEX = 24;
+  OOXML_RELATIONSHIP_KIND_CUSTOM_UI = 25;
+  OOXML_RELATIONSHIP_KIND_ALTERNATIVE_FORMAT_IMPORT = 26;
+  OOXML_RELATIONSHIP_KIND_DDE_LINK = 27;
+  OOXML_RELATIONSHIP_KIND_SLIDE = 28;
+  OOXML_RELATIONSHIP_KIND_SLIDE_LAYOUT = 29;
+  OOXML_RELATIONSHIP_KIND_SLIDE_MASTER = 30;
+  OOXML_RELATIONSHIP_KIND_HANDOUT_MASTER = 31;
+  OOXML_RELATIONSHIP_KIND_NOTES = 32;
+  OOXML_RELATIONSHIP_KIND_HEADER_FOOTER = 33;
+  OOXML_RELATIONSHIP_KIND_NUMBERING = 34;
+  OOXML_RELATIONSHIP_KIND_GLOSSARY_DOCUMENT = 35;
+  OOXML_RELATIONSHIP_KIND_PEOPLE = 36;
+  OOXML_RELATIONSHIP_KIND_CUSTOM_XML = 37;
+  OOXML_RELATIONSHIP_KIND_PRINTER_SETTINGS = 38;
+  OOXML_RELATIONSHIP_KIND_BINARY_INDEX = 39;
+  OOXML_RELATIONSHIP_KIND_CALC_CHAIN = 40;
+  OOXML_RELATIONSHIP_KIND_FONT_TABLE = 41;
+  OOXML_RELATIONSHIP_KIND_FONT = 42;
+  OOXML_RELATIONSHIP_KIND_VML_DRAWING = 43;
+  OOXML_RELATIONSHIP_KIND_SHEET_METADATA = 44;
+  OOXML_RELATIONSHIP_KIND_ATTACHED_TOOLBARS = 45;
+  OOXML_RELATIONSHIP_KIND_VBA_DATA = 46;
+  OOXML_RELATIONSHIP_KIND_CUSTOM_PROPERTIES = 47;
+  OOXML_RELATIONSHIP_KIND_THEME_OVERRIDE = 48;
+  OOXML_RELATIONSHIP_KIND_DRAWING_RESTORE = 49;
+  OOXML_RELATIONSHIP_KIND_DIALOG_SHEET = 50;
+  OOXML_RELATIONSHIP_KIND_XPS_RESOURCE = 51;
+  OOXML_RELATIONSHIP_KIND_THUMBNAIL = 52;
+  OOXML_RELATIONSHIP_KIND_UNKNOWN = 53;
+}
+
+// [ECMA-376] OPC package part.
+message StructEntry {
+  // Package-relative part path.
+  required string path = 1;
+  // SHA-256 of the part bytes.
+  required string sha256 = 2;
+  // Content type from `[Content_Types].xml`, when known.
+  optional string content_type = 3;
+  // Normalized part kind such as worksheet, VBA project, or image.
+  optional OoxmlPartKind part_kind = 4;
+  // True when a content type was present but not classified.
+  optional bool unknown_part = 5;
+  // Relationships owned by this part.
+  repeated Relationship relationships = 6;
+  // Non-recursive embedded document summary.
+  optional FileInfoSummary file = 7;
+}
+
+// Normalized OOXML/OPC package part kind.
+enum OoxmlPartKind {
+  OOXML_PART_KIND_UNSPECIFIED = 0;
+  OOXML_PART_KIND_CONTENT_TYPES = 1;
+  OOXML_PART_KIND_RELATIONSHIPS = 2;
+  OOXML_PART_KIND_CORE_PROPERTIES = 3;
+  OOXML_PART_KIND_EXTENDED_PROPERTIES = 4;
+  OOXML_PART_KIND_MAIN_DOCUMENT = 5;
+  OOXML_PART_KIND_WORKBOOK = 6;
+  OOXML_PART_KIND_WORKSHEET = 7;
+  OOXML_PART_KIND_MACRO_SHEET = 8;
+  OOXML_PART_KIND_SHARED_STRINGS = 9;
+  OOXML_PART_KIND_TABLE = 10;
+  OOXML_PART_KIND_STYLES = 11;
+  OOXML_PART_KIND_THEME = 12;
+  OOXML_PART_KIND_COMMENTS = 13;
+  OOXML_PART_KIND_DRAWING = 14;
+  OOXML_PART_KIND_CHART = 15;
+  OOXML_PART_KIND_CHART_STYLE = 16;
+  OOXML_PART_KIND_PIVOT = 17;
+  OOXML_PART_KIND_SLIDE = 18;
+  OOXML_PART_KIND_SLIDE_LAYOUT = 19;
+  OOXML_PART_KIND_SLIDE_MASTER = 20;
+  OOXML_PART_KIND_HANDOUT_MASTER = 21;
+  OOXML_PART_KIND_NOTES = 22;
+  OOXML_PART_KIND_HEADER_FOOTER = 23;
+  OOXML_PART_KIND_NUMBERING = 24;
+  OOXML_PART_KIND_GLOSSARY_DOCUMENT = 25;
+  OOXML_PART_KIND_PEOPLE = 26;
+  OOXML_PART_KIND_SETTINGS = 27;
+  OOXML_PART_KIND_CALC_CHAIN = 28;
+  OOXML_PART_KIND_BINARY_INDEX = 29;
+  OOXML_PART_KIND_PRINTER_SETTINGS = 30;
+  OOXML_PART_KIND_FONT_TABLE = 31;
+  OOXML_PART_KIND_FONT = 32;
+  OOXML_PART_KIND_VML_DRAWING = 33;
+  OOXML_PART_KIND_SHEET_METADATA = 34;
+  OOXML_PART_KIND_ATTACHED_TOOLBARS = 35;
+  OOXML_PART_KIND_CUSTOM_PROPERTIES = 36;
+  OOXML_PART_KIND_VBA_DATA = 37;
+  OOXML_PART_KIND_XPS = 38;
+  OOXML_PART_KIND_VBA_PROJECT = 39;
+  OOXML_PART_KIND_OLE_OBJECT = 40;
+  OOXML_PART_KIND_ACTIVEX = 41;
+  OOXML_PART_KIND_CUSTOM_UI = 42;
+  OOXML_PART_KIND_EMBEDDED_PACKAGE = 43;
+  OOXML_PART_KIND_EXTERNAL_LINK = 44;
+  OOXML_PART_KIND_CUSTOM_XML = 45;
+  OOXML_PART_KIND_ALTERNATIVE_FORMAT_IMPORT = 46;
+  OOXML_PART_KIND_IMAGE = 47;
+  OOXML_PART_KIND_RTF = 48;
+  OOXML_PART_KIND_XML = 49;
+  OOXML_PART_KIND_UNKNOWN = 50;
+}
+
+// RTF 1.9.1 object recovery summary.
+message Rtf {
+  // Number of RTF object groups observed.
+  required uint64 object_groups = 1;
+  // Number of objdata groups observed.
+  required uint64 objdata_groups = 2;
+  // True when object data used tolerated obfuscation/recovery.
+  required bool has_obfuscated_objdata = 3;
+  // Recovered RTF objects.
+  repeated RtfObject objects = 4;
+}
+
+// RTF 1.9.1 `\object` / `\objdata` payload recovered from the document.
+message RtfObject {
+  // Zero-based object id in recovered order.
+  required uint64 id = 1;
+  // rtfobj-style source offset label.
+  required string index = 2;
+  // SHA-256 of the recovered object bytes.
+  required string sha256 = 3;
+  // Recovered object byte size.
+  required uint64 size = 4;
+  // Parsed OLE object record, when valid.
+  optional OleObject ole = 5;
+  // Tolerantly parsed malformed OLE hints.
+  optional MalformedOle malformed_ole = 6;
+  // Offset where an embedded CFB payload starts.
+  optional uint64 cfb_offset = 7;
+  // Parsed embedded CFB structure.
+  optional Cfb cfb = 8;
+  // Non-recursive summary of raw object bytes or embedded CFB bytes.
+  optional FileInfoSummary file = 9;
+}
+
+// [MS-CFB] compound-file header, directory, streams, and storages.
+message Cfb {
+  // Sector size from the CFB header.
+  optional uint64 sector_size = 1;
+  // FAT sector count from the CFB header.
+  optional uint64 fat_sector_count = 2;
+  // First directory sector from the CFB header.
+  optional uint32 first_directory_sector = 3;
+  // Root storage CLSID as text.
+  optional string root_clsid = 4;
+  // Inventory information for root_clsid.
+  optional Clsid root_clsid_info = 5;
+  // Number of stream entries.
+  required uint64 stream_count = 6;
+  // Number of storage entries.
+  required uint64 storage_count = 7;
+  // CFB parser warnings.
+  repeated string warnings = 8;
+  // Directory entries.
+  repeated CfbEntry entries = 9;
+  // Parsed root/package stream, when present.
+  optional OlePackage package = 10;
+  // Parsed embedded Package stream, when present.
+  optional EmbeddedPackage embedded_package = 11;
+  // Embedded OLE object storages.
+  repeated CfbOleObject ole_objects = 12;
+  // Outlook attachment-object view for attachment-like CFB payloads.
+  optional OutlookAttachment outlook_attachment = 13;
+  // Outlook MSG/OFT message view.
+  optional OutlookMessage outlook_message = 14;
+  // [MS-CFB] minor version from Compound File Header offset 0x18.
+  optional uint32 minor_version = 15;
+  // [MS-CFB] major version from Compound File Header offset 0x1A.
+  optional uint32 major_version = 16;
+  // [MS-CFB] byte order from Compound File Header offset 0x1C.
+  optional uint32 byte_order = 17;
+  // [MS-CFB] sector shift from Compound File Header offset 0x1E.
+  optional uint32 sector_shift = 18;
+  // [MS-CFB] mini sector shift from Compound File Header offset 0x20.
+  optional uint32 mini_sector_shift = 19;
+  // Mini sector size computed from mini_sector_shift.
+  optional uint64 mini_sector_size = 20;
+}
+
+// COM CLSID inventory record. Exact per-CLSID references live in code inventory.
+message Clsid {
+  // Friendly class name.
+  required string name = 1;
+  // Concrete references for this CLSID.
+  repeated string references = 2;
+  // Short notes such as ProgID or risk context.
+  repeated string notes = 3;
+}
+
+// [MS-CFB] directory entry.
+message CfbEntry {
+  // Absolute CFB path.
+  required string path = 1;
+  // CFB directory entry type. Serialized as `type` in YAML.
+  required CfbEntryKind type = 2;
+  // Stream size when this entry is a stream.
+  optional uint64 size = 3;
+  // SHA-256 when this entry is a stream.
+  optional string sha256 = 4;
+  // Embedded documents carved from this stream.
+  repeated EmbeddedDocument embedded_documents = 5;
+}
+
+// CFB directory entry type.
+enum CfbEntryKind {
+  CFB_ENTRY_KIND_UNSPECIFIED = 0;
+  CFB_ENTRY_KIND_STORAGE = 1;
+  CFB_ENTRY_KIND_STREAM = 2;
+  CFB_ENTRY_KIND_ROOT_STORAGE = 3;
+  CFB_ENTRY_KIND_ENTRY = 4;
+}
+
+// [MS-CFB]/[MS-OLEDS] OLE object storage found inside a CFB container.
+message CfbOleObject {
+  // Storage path that owns this object.
+  required string storage = 1;
+  // Storage CLSID.
+  optional string clsid = 2;
+  // Inventory information for clsid.
+  optional Clsid clsid_info = 3;
+  // Ole10Native-like streams.
+  repeated CfbOleNativeStream native_streams = 4;
+  // OlePres-like presentation streams.
+  repeated CfbOlePresentationStream presentation_streams = 5;
+}
+
+// [MS-OLEDS] Ole10Native-like payload stream inside an OLE object storage.
+message CfbOleNativeStream {
+  // CFB stream path.
+  required string stream = 1;
+  // Stream size.
+  required uint64 size = 2;
+  // Stream SHA-256.
+  required string sha256 = 3;
+  // Parsed package payload, when present.
+  optional OlePackage package = 4;
+}
+
+// [MS-OLEDS] OlePres-like presentation stream inside an OLE object storage.
+message CfbOlePresentationStream {
+  // CFB stream path.
+  required string stream = 1;
+  // Stream size.
+  required uint64 size = 2;
+  // Stream SHA-256.
+  required string sha256 = 3;
+}
+
+// [MS-OXMSG]/OLE attachment object embedded in CFB.
+message OutlookAttachment {
+  optional string filename = 1;
+  optional string extension = 2;
+  repeated string description_strings = 3;
+  optional OutlookAttachmentContents contents = 4;
+  repeated OutlookAttachmentStream presentation_streams = 5;
+  optional OutlookAttachmentStream marker_stream = 6;
+}
+
+// [MS-OXMSG] attachment data stream.
+message OutlookAttachmentContents {
+  required string stream = 1;
+  required string sha256 = 2;
+  required uint64 size = 3;
+  optional FileInfoSummary file = 4;
+}
+
+// [MS-OXMSG] attachment side stream.
+message OutlookAttachmentStream {
+  required string stream = 1;
+  required uint64 size = 2;
+  required string sha256 = 3;
+}
+
+// [MS-OXMSG] Outlook MSG/OFT message summary.
+message OutlookMessage {
+  repeated OutlookProperty properties = 1;
+  repeated OutlookPropertyGroup recipients = 2;
+  repeated OutlookMsgAttachment attachments = 3;
+}
+
+// [MS-OXMSG] grouped Outlook properties, for example one recipient storage.
+message OutlookPropertyGroup {
+  required string storage = 1;
+  repeated OutlookProperty properties = 2;
+}
+
+// [MS-OXMSG] Outlook attachment storage summary.
+message OutlookMsgAttachment {
+  required string storage = 1;
+  optional string filename = 2;
+  optional string long_filename = 3;
+  optional string mime_tag = 4;
+  optional string extension = 5;
+  repeated OutlookProperty properties = 6;
+  optional OutlookAttachmentContents data = 7;
+}
+
+// [MS-OXMSG] Outlook property stream.
+message OutlookProperty {
+  required string stream = 1;
+  required string property_id = 2;
+  required string property_type = 3;
+  optional string name = 4;
+  required OutlookPropertyValue value = 5;
+}
+
+// Typed Outlook property value.
+message OutlookPropertyValue {
+  // Exactly one typed value is present for one property stream.
+  oneof kind {
+    // Decoded string property value.
+    string string_value = 1;
+    // Boolean property value.
+    bool boolean_value = 2;
+    // Signed 32-bit integer property value.
+    int32 integer32_value = 3;
+    // Signed 64-bit integer property value.
+    int64 integer64_value = 4;
+    // Binary property represented by size and hash instead of inline bytes.
+    BinaryValue binary_value = 5;
+  }
+}
+
+// Size/hash view for binary data that is not emitted inline.
+message BinaryValue {
+  required uint64 size = 1;
+  required string sha256 = 2;
+}
+
+// [MS-OLEDS] parsed OLE 1.0 object wrapper.
+message OleObject {
+  required uint32 ole_version = 1;
+  required uint32 format_id = 2;
+  required OleObjectFormat format = 3;
+  required string class_name = 4;
+  optional string class_clsid = 5;
+  optional Clsid class_clsid_info = 6;
+  repeated string warnings = 7;
+  optional string topic_name = 8;
+  optional string item_name = 9;
+  required uint64 data_size = 10;
+  required string data_sha256 = 11;
+  optional OlePackage package = 12;
+}
+
+// OLE 1.0 object format identifier.
+enum OleObjectFormat {
+  OLE_OBJECT_FORMAT_UNSPECIFIED = 0;
+  OLE_OBJECT_FORMAT_LINKED = 1;
+  OLE_OBJECT_FORMAT_EMBEDDED = 2;
+  OLE_OBJECT_FORMAT_UNKNOWN = 3;
+}
+
+// [MS-OLEDS] tolerantly parsed malformed OLE object hints.
+message MalformedOle {
+  required uint32 ole_version = 1;
+  required uint32 format_id = 2;
+  optional string class_name_hint = 3;
+  optional string topic_name_hint = 4;
+  optional string item_name_hint = 5;
+  optional uint32 data_size = 6;
+  optional string data_sha256 = 7;
+  repeated string warnings = 8;
+}
+
+// [MS-OLEDS] OLE Package / Ole10Native payload.
+message OlePackage {
+  optional string stream = 1;
+  optional uint32 native_data_size = 2;
+  optional string filename = 3;
+  optional string source_path = 4;
+  optional string temp_path = 5;
+  required string sha256 = 6;
+  required uint64 size = 7;
+  optional FileInfoSummary file = 8;
+}
+
+// Embedded package stream recovered from CFB.
+message EmbeddedPackage {
+  required string stream = 1;
+  required string sha256 = 2;
+  required uint64 size = 3;
+  repeated string warnings = 4;
+  optional FileInfoSummary file = 5;
+}
+
+// Embedded document carved from another stream.
+message EmbeddedDocument {
+  required uint64 offset = 1;
+  required string sha256 = 2;
+  required uint64 size = 3;
+  optional FileInfoSummary file = 4;
+}
+
+// RFC 5322 Internet message summary with a flat MIME body inventory.
+message InternetMessage {
+  optional string from = 1;
+  optional string to = 2;
+  optional string subject = 3;
+  optional string date = 4;
+  optional string message_id = 5;
+  optional string mime_version = 6;
+  required uint64 headers = 7;
+  required MimePartSummary root = 8;
+  repeated MimePart parts = 9;
+}
+
+// RFC 2045 MIME part record. Child parts are linked by parent_body_sha256
+// instead of nested recursively.
+message MimePart {
+  optional string parent_body_sha256 = 1;
+  required MimePartSummary summary = 2;
+}
+
+// RFC 2045 non-recursive MIME part summary.
+message MimePartSummary {
+  required string content_type = 1;
+  optional string content_disposition = 2;
+  optional string filename = 3;
+  optional string transfer_encoding = 4;
+  required uint64 body_size = 5;
+  required string body_sha256 = 6;
+  optional uint64 decoded_size = 7;
+  optional string decoded_sha256 = 8;
+  optional FileInfoSummary file = 9;
+  repeated string external_urls = 10;
+}
+
+// SYLK/SLK spreadsheet summary. Excel accepts SYLK as an older text workbook
+// format; this section records observed records/cells before XLM emulation.
+message Sylk {
+  optional string creator = 1;
+  required bool macro_sheet = 2;
+  required uint32 rows = 3;
+  required uint32 columns = 4;
+  required uint64 cells = 5;
+  required uint64 formulas = 6;
+  required uint64 names = 7;
+  repeated RecordCount record_counts = 8;
+}
+
+// Count of one SYLK record type.
+message RecordCount {
+  // SYLK record prefix.
+  required string record = 1;
+  // Number of records with this prefix.
+  required uint64 count = 2;
+}
+
+// [MS-ONE]/[MS-ONESTORE] OneNote section/revision-store summary.
+message OneNote {
+  // Embedded file-data objects recovered from FileDataStoreObject structures.
+  repeated OneNoteFileDataStoreObject file_data_store_objects = 1;
+  // Parser warnings for malformed FileDataStoreObject records.
+  repeated string warnings = 2;
+}
+
+// [MS-ONESTORE] 2.6.13 FileDataStoreObject.
+message OneNoteFileDataStoreObject {
+  // GUID from [MS-ONESTORE] 2.5.22 FileDataStoreObjectReferenceFND when the
+  // object was reached through the OneStore file-node graph.
+  optional string guid = 9;
+  // Offset of guidHeader in the OneNote file.
+  required uint64 offset = 1;
+  // Offset of FileData after guidHeader/cbLength/unused/reserved.
+  required uint64 data_offset = 2;
+  // cbLength: size of FileData without padding.
+  required uint64 size = 3;
+  // SHA-256 of FileData.
+  required string sha256 = 4;
+  // Lightweight payload class from magic bytes or script markers.
+  required OneNotePayloadKind payload_kind = 5;
+  // Record-level warnings, for example non-zero reserved fields.
+  repeated string warnings = 6;
+  // Non-recursive summary of FileData when it is a supported document format.
+  optional FileInfoSummary file = 7;
+  // [MS-ONE] 2.2.32 EmbeddedFileNode / 2.2.71 EmbeddedFileName.
+  optional string embedded_file_name = 8;
+  // [MS-ONE] 2.2.32 EmbeddedFileNode SourceFilepath property.
+  optional string source_path = 10;
+  // File extension from [MS-ONESTORE] 2.5.27 ObjectDeclarationFileData3RefCountFND.
+  optional string extension = 11;
+  // Strict object/property graph binding used to attach metadata to this data object.
+  optional OneNoteFileBinding binding = 12;
+}
+
+// Strict OneNote object graph binding for an embedded file.
+message OneNoteFileBinding {
+  // Offset of [MS-ONE] 2.2.32 EmbeddedFileNode's ObjectDeclaration2RefCountFND.
+  required uint64 embedded_file_node_offset = 1;
+  // Offset of [MS-ONESTORE] 2.5.27 ObjectDeclarationFileData3RefCountFND.
+  required uint64 file_data_declaration_offset = 2;
+  // Offset of [MS-ONESTORE] 2.5.22 FileDataStoreObjectReferenceFND.
+  required uint64 file_data_object_reference_offset = 3;
+}
+
+// Payload class for OneNote FileDataStoreObject bytes.
+enum OneNotePayloadKind {
+  ONENOTE_PAYLOAD_KIND_UNSPECIFIED = 0;
+  ONENOTE_PAYLOAD_KIND_PNG = 1;
+  ONENOTE_PAYLOAD_KIND_GIF = 2;
+  ONENOTE_PAYLOAD_KIND_RTF = 3;
+  ONENOTE_PAYLOAD_KIND_HTA = 4;
+  ONENOTE_PAYLOAD_KIND_POWERSHELL = 5;
+  ONENOTE_PAYLOAD_KIND_BATCH = 6;
+  ONENOTE_PAYLOAD_KIND_VBSCRIPT = 7;
+  ONENOTE_PAYLOAD_KIND_JAVASCRIPT = 8;
+  ONENOTE_PAYLOAD_KIND_PE = 9;
+  ONENOTE_PAYLOAD_KIND_ZIP = 10;
+  ONENOTE_PAYLOAD_KIND_PDF = 11;
+  ONENOTE_PAYLOAD_KIND_TEXT = 12;
+  ONENOTE_PAYLOAD_KIND_UNKNOWN = 13;
+}
+
+// [MS-OVBA] VBA project summary.
+message VbaProject {
+  // Optional human-readable project container path. Unnamed recovered or
+  // embedded projects omit this field instead of using a fabricated label.
+  optional string source = 1;
+  optional uint32 codepage = 2;
+  optional string name = 3;
+  optional string id = 4;
+  required bool protected = 5;
+  optional VbaProtection protection = 6;
+  repeated VbaProjectEntry entries = 7;
+  repeated VbaProjectReference references = 8;
+  required bool possible_vba_stomping = 9;
+  repeated VbaModule modules = 10;
+  repeated VbaFormProperty form_properties = 11;
+  repeated VbaFormControl form_controls = 12;
+  repeated VbaFormString form_strings = 13;
+  repeated string warnings = 14;
+  // SHA-256 of the byte container handed to the VBA extractor for this
+  // project, for example `vbaProject.bin` in OOXML packages or the containing
+  // CFB bytes for binary Office projects.
+  required string source_sha256 = 15;
+}
+
+// [MS-OVBA] external dependency from PROJECT or dir reference records.
+message VbaProjectReference {
+  required VbaProjectReferenceKind kind = 1;
+  optional string name = 2;
+  required string raw_value = 3;
+  optional string guid = 4;
+  optional string version = 5;
+  optional string lcid = 6;
+  optional string cookie = 7;
+  optional string path = 8;
+  optional string description = 9;
+}
+
+enum VbaProjectReferenceKind {
+  VBA_PROJECT_REFERENCE_KIND_UNSPECIFIED = 0;
+  VBA_PROJECT_REFERENCE_KIND_REFERENCE = 1;
+  VBA_PROJECT_REFERENCE_KIND_OBJECT = 2;
+  VBA_PROJECT_REFERENCE_KIND_REGISTERED = 3;
+  VBA_PROJECT_REFERENCE_KIND_PROJECT = 4;
+  VBA_PROJECT_REFERENCE_KIND_CONTROL = 5;
+}
+
+// [MS-OVBA] VBA project protection metadata from PROJECT metadata records.
+message VbaProtection {
+  required uint64 cmg_len = 1;
+  required uint64 dpb_len = 2;
+  required uint64 gc_len = 3;
+}
+
+// [MS-OVBA] VBA project entry from PROJECT metadata.
+message VbaProjectEntry {
+  required VbaProjectEntryKind kind = 1;
+  required string name = 2;
+  required string raw_value = 3;
+}
+
+// VBA PROJECT metadata entry kind.
+enum VbaProjectEntryKind {
+  VBA_PROJECT_ENTRY_KIND_UNSPECIFIED = 0;
+  VBA_PROJECT_ENTRY_KIND_DOCUMENT = 1;
+  VBA_PROJECT_ENTRY_KIND_MODULE = 2;
+  VBA_PROJECT_ENTRY_KIND_CLASS = 3;
+  VBA_PROJECT_ENTRY_KIND_BASE_CLASS = 4;
+  VBA_PROJECT_ENTRY_KIND_PACKAGE = 5;
+}
+
+// [MS-OVBA] VBA compressed source module and optional p-code summary.
+message VbaModule {
+  required string name = 1;
+  required VbaModuleKind kind = 2;
+  required string stream = 3;
+  required string sha256 = 4;
+  required uint64 stream_size = 5;
+  required string stream_sha256 = 6;
+  required uint64 source_offset = 7;
+  optional VbaPcode pcode = 8;
+  repeated string warnings = 9;
+}
+
+// VBA module kind from PROJECT and dir-stream metadata.
+enum VbaModuleKind {
+  VBA_MODULE_KIND_UNSPECIFIED = 0;
+  VBA_MODULE_KIND_PROCEDURAL = 1;
+  VBA_MODULE_KIND_DOCUMENT_OR_CLASS = 2;
+  VBA_MODULE_KIND_UNKNOWN = 3;
+}
+
+// [MS-OVBA] compiled VBA p-code summary for a module.
+message VbaPcode {
+  required string compiled_sha256 = 1;
+  optional uint32 version = 2;
+  optional uint32 vba_version = 3;
+  required bool big_endian = 4;
+  required bool is_64bit = 5;
+  optional uint64 line_count = 6;
+  optional uint64 line_table_offset = 7;
+  optional uint64 pcode_start = 8;
+  optional VbaPcodeSourceComparison source_comparison = 9;
+  repeated string warnings = 10;
+}
+
+// Source/P-code mismatch summary used for VBA stomping triage.
+message VbaPcodeSourceComparison {
+  required bool possible_stomping = 1;
+  required uint64 pcode_token_count = 2;
+  required uint64 missing_token_count = 3;
+  required uint64 missing_name_count = 4;
+  required uint64 missing_string_count = 5;
+  repeated string missing_tokens = 6;
+}
+
+// [MS-OVBA] recovered Office Forms string.
+message VbaFormString {
+  required string form = 1;
+  required uint64 index = 2;
+  required string value = 3;
+}
+
+// [MS-OVBA] recovered Office Forms property.
+message VbaFormProperty {
+  required string form = 1;
+  required string property = 2;
+  required string value = 3;
+}
+
+// [MS-OVBA] recovered Office Forms control property.
+message VbaFormControl {
+  required string form = 1;
+  required uint64 index = 2;
+  optional string name = 3;
+  required string property = 4;
+  required string value = 5;
+}

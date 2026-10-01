@@ -1,0 +1,25 @@
+name: command-cell-format-style-deferred
+format: xls
+status: ok
+line_count: 20
+output:
+CELL:A1        , PartialEvaluation   , OBJECT.PROTECTION(true,false)
+CELL:A2        , PartialEvaluation   , PROTECT.DOCUMENT(false,false,"",false,false)
+CELL:A3        , PartialEvaluation   , FORMAT.NUMBER(0.00)
+CELL:A4        , PartialEvaluation   , FORMAT.TEXT(1,1,1,1,1)
+CELL:A5        , PartialEvaluation   , CELL.PROTECTION(false,false)
+CELL:A6        , PartialEvaluation   , FONT("Arial",10)
+CELL:A7        , PartialEvaluation   , DEFINE.STYLE("xlmacro")
+CELL:A8        , PartialEvaluation   , PREFERRED()
+CELL:A9        , PartialEvaluation   , PROTECT.REVISIONS()
+CELL:A10       , PartialEvaluation   , REPLACE.FONT("Arial","Calibri")
+CELL:A11       , PartialEvaluation   , STYLE("Normal")
+CELL:A12       , PartialEvaluation   , UNPROTECT.REVISIONS()
+CELL:A13       , PartialEvaluation   , APPLY.NAMES()
+CELL:A14       , PartialEvaluation   , APPLY.STYLE("Normal")
+CELL:A15       , PartialEvaluation   , ATTRIBUTES(1)
+CELL:A16       , PartialEvaluation   , AUTOCORRECT(true)
+CELL:A17       , PartialEvaluation   , COLOR.PALETTE()
+CELL:A18       , PartialEvaluation   , CONSTRAIN.NUMERIC(true)
+CELL:A19       , FullEvaluation      , SET.NAME(__xlmacro_command_cell_format_style_deferred,true)
+CELL:A20       , End                 , HALT()

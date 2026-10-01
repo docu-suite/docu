@@ -1,0 +1,10 @@
+name: defined-name-macro-cell
+format: xls
+status: ok
+line_count: 5
+output:
+CELL:A1        , FullEvaluation      , helper()
+CELL:B1        , FullEvaluation      , SET.NAME(__xlmacro_helper,true)
+CELL:B2        , FullEvaluation      , RETURN()
+CELL:A2        , FullEvaluation      , SET.NAME(__xlmacro_after,true)
+CELL:A3        , End                 , HALT()

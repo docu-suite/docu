@@ -1,0 +1,12 @@
+name: "formula-write-selection"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_formula_selection"
+  - "__xlmacro_set_value_literal_formula_marker"
+  - "__xlmacro_error_literal"
+  - "__xlmacro_char_built_formula_write"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering formula/value writes through selected destinations plus formula-marker and error-literal display."

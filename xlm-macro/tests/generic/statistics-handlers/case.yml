@@ -1,0 +1,9 @@
+name: "statistics-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_statistics_handlers"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deterministic paired-statistics and scalar statistics handlers."

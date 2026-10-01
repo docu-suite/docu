@@ -1,0 +1,19 @@
+name: host-introspection-unavailable
+format: xls
+status: ok
+line_count: 14
+output:
+CELL:A1        , Branching           , IF(ISNA(GET.LINK.INFO("Book1.xls",1,1,1)),GOTO(A3),GOTO(A20))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_HOST_INTROSPECTION!A3)
+CELL:A3        , Branching           , IF(GET.TOOLBAR(1,1)=9,GOTO(A5),GOTO(A22))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_HOST_INTROSPECTION!A5)
+CELL:A5        , Branching           , IF(GET.TOOL(1,1,1)=9,GOTO(A7),GOTO(A24))
+CELL:A5        , FullEvaluation      , [TRUE] GOTO(XLM_HOST_INTROSPECTION!A7)
+CELL:A7        , Branching           , IF(OPTIONS.LISTS.GET(1)="Sun",GOTO(A9),GOTO(A26))
+CELL:A7        , FullEvaluation      , [TRUE] GOTO(XLM_HOST_INTROSPECTION!A9)
+CELL:A9        , Branching           , IF(ISNA(SCENARIO.GET(1,1)),GOTO(A11),GOTO(A28))
+CELL:A9        , FullEvaluation      , [TRUE] GOTO(XLM_HOST_INTROSPECTION!A11)
+CELL:A11       , Branching           , IF(ISNA(VIEW.GET(1,1)),GOTO(A13),GOTO(A30))
+CELL:A11       , FullEvaluation      , [TRUE] GOTO(XLM_HOST_INTROSPECTION!A13)
+CELL:A13       , FullEvaluation      , SET.NAME(__xlmacro_host_introspection_defaults,true)
+CELL:A14       , End                 , HALT()

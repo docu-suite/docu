@@ -1,0 +1,13 @@
+sheet XLM_BUILTIN_SHADOW
+auto_open A1
+name select B20
+
+A1 =SELECT(C1)
+A2 =IF(ISERROR(GET.NAME("__xlmacro_shadow_target")),GOTO(A4),GOTO(A20))
+A3 =HALT()
+A4 =SET.NAME("__xlmacro_pass",TRUE)
+A5 =HALT()
+A20 =SET.NAME("__xlmacro_fail","defined name shadowed built-in SELECT")
+A21 =HALT()
+B20 =SET.NAME("__xlmacro_shadow_target",TRUE)
+B21 =RETURN()

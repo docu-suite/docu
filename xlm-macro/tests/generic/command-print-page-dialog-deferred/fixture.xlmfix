@@ -1,0 +1,14 @@
+﻿sheet XLM_PRINT_PAGE_DIALOG_DEFERRED
+auto_open A1
+
+A1 =PRINT()
+A2 =SET.PRINT.AREA()
+A3 =PAGE.SETUP()
+A4 =PRINT.PREVIEW()
+A5 =PRINTER.SETUP()
+A6 =RM.PRINT.AREA()
+A7 =ADD.PRINT.AREA()
+A8 =SET.NAME("__xlmacro_command_print_page_dialog_deferred",TRUE)
+A9 =HALT()
+A80 =SET.NAME("__xlmacro_fail","deferred command handler mismatch")
+A81 =HALT()

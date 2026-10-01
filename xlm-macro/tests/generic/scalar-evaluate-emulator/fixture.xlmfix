@@ -1,0 +1,13 @@
+sheet XLM_SCALAR_EVALUATE
+auto_open A1
+
+A1 =SET.NAME("expr","40+2")
+A2 =IF(AND(VALUE("")=0,VALUE("'118")=118),GOTO($A$4),GOTO($A$20))
+A3 =HALT()
+A4 =SET.NAME("__xlmacro_value_tolerant_scalars",TRUE)
+A5 =IF(AND(EVALUATE("1+2")=3,EVALUATE(expr)=42),GOTO($A$7),GOTO($A$20))
+A6 =HALT()
+A7 =SET.NAME("__xlmacro_evaluate_scalars",TRUE)
+A8 =HALT()
+A20 =SET.NAME("__xlmacro_fail","VALUE/EVALUATE scalar mismatch")
+A21 =HALT()

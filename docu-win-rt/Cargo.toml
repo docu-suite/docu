@@ -1,0 +1,17 @@
+[package]
+name = "docu-win-rt"
+version = "0.1.0"
+description = "Deterministic Windows runtime model shared by docu macro emulators"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "docu_win_rt"
+path = "src/lib.rs"
+
+[dependencies]
+base64.workspace = true
+serde.workspace = true
+sha2.workspace = true

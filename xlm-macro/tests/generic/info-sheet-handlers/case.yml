@@ -1,0 +1,10 @@
+name: "info-sheet-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_info_sheet"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering benign INFO and zero-argument SHEET handler variants."

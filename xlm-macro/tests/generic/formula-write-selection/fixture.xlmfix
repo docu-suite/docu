@@ -1,0 +1,24 @@
+sheet XLM_FORMULA_SELECTION
+auto_open A1
+name dst B1
+
+A1 =SET.VALUE(B2,"payload")
+A2 =SELECT("dst")
+A3 =FORMULA(B2)
+A4 =IF(EXACT(GET.FORMULA(R1C2),"payload"),GOTO(R6C1),GOTO(R20C1))
+A5 =HALT()
+A6 =SET.NAME("__xlmacro_formula_selection",TRUE)
+A7 =SET.VALUE(C1,"=IN")
+A8 =SET.NAME("__xlmacro_set_value_literal_formula_marker",TRUE)
+A9 =#NULL!
+A10 =SET.NAME("literal_error_seen",ISERROR(#NULL!))
+A11 =IF(literal_error_seen,GOTO(R13C1),GOTO(R20C1))
+A12 =HALT()
+A13 =SET.NAME("__xlmacro_error_literal",TRUE)
+A14 =FORMULA(CHAR(61)&CHAR(67)&CHAR(65)&CHAR(76)&CHAR(76)&CHAR(40)&CHAR(34)&CHAR(120)&CHAR(34)&CHAR(41),D1)
+A15 =IF(EXACT(GET.FORMULA(R1C4),"=CALL(""x"")"),GOTO(R17C1),GOTO(R20C1))
+A16 =HALT()
+A17 =SET.NAME("__xlmacro_char_built_formula_write",TRUE)
+A18 =HALT()
+A20 =SET.NAME("__xlmacro_fail","FORMULA selection or error literal mismatch")
+A21 =HALT()

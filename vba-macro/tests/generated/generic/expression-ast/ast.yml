@@ -1,0 +1,1897 @@
+case: expression-ast
+modules:
+- path: scripts/synthetic/ExpressionAstFixture.bas
+  ast:
+    items:
+    - type: option
+      line: 1
+      kind:
+        type: explicit
+    - type: procedure
+      procedure:
+        line: 3
+        end_line: 42
+        name: ExerciseExpressions
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 4
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: value
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Variant
+              value: null
+        - line: 5
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: text
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 6
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: target
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Object
+              value: null
+        - line: 7
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: collectionTarget
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Object
+              value: null
+        - line: 8
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: typedText$
+              dimensions: null
+              with_events: false
+              new: false
+              typ: null
+              value: null
+        - line: 9
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: typedCount%
+              dimensions: null
+              with_events: false
+              new: false
+              typ: null
+              value: null
+        - line: 10
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: typedLong&
+              dimensions: null
+              with_events: false
+              new: false
+              typ: null
+              value: null
+        - line: 11
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: typedSingle!
+              dimensions: null
+              with_events: false
+              new: false
+              typ: null
+              value: null
+        - line: 12
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: typedDouble#
+              dimensions: null
+              with_events: false
+              new: false
+              typ: null
+              value: null
+        - line: 14
+          kind:
+            type: assignment
+            target:
+              source: target
+              kind:
+                type: identifier
+                name: target
+            value:
+              source: ActiveSheet
+              kind:
+                type: identifier
+                name: ActiveSheet
+            set: true
+            explicit_let: false
+        - line: 15
+          kind:
+            type: assignment
+            target:
+              source: collectionTarget
+              kind:
+                type: identifier
+                name: collectionTarget
+            value:
+              source: New Collection
+              kind:
+                type: new
+                class_name: Collection
+            set: true
+            explicit_let: false
+        - line: 16
+          kind:
+            type: assignment
+            target:
+              source: value
+              kind:
+                type: identifier
+                name: value
+            value:
+              source: (1 + 2) * 3 ^ 2
+              kind:
+                type: binary
+                operator: '*'
+                left:
+                  source: (1 + 2)
+                  kind:
+                    type: parenthesized
+                    expression:
+                      source: 1 + 2
+                      kind:
+                        type: binary
+                        operator: +
+                        left:
+                          source: '1'
+                          kind:
+                            type: literal
+                            literal: number
+                            value: '1'
+                        right:
+                          source: '2'
+                          kind:
+                            type: literal
+                            literal: number
+                            value: '2'
+                right:
+                  source: 3 ^ 2
+                  kind:
+                    type: binary
+                    operator: ^
+                    left:
+                      source: '3'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '3'
+                    right:
+                      source: '2'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '2'
+            set: false
+            explicit_let: false
+        - line: 17
+          kind:
+            type: assignment
+            target:
+              source: text
+              kind:
+                type: identifier
+                name: text
+            value:
+              source: LCase$(Trim$(" Alpha ")) & ":" & CStr(value)
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: LCase$(Trim$(" Alpha ")) & ":"
+                  kind:
+                    type: binary
+                    operator: '&'
+                    left:
+                      source: LCase$(Trim$(" Alpha "))
+                      kind:
+                        type: call
+                        callee:
+                          source: LCase$
+                          kind:
+                            type: identifier
+                            name: LCase$
+                        args:
+                        - name: null
+                          value:
+                            source: Trim$(" Alpha ")
+                            kind:
+                              type: call
+                              callee:
+                                source: Trim$
+                                kind:
+                                  type: identifier
+                                  name: Trim$
+                              args:
+                              - name: null
+                                value:
+                                  source: '" Alpha "'
+                                  kind:
+                                    type: literal
+                                    literal: string
+                                    value: ' Alpha '
+                    right:
+                      source: '":"'
+                      kind:
+                        type: literal
+                        literal: string
+                        value: ':'
+                right:
+                  source: CStr(value)
+                  kind:
+                    type: call
+                    callee:
+                      source: CStr
+                      kind:
+                        type: identifier
+                        name: CStr
+                    args:
+                    - name: null
+                      value:
+                        source: value
+                        kind:
+                          type: identifier
+                          name: value
+            set: false
+            explicit_let: false
+        - line: 18
+          kind:
+            type: assignment
+            target:
+              source: text
+              kind:
+                type: identifier
+                name: text
+            value:
+              source: Replace$(expression:=text, find:="alpha", replace:="beta", compare:=vbTextCompare)
+              kind:
+                type: call
+                callee:
+                  source: Replace$
+                  kind:
+                    type: identifier
+                    name: Replace$
+                args:
+                - name: expression
+                  value:
+                    source: text
+                    kind:
+                      type: identifier
+                      name: text
+                - name: find
+                  value:
+                    source: '"alpha"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: alpha
+                - name: replace
+                  value:
+                    source: '"beta"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: beta
+                - name: compare
+                  value:
+                    source: vbTextCompare
+                    kind:
+                      type: identifier
+                      name: vbTextCompare
+            set: false
+            explicit_let: false
+        - line: 19
+          kind:
+            type: if_block
+            condition:
+              source: text Like "beta:*" And Not (target Is Nothing)
+              kind:
+                type: binary
+                operator: And
+                left:
+                  source: text Like "beta:*"
+                  kind:
+                    type: binary
+                    operator: Like
+                    left:
+                      source: text
+                      kind:
+                        type: identifier
+                        name: text
+                    right:
+                      source: '"beta:*"'
+                      kind:
+                        type: literal
+                        literal: string
+                        value: beta:*
+                right:
+                  source: Not (target Is Nothing)
+                  kind:
+                    type: unary
+                    operator: Not
+                    expression:
+                      source: (target Is Nothing)
+                      kind:
+                        type: parenthesized
+                        expression:
+                          source: target Is Nothing
+                          kind:
+                            type: binary
+                            operator: Is
+                            left:
+                              source: target
+                              kind:
+                                type: identifier
+                                name: target
+                            right:
+                              source: Nothing
+                              kind:
+                                type: literal
+                                literal: nothing
+                                value: Nothing
+            then_branch:
+            - line: 20
+              kind:
+                type: assignment
+                target:
+                  source: text
+                  kind:
+                    type: identifier
+                    name: text
+                value:
+                  source: '"object"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: object
+                set: false
+                explicit_let: false
+            else_if_branches:
+            - line: 21
+              condition:
+                source: TypeOf target Is Worksheet
+                kind:
+                  type: type_of_is
+                  expression:
+                    source: target
+                    kind:
+                      type: identifier
+                      name: target
+                  type_name: Worksheet
+              body:
+              - line: 22
+                kind:
+                  type: assignment
+                  target:
+                    source: text
+                    kind:
+                      type: identifier
+                      name: text
+                  value:
+                    source: '"worksheet"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: worksheet
+                  set: false
+                  explicit_let: false
+            else_branch:
+            - line: 24
+              kind:
+                type: assignment
+                target:
+                  source: text
+                  kind:
+                    type: identifier
+                    name: text
+                value:
+                  source: '"none"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: none
+                set: false
+                explicit_let: false
+        - line: 26
+          kind:
+            type: if_single_line
+            condition:
+              source: Not TypeOf collectionTarget Is Collection
+              kind:
+                type: unary
+                operator: Not
+                expression:
+                  source: TypeOf collectionTarget Is Collection
+                  kind:
+                    type: type_of_is
+                    expression:
+                      source: collectionTarget
+                      kind:
+                        type: identifier
+                        name: collectionTarget
+                    type_name: Collection
+            then_branch:
+            - line: 26
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 28
+          kind:
+            type: mid_assignment
+            variant: Mid$
+            target:
+              source: text
+              kind:
+                type: identifier
+                name: text
+            start:
+              source: '2'
+              kind:
+                type: literal
+                literal: number
+                value: '2'
+            length:
+              source: '1'
+              kind:
+                type: literal
+                literal: number
+                value: '1'
+            value:
+              source: '"B"'
+              kind:
+                type: literal
+                literal: string
+                value: B
+        - line: 29
+          kind:
+            type: mid_assignment
+            variant: Mid
+            target:
+              source: text
+              kind:
+                type: identifier
+                name: text
+            start:
+              source: '3'
+              kind:
+                type: literal
+                literal: number
+                value: '3'
+            length: null
+            value:
+              source: '"C"'
+              kind:
+                type: literal
+                literal: string
+                value: C
+        - line: 30
+          kind:
+            type: if_single_line
+            condition:
+              source: Left$(text, 3) <> "oBC"
+              kind:
+                type: binary
+                operator: <>
+                left:
+                  source: Left$(text, 3)
+                  kind:
+                    type: call
+                    callee:
+                      source: Left$
+                      kind:
+                        type: identifier
+                        name: Left$
+                    args:
+                    - name: null
+                      value:
+                        source: text
+                        kind:
+                          type: identifier
+                          name: text
+                    - name: null
+                      value:
+                        source: '3'
+                        kind:
+                          type: literal
+                          literal: number
+                          value: '3'
+                right:
+                  source: '"oBC"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: oBC
+            then_branch:
+            - line: 30
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 32
+          kind:
+            type: assignment
+            target:
+              source: '[A1].Value'
+              kind:
+                type: member
+                target:
+                  source: '[A1]'
+                  kind:
+                    type: bracketed
+                    text: A1
+                member: Value
+            value:
+              source: '"bracketed"'
+              kind:
+                type: literal
+                literal: string
+                value: bracketed
+            set: false
+            explicit_let: false
+        - line: 33
+          kind:
+            type: assignment
+            target:
+              source: text
+              kind:
+                type: identifier
+                name: text
+            value:
+              source: CStr([A1].Value)
+              kind:
+                type: call
+                callee:
+                  source: CStr
+                  kind:
+                    type: identifier
+                    name: CStr
+                args:
+                - name: null
+                  value:
+                    source: '[A1].Value'
+                    kind:
+                      type: member
+                      target:
+                        source: '[A1]'
+                        kind:
+                          type: bracketed
+                          text: A1
+                      member: Value
+            set: false
+            explicit_let: false
+        - line: 34
+          kind:
+            type: if_single_line
+            condition:
+              source: text <> "bracketed"
+              kind:
+                type: binary
+                operator: <>
+                left:
+                  source: text
+                  kind:
+                    type: identifier
+                    name: text
+                right:
+                  source: '"bracketed"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: bracketed
+            then_branch:
+            - line: 34
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 36
+          kind:
+            type: assignment
+            target:
+              source: typedText$
+              kind:
+                type: identifier
+                name: typedText$
+            value:
+              source: text
+              kind:
+                type: identifier
+                name: text
+            set: false
+            explicit_let: false
+        - line: 37
+          kind:
+            type: assignment
+            target:
+              source: typedCount%
+              kind:
+                type: identifier
+                name: typedCount%
+            value:
+              source: '7'
+              kind:
+                type: literal
+                literal: number
+                value: '7'
+            set: false
+            explicit_let: false
+        - line: 38
+          kind:
+            type: assignment
+            target:
+              source: typedLong&
+              kind:
+                type: identifier
+                name: typedLong&
+            value:
+              source: typedCount% + 1
+              kind:
+                type: binary
+                operator: +
+                left:
+                  source: typedCount%
+                  kind:
+                    type: identifier
+                    name: typedCount%
+                right:
+                  source: '1'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '1'
+            set: false
+            explicit_let: false
+        - line: 39
+          kind:
+            type: assignment
+            target:
+              source: typedSingle!
+              kind:
+                type: identifier
+                name: typedSingle!
+            value:
+              source: typedLong& / 2
+              kind:
+                type: binary
+                operator: /
+                left:
+                  source: typedLong&
+                  kind:
+                    type: identifier
+                    name: typedLong&
+                right:
+                  source: '2'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '2'
+            set: false
+            explicit_let: false
+        - line: 40
+          kind:
+            type: assignment
+            target:
+              source: typedDouble#
+              kind:
+                type: identifier
+                name: typedDouble#
+            value:
+              source: typedSingle! + 0.5
+              kind:
+                type: binary
+                operator: +
+                left:
+                  source: typedSingle!
+                  kind:
+                    type: identifier
+                    name: typedSingle!
+                right:
+                  source: '0.5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '0.5'
+            set: false
+            explicit_let: false
+        - line: 41
+          kind:
+            type: if_single_line
+            condition:
+              source: typedText$ <> "bracketed" Or typedDouble# <> 4.5
+              kind:
+                type: binary
+                operator: Or
+                left:
+                  source: typedText$ <> "bracketed"
+                  kind:
+                    type: binary
+                    operator: <>
+                    left:
+                      source: typedText$
+                      kind:
+                        type: identifier
+                        name: typedText$
+                    right:
+                      source: '"bracketed"'
+                      kind:
+                        type: literal
+                        literal: string
+                        value: bracketed
+                right:
+                  source: typedDouble# <> 4.5
+                  kind:
+                    type: binary
+                    operator: <>
+                    left:
+                      source: typedDouble#
+                      kind:
+                        type: identifier
+                        name: typedDouble#
+                    right:
+                      source: '4.5'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '4.5'
+            then_branch:
+            - line: 41
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+    - type: procedure
+      procedure:
+        line: 44
+        end_line: 51
+        name: CheckExpressionAstFixture
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 45
+          kind:
+            type: on_error
+            mode:
+              type: go_to
+              target: fail
+        - line: 46
+          kind:
+            type: call
+            callee:
+              source: ExerciseExpressions
+              kind:
+                type: identifier
+                name: ExerciseExpressions
+            args: []
+            explicit_call: false
+        - line: 47
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_expression_ast_pass"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_expression_ast_pass
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+        - line: 48
+          kind:
+            type: exit
+            target: Sub
+        - line: 49
+          kind:
+            type: label
+            name: fail
+        - line: 50
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_expression_ast_fail"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_expression_ast_fail
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+    - type: procedure
+      procedure:
+        line: 53
+        end_line: 58
+        name: SetFixtureFlag
+        kind: sub
+        visibility: private
+        is_static: false
+        parameters:
+        - name: flagName
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: flagValue
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: Boolean
+          default: null
+        return_type: null
+        body:
+        - line: 54
+          kind:
+            type: on_error
+            mode:
+              type: resume_next
+        - line: 55
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names(flagName).Delete
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names(flagName)
+                  kind:
+                    type: call
+                    callee:
+                      source: ThisWorkbook.Names
+                      kind:
+                        type: member
+                        target:
+                          source: ThisWorkbook
+                          kind:
+                            type: identifier
+                            name: ThisWorkbook
+                        member: Names
+                    args:
+                    - name: null
+                      value:
+                        source: flagName
+                        kind:
+                          type: identifier
+                          name: flagName
+                member: Delete
+            args: []
+            explicit_call: false
+        - line: 56
+          kind:
+            type: on_error
+            mode:
+              type: go_to_zero
+        - line: 57
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names.Add
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names
+                  kind:
+                    type: member
+                    target:
+                      source: ThisWorkbook
+                      kind:
+                        type: identifier
+                        name: ThisWorkbook
+                    member: Names
+                member: Add
+            args:
+            - source: flagName
+              kind:
+                type: identifier
+                name: flagName
+            - source: '"=" & UCase$(CStr(flagValue))'
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: '"="'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: =
+                right:
+                  source: UCase$(CStr(flagValue))
+                  kind:
+                    type: call
+                    callee:
+                      source: UCase$
+                      kind:
+                        type: identifier
+                        name: UCase$
+                    args:
+                    - name: null
+                      value:
+                        source: CStr(flagValue)
+                        kind:
+                          type: call
+                          callee:
+                            source: CStr
+                            kind:
+                              type: identifier
+                              name: CStr
+                          args:
+                          - name: null
+                            value:
+                              source: flagValue
+                              kind:
+                                type: identifier
+                                name: flagValue
+            explicit_call: false
+    diagnostics: []
+  expressions:
+  - line: 14
+    context: assignment.target
+    expression:
+      source: target
+      kind:
+        type: identifier
+        name: target
+  - line: 14
+    context: assignment.value
+    expression:
+      source: ActiveSheet
+      kind:
+        type: identifier
+        name: ActiveSheet
+  - line: 15
+    context: assignment.target
+    expression:
+      source: collectionTarget
+      kind:
+        type: identifier
+        name: collectionTarget
+  - line: 15
+    context: assignment.value
+    expression:
+      source: New Collection
+      kind:
+        type: new
+        class_name: Collection
+  - line: 16
+    context: assignment.target
+    expression:
+      source: value
+      kind:
+        type: identifier
+        name: value
+  - line: 16
+    context: assignment.value
+    expression:
+      source: (1 + 2) * 3 ^ 2
+      kind:
+        type: binary
+        operator: '*'
+        left:
+          source: (1 + 2)
+          kind:
+            type: parenthesized
+            expression:
+              source: 1 + 2
+              kind:
+                type: binary
+                operator: +
+                left:
+                  source: '1'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '1'
+                right:
+                  source: '2'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '2'
+        right:
+          source: 3 ^ 2
+          kind:
+            type: binary
+            operator: ^
+            left:
+              source: '3'
+              kind:
+                type: literal
+                literal: number
+                value: '3'
+            right:
+              source: '2'
+              kind:
+                type: literal
+                literal: number
+                value: '2'
+  - line: 17
+    context: assignment.target
+    expression:
+      source: text
+      kind:
+        type: identifier
+        name: text
+  - line: 17
+    context: assignment.value
+    expression:
+      source: LCase$(Trim$(" Alpha ")) & ":" & CStr(value)
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: LCase$(Trim$(" Alpha ")) & ":"
+          kind:
+            type: binary
+            operator: '&'
+            left:
+              source: LCase$(Trim$(" Alpha "))
+              kind:
+                type: call
+                callee:
+                  source: LCase$
+                  kind:
+                    type: identifier
+                    name: LCase$
+                args:
+                - name: null
+                  value:
+                    source: Trim$(" Alpha ")
+                    kind:
+                      type: call
+                      callee:
+                        source: Trim$
+                        kind:
+                          type: identifier
+                          name: Trim$
+                      args:
+                      - name: null
+                        value:
+                          source: '" Alpha "'
+                          kind:
+                            type: literal
+                            literal: string
+                            value: ' Alpha '
+            right:
+              source: '":"'
+              kind:
+                type: literal
+                literal: string
+                value: ':'
+        right:
+          source: CStr(value)
+          kind:
+            type: call
+            callee:
+              source: CStr
+              kind:
+                type: identifier
+                name: CStr
+            args:
+            - name: null
+              value:
+                source: value
+                kind:
+                  type: identifier
+                  name: value
+  - line: 18
+    context: assignment.target
+    expression:
+      source: text
+      kind:
+        type: identifier
+        name: text
+  - line: 18
+    context: assignment.value
+    expression:
+      source: Replace$(expression:=text, find:="alpha", replace:="beta", compare:=vbTextCompare)
+      kind:
+        type: call
+        callee:
+          source: Replace$
+          kind:
+            type: identifier
+            name: Replace$
+        args:
+        - name: expression
+          value:
+            source: text
+            kind:
+              type: identifier
+              name: text
+        - name: find
+          value:
+            source: '"alpha"'
+            kind:
+              type: literal
+              literal: string
+              value: alpha
+        - name: replace
+          value:
+            source: '"beta"'
+            kind:
+              type: literal
+              literal: string
+              value: beta
+        - name: compare
+          value:
+            source: vbTextCompare
+            kind:
+              type: identifier
+              name: vbTextCompare
+  - line: 19
+    context: if.condition
+    expression:
+      source: text Like "beta:*" And Not (target Is Nothing)
+      kind:
+        type: binary
+        operator: And
+        left:
+          source: text Like "beta:*"
+          kind:
+            type: binary
+            operator: Like
+            left:
+              source: text
+              kind:
+                type: identifier
+                name: text
+            right:
+              source: '"beta:*"'
+              kind:
+                type: literal
+                literal: string
+                value: beta:*
+        right:
+          source: Not (target Is Nothing)
+          kind:
+            type: unary
+            operator: Not
+            expression:
+              source: (target Is Nothing)
+              kind:
+                type: parenthesized
+                expression:
+                  source: target Is Nothing
+                  kind:
+                    type: binary
+                    operator: Is
+                    left:
+                      source: target
+                      kind:
+                        type: identifier
+                        name: target
+                    right:
+                      source: Nothing
+                      kind:
+                        type: literal
+                        literal: nothing
+                        value: Nothing
+  - line: 20
+    context: assignment.target
+    expression:
+      source: text
+      kind:
+        type: identifier
+        name: text
+  - line: 20
+    context: assignment.value
+    expression:
+      source: '"object"'
+      kind:
+        type: literal
+        literal: string
+        value: object
+  - line: 21
+    context: elseif.condition
+    expression:
+      source: TypeOf target Is Worksheet
+      kind:
+        type: type_of_is
+        expression:
+          source: target
+          kind:
+            type: identifier
+            name: target
+        type_name: Worksheet
+  - line: 22
+    context: assignment.target
+    expression:
+      source: text
+      kind:
+        type: identifier
+        name: text
+  - line: 22
+    context: assignment.value
+    expression:
+      source: '"worksheet"'
+      kind:
+        type: literal
+        literal: string
+        value: worksheet
+  - line: 24
+    context: assignment.target
+    expression:
+      source: text
+      kind:
+        type: identifier
+        name: text
+  - line: 24
+    context: assignment.value
+    expression:
+      source: '"none"'
+      kind:
+        type: literal
+        literal: string
+        value: none
+  - line: 26
+    context: if_single.condition
+    expression:
+      source: Not TypeOf collectionTarget Is Collection
+      kind:
+        type: unary
+        operator: Not
+        expression:
+          source: TypeOf collectionTarget Is Collection
+          kind:
+            type: type_of_is
+            expression:
+              source: collectionTarget
+              kind:
+                type: identifier
+                name: collectionTarget
+            type_name: Collection
+  - line: 26
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 26
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 28
+    context: mid_assignment.target
+    expression:
+      source: text
+      kind:
+        type: identifier
+        name: text
+  - line: 28
+    context: mid_assignment.start
+    expression:
+      source: '2'
+      kind:
+        type: literal
+        literal: number
+        value: '2'
+  - line: 28
+    context: mid_assignment.length
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 28
+    context: mid_assignment.value
+    expression:
+      source: '"B"'
+      kind:
+        type: literal
+        literal: string
+        value: B
+  - line: 29
+    context: mid_assignment.target
+    expression:
+      source: text
+      kind:
+        type: identifier
+        name: text
+  - line: 29
+    context: mid_assignment.start
+    expression:
+      source: '3'
+      kind:
+        type: literal
+        literal: number
+        value: '3'
+  - line: 29
+    context: mid_assignment.value
+    expression:
+      source: '"C"'
+      kind:
+        type: literal
+        literal: string
+        value: C
+  - line: 30
+    context: if_single.condition
+    expression:
+      source: Left$(text, 3) <> "oBC"
+      kind:
+        type: binary
+        operator: <>
+        left:
+          source: Left$(text, 3)
+          kind:
+            type: call
+            callee:
+              source: Left$
+              kind:
+                type: identifier
+                name: Left$
+            args:
+            - name: null
+              value:
+                source: text
+                kind:
+                  type: identifier
+                  name: text
+            - name: null
+              value:
+                source: '3'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '3'
+        right:
+          source: '"oBC"'
+          kind:
+            type: literal
+            literal: string
+            value: oBC
+  - line: 30
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 30
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 32
+    context: assignment.target
+    expression:
+      source: '[A1].Value'
+      kind:
+        type: member
+        target:
+          source: '[A1]'
+          kind:
+            type: bracketed
+            text: A1
+        member: Value
+  - line: 32
+    context: assignment.value
+    expression:
+      source: '"bracketed"'
+      kind:
+        type: literal
+        literal: string
+        value: bracketed
+  - line: 33
+    context: assignment.target
+    expression:
+      source: text
+      kind:
+        type: identifier
+        name: text
+  - line: 33
+    context: assignment.value
+    expression:
+      source: CStr([A1].Value)
+      kind:
+        type: call
+        callee:
+          source: CStr
+          kind:
+            type: identifier
+            name: CStr
+        args:
+        - name: null
+          value:
+            source: '[A1].Value'
+            kind:
+              type: member
+              target:
+                source: '[A1]'
+                kind:
+                  type: bracketed
+                  text: A1
+              member: Value
+  - line: 34
+    context: if_single.condition
+    expression:
+      source: text <> "bracketed"
+      kind:
+        type: binary
+        operator: <>
+        left:
+          source: text
+          kind:
+            type: identifier
+            name: text
+        right:
+          source: '"bracketed"'
+          kind:
+            type: literal
+            literal: string
+            value: bracketed
+  - line: 34
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 34
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 36
+    context: assignment.target
+    expression:
+      source: typedText$
+      kind:
+        type: identifier
+        name: typedText$
+  - line: 36
+    context: assignment.value
+    expression:
+      source: text
+      kind:
+        type: identifier
+        name: text
+  - line: 37
+    context: assignment.target
+    expression:
+      source: typedCount%
+      kind:
+        type: identifier
+        name: typedCount%
+  - line: 37
+    context: assignment.value
+    expression:
+      source: '7'
+      kind:
+        type: literal
+        literal: number
+        value: '7'
+  - line: 38
+    context: assignment.target
+    expression:
+      source: typedLong&
+      kind:
+        type: identifier
+        name: typedLong&
+  - line: 38
+    context: assignment.value
+    expression:
+      source: typedCount% + 1
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: typedCount%
+          kind:
+            type: identifier
+            name: typedCount%
+        right:
+          source: '1'
+          kind:
+            type: literal
+            literal: number
+            value: '1'
+  - line: 39
+    context: assignment.target
+    expression:
+      source: typedSingle!
+      kind:
+        type: identifier
+        name: typedSingle!
+  - line: 39
+    context: assignment.value
+    expression:
+      source: typedLong& / 2
+      kind:
+        type: binary
+        operator: /
+        left:
+          source: typedLong&
+          kind:
+            type: identifier
+            name: typedLong&
+        right:
+          source: '2'
+          kind:
+            type: literal
+            literal: number
+            value: '2'
+  - line: 40
+    context: assignment.target
+    expression:
+      source: typedDouble#
+      kind:
+        type: identifier
+        name: typedDouble#
+  - line: 40
+    context: assignment.value
+    expression:
+      source: typedSingle! + 0.5
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: typedSingle!
+          kind:
+            type: identifier
+            name: typedSingle!
+        right:
+          source: '0.5'
+          kind:
+            type: literal
+            literal: number
+            value: '0.5'
+  - line: 41
+    context: if_single.condition
+    expression:
+      source: typedText$ <> "bracketed" Or typedDouble# <> 4.5
+      kind:
+        type: binary
+        operator: Or
+        left:
+          source: typedText$ <> "bracketed"
+          kind:
+            type: binary
+            operator: <>
+            left:
+              source: typedText$
+              kind:
+                type: identifier
+                name: typedText$
+            right:
+              source: '"bracketed"'
+              kind:
+                type: literal
+                literal: string
+                value: bracketed
+        right:
+          source: typedDouble# <> 4.5
+          kind:
+            type: binary
+            operator: <>
+            left:
+              source: typedDouble#
+              kind:
+                type: identifier
+                name: typedDouble#
+            right:
+              source: '4.5'
+              kind:
+                type: literal
+                literal: number
+                value: '4.5'
+  - line: 41
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 41
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 46
+    context: call.callee
+    expression:
+      source: ExerciseExpressions
+      kind:
+        type: identifier
+        name: ExerciseExpressions
+  - line: 47
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 47
+    context: call.arg
+    expression:
+      source: '"__vbamacro_expression_ast_pass"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_expression_ast_pass
+  - line: 47
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 50
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 50
+    context: call.arg
+    expression:
+      source: '"__vbamacro_expression_ast_fail"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_expression_ast_fail
+  - line: 50
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 55
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names(flagName).Delete
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names(flagName)
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook
+                  kind:
+                    type: identifier
+                    name: ThisWorkbook
+                member: Names
+            args:
+            - name: null
+              value:
+                source: flagName
+                kind:
+                  type: identifier
+                  name: flagName
+        member: Delete
+  - line: 57
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names.Add
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names
+          kind:
+            type: member
+            target:
+              source: ThisWorkbook
+              kind:
+                type: identifier
+                name: ThisWorkbook
+            member: Names
+        member: Add
+  - line: 57
+    context: call.arg
+    expression:
+      source: flagName
+      kind:
+        type: identifier
+        name: flagName
+  - line: 57
+    context: call.arg
+    expression:
+      source: '"=" & UCase$(CStr(flagValue))'
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: '"="'
+          kind:
+            type: literal
+            literal: string
+            value: =
+        right:
+          source: UCase$(CStr(flagValue))
+          kind:
+            type: call
+            callee:
+              source: UCase$
+              kind:
+                type: identifier
+                name: UCase$
+            args:
+            - name: null
+              value:
+                source: CStr(flagValue)
+                kind:
+                  type: call
+                  callee:
+                    source: CStr
+                    kind:
+                      type: identifier
+                      name: CStr
+                  args:
+                  - name: null
+                    value:
+                      source: flagValue
+                      kind:
+                        type: identifier
+                        name: flagValue

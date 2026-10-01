@@ -1,0 +1,7 @@
+name: "inline-named-macro-return"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_pass"
+description: "Synthetic fixture covering SET.NAME consuming a value returned from an inline named macro call."

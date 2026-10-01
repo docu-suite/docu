@@ -1,0 +1,11 @@
+﻿name: "command-pivot-series-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-backend
+success_flags:
+  - "__xlmacro_command_pivot_series_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred pivot, series, and data-table command handlers; disabled for Excel because these commands require pivot/chart data context."

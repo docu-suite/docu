@@ -1,0 +1,1244 @@
+case: file-io
+modules:
+- path: scripts/synthetic/FileIoFixture.bas
+  ast:
+    items:
+    - type: option
+      line: 1
+      kind:
+        type: explicit
+    - type: procedure
+      procedure:
+        line: 3
+        end_line: 24
+        name: ExerciseFileIo
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 4
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: line
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 6
+          kind:
+            type: file_open
+            path:
+              source: '"payload.txt"'
+              kind:
+                type: literal
+                literal: string
+                value: payload.txt
+            mode:
+              type: output
+            access:
+              type: write
+            lock:
+              type: lock_write
+            file_number:
+              source: '1'
+              kind:
+                type: literal
+                literal: number
+                value: '1'
+            record_length:
+              source: '32'
+              kind:
+                type: literal
+                literal: number
+                value: '32'
+        - line: 7
+          kind:
+            type: file_statement
+            kind: write
+            file_number:
+              source: '1'
+              kind:
+                type: literal
+                literal: number
+                value: '1'
+            args:
+            - source: '"hello"'
+              kind:
+                type: literal
+                literal: string
+                value: hello
+            - source: line
+              kind:
+                type: identifier
+                name: line
+        - line: 8
+          kind:
+            type: file_statement
+            kind: print
+            file_number:
+              source: '1'
+              kind:
+                type: literal
+                literal: number
+                value: '1'
+            args:
+            - source: '"tail"'
+              kind:
+                type: literal
+                literal: string
+                value: tail
+        - line: 9
+          kind:
+            type: file_statement
+            kind: close
+            file_number:
+              source: '1'
+              kind:
+                type: literal
+                literal: number
+                value: '1'
+            args: []
+        - line: 11
+          kind:
+            type: file_open
+            path:
+              source: '"payload.txt"'
+              kind:
+                type: literal
+                literal: string
+                value: payload.txt
+            mode:
+              type: input
+            access: null
+            lock: null
+            file_number:
+              source: '2'
+              kind:
+                type: literal
+                literal: number
+                value: '2'
+            record_length: null
+        - line: 12
+          kind:
+            type: file_statement
+            kind: line_input
+            file_number:
+              source: '2'
+              kind:
+                type: literal
+                literal: number
+                value: '2'
+            args:
+            - source: line
+              kind:
+                type: identifier
+                name: line
+        - line: 13
+          kind:
+            type: file_statement
+            kind: close
+            file_number:
+              source: '2'
+              kind:
+                type: literal
+                literal: number
+                value: '2'
+            args: []
+        - line: 15
+          kind:
+            type: file_open
+            path:
+              source: '"payload.bin"'
+              kind:
+                type: literal
+                literal: string
+                value: payload.bin
+            mode:
+              type: binary
+            access:
+              type: read
+            lock:
+              type: lock_read
+            file_number:
+              source: '3'
+              kind:
+                type: literal
+                literal: number
+                value: '3'
+            record_length: null
+        - line: 16
+          kind:
+            type: file_statement
+            kind: get
+            file_number:
+              source: '3'
+              kind:
+                type: literal
+                literal: number
+                value: '3'
+            args:
+            - source: line
+              kind:
+                type: identifier
+                name: line
+        - line: 17
+          kind:
+            type: file_statement
+            kind: close
+            file_number:
+              source: '3'
+              kind:
+                type: literal
+                literal: number
+                value: '3'
+            args: []
+        - line: 19
+          kind:
+            type: file_open
+            path:
+              source: '"payload.dat"'
+              kind:
+                type: literal
+                literal: string
+                value: payload.dat
+            mode:
+              type: random
+            access: null
+            lock:
+              type: shared
+            file_number:
+              source: '4'
+              kind:
+                type: literal
+                literal: number
+                value: '4'
+            record_length:
+              source: Len(line)
+              kind:
+                type: call
+                callee:
+                  source: Len
+                  kind:
+                    type: identifier
+                    name: Len
+                args:
+                - name: null
+                  value:
+                    source: line
+                    kind:
+                      type: identifier
+                      name: line
+        - line: 20
+          kind:
+            type: file_lock
+            operation: lock
+            file_number:
+              source: '4'
+              kind:
+                type: literal
+                literal: number
+                value: '4'
+            record_range:
+              type: range
+              start:
+                source: '1'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '1'
+              end:
+                source: '2'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '2'
+        - line: 21
+          kind:
+            type: file_statement
+            kind: put
+            file_number:
+              source: '4'
+              kind:
+                type: literal
+                literal: number
+                value: '4'
+            args:
+            - source: '1'
+              kind:
+                type: literal
+                literal: number
+                value: '1'
+            - source: line
+              kind:
+                type: identifier
+                name: line
+        - line: 22
+          kind:
+            type: file_lock
+            operation: unlock
+            file_number:
+              source: '4'
+              kind:
+                type: literal
+                literal: number
+                value: '4'
+            record_range:
+              type: range
+              start:
+                source: '1'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '1'
+              end:
+                source: '2'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '2'
+        - line: 23
+          kind:
+            type: file_statement
+            kind: close
+            file_number:
+              source: '4'
+              kind:
+                type: literal
+                literal: number
+                value: '4'
+            args: []
+    - type: procedure
+      procedure:
+        line: 26
+        end_line: 52
+        name: CheckFileIoFixture
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 27
+          kind:
+            type: on_error
+            mode:
+              type: go_to
+              target: fail
+        - line: 28
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: path
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 29
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: line
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 30
+          kind:
+            type: assignment
+            target:
+              source: path
+              kind:
+                type: identifier
+                name: path
+            value:
+              source: Environ$("TEMP") & "\vbamacro-file-io-fixture.txt"
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: Environ$("TEMP")
+                  kind:
+                    type: call
+                    callee:
+                      source: Environ$
+                      kind:
+                        type: identifier
+                        name: Environ$
+                    args:
+                    - name: null
+                      value:
+                        source: '"TEMP"'
+                        kind:
+                          type: literal
+                          literal: string
+                          value: TEMP
+                right:
+                  source: '"\vbamacro-file-io-fixture.txt"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: \vbamacro-file-io-fixture.txt
+            set: false
+            explicit_let: false
+        - line: 32
+          kind:
+            type: file_open
+            path:
+              source: path
+              kind:
+                type: identifier
+                name: path
+            mode:
+              type: output
+            access:
+              type: write
+            lock:
+              type: lock_write
+            file_number:
+              source: '1'
+              kind:
+                type: literal
+                literal: number
+                value: '1'
+            record_length: null
+        - line: 33
+          kind:
+            type: file_statement
+            kind: print
+            file_number:
+              source: '1'
+              kind:
+                type: literal
+                literal: number
+                value: '1'
+            args:
+            - source: '"fixture"'
+              kind:
+                type: literal
+                literal: string
+                value: fixture
+        - line: 34
+          kind:
+            type: file_statement
+            kind: close
+            file_number:
+              source: '1'
+              kind:
+                type: literal
+                literal: number
+                value: '1'
+            args: []
+        - line: 36
+          kind:
+            type: file_open
+            path:
+              source: path
+              kind:
+                type: identifier
+                name: path
+            mode:
+              type: input
+            access: null
+            lock: null
+            file_number:
+              source: '2'
+              kind:
+                type: literal
+                literal: number
+                value: '2'
+            record_length: null
+        - line: 37
+          kind:
+            type: file_statement
+            kind: line_input
+            file_number:
+              source: '2'
+              kind:
+                type: literal
+                literal: number
+                value: '2'
+            args:
+            - source: line
+              kind:
+                type: identifier
+                name: line
+        - line: 38
+          kind:
+            type: file_statement
+            kind: close
+            file_number:
+              source: '2'
+              kind:
+                type: literal
+                literal: number
+                value: '2'
+            args: []
+        - line: 40
+          kind:
+            type: if_block
+            condition:
+              source: line = "fixture"
+              kind:
+                type: binary
+                operator: =
+                left:
+                  source: line
+                  kind:
+                    type: identifier
+                    name: line
+                right:
+                  source: '"fixture"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: fixture
+            then_branch:
+            - line: 41
+              kind:
+                type: call
+                callee:
+                  source: SetFixtureFlag
+                  kind:
+                    type: identifier
+                    name: SetFixtureFlag
+                args:
+                - source: '"__vbamacro_file_io_pass"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: __vbamacro_file_io_pass
+                - source: 'True'
+                  kind:
+                    type: literal
+                    literal: boolean
+                    value: 'True'
+                explicit_call: false
+            else_if_branches: []
+            else_branch:
+            - line: 43
+              kind:
+                type: call
+                callee:
+                  source: SetFixtureFlag
+                  kind:
+                    type: identifier
+                    name: SetFixtureFlag
+                args:
+                - source: '"__vbamacro_file_io_fail"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: __vbamacro_file_io_fail
+                - source: 'True'
+                  kind:
+                    type: literal
+                    literal: boolean
+                    value: 'True'
+                explicit_call: false
+        - line: 45
+          kind:
+            type: label
+            name: cleanup
+        - line: 46
+          kind:
+            type: on_error
+            mode:
+              type: resume_next
+        - line: 47
+          kind:
+            type: file_system
+            operation:
+              type: kill
+              path:
+                source: path
+                kind:
+                  type: identifier
+                  name: path
+        - line: 48
+          kind:
+            type: exit
+            target: Sub
+        - line: 49
+          kind:
+            type: label
+            name: fail
+        - line: 50
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_file_io_fail"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_file_io_fail
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+        - line: 51
+          kind:
+            type: resume
+            target: cleanup
+            next: false
+    - type: procedure
+      procedure:
+        line: 54
+        end_line: 59
+        name: SetFixtureFlag
+        kind: sub
+        visibility: private
+        is_static: false
+        parameters:
+        - name: flagName
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: flagValue
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: Boolean
+          default: null
+        return_type: null
+        body:
+        - line: 55
+          kind:
+            type: on_error
+            mode:
+              type: resume_next
+        - line: 56
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names(flagName).Delete
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names(flagName)
+                  kind:
+                    type: call
+                    callee:
+                      source: ThisWorkbook.Names
+                      kind:
+                        type: member
+                        target:
+                          source: ThisWorkbook
+                          kind:
+                            type: identifier
+                            name: ThisWorkbook
+                        member: Names
+                    args:
+                    - name: null
+                      value:
+                        source: flagName
+                        kind:
+                          type: identifier
+                          name: flagName
+                member: Delete
+            args: []
+            explicit_call: false
+        - line: 57
+          kind:
+            type: on_error
+            mode:
+              type: go_to_zero
+        - line: 58
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names.Add
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names
+                  kind:
+                    type: member
+                    target:
+                      source: ThisWorkbook
+                      kind:
+                        type: identifier
+                        name: ThisWorkbook
+                    member: Names
+                member: Add
+            args:
+            - source: flagName
+              kind:
+                type: identifier
+                name: flagName
+            - source: '"=" & UCase$(CStr(flagValue))'
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: '"="'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: =
+                right:
+                  source: UCase$(CStr(flagValue))
+                  kind:
+                    type: call
+                    callee:
+                      source: UCase$
+                      kind:
+                        type: identifier
+                        name: UCase$
+                    args:
+                    - name: null
+                      value:
+                        source: CStr(flagValue)
+                        kind:
+                          type: call
+                          callee:
+                            source: CStr
+                            kind:
+                              type: identifier
+                              name: CStr
+                          args:
+                          - name: null
+                            value:
+                              source: flagValue
+                              kind:
+                                type: identifier
+                                name: flagValue
+            explicit_call: false
+    diagnostics: []
+  expressions:
+  - line: 6
+    context: file_open.path
+    expression:
+      source: '"payload.txt"'
+      kind:
+        type: literal
+        literal: string
+        value: payload.txt
+  - line: 6
+    context: file_open.record_length
+    expression:
+      source: '32'
+      kind:
+        type: literal
+        literal: number
+        value: '32'
+  - line: 7
+    context: file_statement.file_number
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 7
+    context: file_statement.arg
+    expression:
+      source: '"hello"'
+      kind:
+        type: literal
+        literal: string
+        value: hello
+  - line: 7
+    context: file_statement.arg
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 8
+    context: file_statement.file_number
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 8
+    context: file_statement.arg
+    expression:
+      source: '"tail"'
+      kind:
+        type: literal
+        literal: string
+        value: tail
+  - line: 9
+    context: file_statement.file_number
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 11
+    context: file_open.path
+    expression:
+      source: '"payload.txt"'
+      kind:
+        type: literal
+        literal: string
+        value: payload.txt
+  - line: 12
+    context: file_statement.file_number
+    expression:
+      source: '2'
+      kind:
+        type: literal
+        literal: number
+        value: '2'
+  - line: 12
+    context: file_statement.arg
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 13
+    context: file_statement.file_number
+    expression:
+      source: '2'
+      kind:
+        type: literal
+        literal: number
+        value: '2'
+  - line: 15
+    context: file_open.path
+    expression:
+      source: '"payload.bin"'
+      kind:
+        type: literal
+        literal: string
+        value: payload.bin
+  - line: 16
+    context: file_statement.file_number
+    expression:
+      source: '3'
+      kind:
+        type: literal
+        literal: number
+        value: '3'
+  - line: 16
+    context: file_statement.arg
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 17
+    context: file_statement.file_number
+    expression:
+      source: '3'
+      kind:
+        type: literal
+        literal: number
+        value: '3'
+  - line: 19
+    context: file_open.path
+    expression:
+      source: '"payload.dat"'
+      kind:
+        type: literal
+        literal: string
+        value: payload.dat
+  - line: 19
+    context: file_open.record_length
+    expression:
+      source: Len(line)
+      kind:
+        type: call
+        callee:
+          source: Len
+          kind:
+            type: identifier
+            name: Len
+        args:
+        - name: null
+          value:
+            source: line
+            kind:
+              type: identifier
+              name: line
+  - line: 20
+    context: file_lock.file_number
+    expression:
+      source: '4'
+      kind:
+        type: literal
+        literal: number
+        value: '4'
+  - line: 20
+    context: file_lock.range.start
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 20
+    context: file_lock.range.end
+    expression:
+      source: '2'
+      kind:
+        type: literal
+        literal: number
+        value: '2'
+  - line: 21
+    context: file_statement.file_number
+    expression:
+      source: '4'
+      kind:
+        type: literal
+        literal: number
+        value: '4'
+  - line: 21
+    context: file_statement.arg
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 21
+    context: file_statement.arg
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 22
+    context: file_lock.file_number
+    expression:
+      source: '4'
+      kind:
+        type: literal
+        literal: number
+        value: '4'
+  - line: 22
+    context: file_lock.range.start
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 22
+    context: file_lock.range.end
+    expression:
+      source: '2'
+      kind:
+        type: literal
+        literal: number
+        value: '2'
+  - line: 23
+    context: file_statement.file_number
+    expression:
+      source: '4'
+      kind:
+        type: literal
+        literal: number
+        value: '4'
+  - line: 30
+    context: assignment.target
+    expression:
+      source: path
+      kind:
+        type: identifier
+        name: path
+  - line: 30
+    context: assignment.value
+    expression:
+      source: Environ$("TEMP") & "\vbamacro-file-io-fixture.txt"
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: Environ$("TEMP")
+          kind:
+            type: call
+            callee:
+              source: Environ$
+              kind:
+                type: identifier
+                name: Environ$
+            args:
+            - name: null
+              value:
+                source: '"TEMP"'
+                kind:
+                  type: literal
+                  literal: string
+                  value: TEMP
+        right:
+          source: '"\vbamacro-file-io-fixture.txt"'
+          kind:
+            type: literal
+            literal: string
+            value: \vbamacro-file-io-fixture.txt
+  - line: 32
+    context: file_open.path
+    expression:
+      source: path
+      kind:
+        type: identifier
+        name: path
+  - line: 33
+    context: file_statement.file_number
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 33
+    context: file_statement.arg
+    expression:
+      source: '"fixture"'
+      kind:
+        type: literal
+        literal: string
+        value: fixture
+  - line: 34
+    context: file_statement.file_number
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 36
+    context: file_open.path
+    expression:
+      source: path
+      kind:
+        type: identifier
+        name: path
+  - line: 37
+    context: file_statement.file_number
+    expression:
+      source: '2'
+      kind:
+        type: literal
+        literal: number
+        value: '2'
+  - line: 37
+    context: file_statement.arg
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 38
+    context: file_statement.file_number
+    expression:
+      source: '2'
+      kind:
+        type: literal
+        literal: number
+        value: '2'
+  - line: 40
+    context: if.condition
+    expression:
+      source: line = "fixture"
+      kind:
+        type: binary
+        operator: =
+        left:
+          source: line
+          kind:
+            type: identifier
+            name: line
+        right:
+          source: '"fixture"'
+          kind:
+            type: literal
+            literal: string
+            value: fixture
+  - line: 41
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 41
+    context: call.arg
+    expression:
+      source: '"__vbamacro_file_io_pass"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_file_io_pass
+  - line: 41
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 43
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 43
+    context: call.arg
+    expression:
+      source: '"__vbamacro_file_io_fail"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_file_io_fail
+  - line: 43
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 47
+    context: filesystem.path
+    expression:
+      source: path
+      kind:
+        type: identifier
+        name: path
+  - line: 50
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 50
+    context: call.arg
+    expression:
+      source: '"__vbamacro_file_io_fail"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_file_io_fail
+  - line: 50
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 56
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names(flagName).Delete
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names(flagName)
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook
+                  kind:
+                    type: identifier
+                    name: ThisWorkbook
+                member: Names
+            args:
+            - name: null
+              value:
+                source: flagName
+                kind:
+                  type: identifier
+                  name: flagName
+        member: Delete
+  - line: 58
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names.Add
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names
+          kind:
+            type: member
+            target:
+              source: ThisWorkbook
+              kind:
+                type: identifier
+                name: ThisWorkbook
+            member: Names
+        member: Add
+  - line: 58
+    context: call.arg
+    expression:
+      source: flagName
+      kind:
+        type: identifier
+        name: flagName
+  - line: 58
+    context: call.arg
+    expression:
+      source: '"=" & UCase$(CStr(flagValue))'
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: '"="'
+          kind:
+            type: literal
+            literal: string
+            value: =
+        right:
+          source: UCase$(CStr(flagValue))
+          kind:
+            type: call
+            callee:
+              source: UCase$
+              kind:
+                type: identifier
+                name: UCase$
+            args:
+            - name: null
+              value:
+                source: CStr(flagValue)
+                kind:
+                  type: call
+                  callee:
+                    source: CStr
+                    kind:
+                      type: identifier
+                      name: CStr
+                  args:
+                  - name: null
+                    value:
+                      source: flagValue
+                      kind:
+                        type: identifier
+                        name: flagValue

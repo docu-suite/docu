@@ -1,0 +1,11 @@
+﻿name: "command-cell-format-style-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_cell_format_style_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred cell formatting, style, font, protection, and palette command handlers; disabled for Excel because these commands mutate workbook formatting state."

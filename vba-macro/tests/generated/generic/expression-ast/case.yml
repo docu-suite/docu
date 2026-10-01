@@ -1,0 +1,17 @@
+description: "Synthetic VBA parser fixture covering expression AST precedence, calls, member access, bracketed expressions, identifier type suffixes, named arguments, Like, Is, TypeOf, and Mid assignment."
+vba_check: true
+run_macros:
+  - "ExpressionAstFixture.CheckExpressionAstFixture"
+success_flags:
+  - "__vbamacro_expression_ast_pass"
+fail_flags:
+  - "__vbamacro_expression_ast_fail"
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/operator-precedence"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/like-operator"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/is-operator"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/typeof-operator"
+  - "https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-named-arguments-and-optional-arguments"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/mid-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/api/excel.application.evaluate"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/type-declaration-character"

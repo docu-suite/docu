@@ -1,0 +1,8 @@
+name: "nested-formula-writes"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_pass"
+  - "__xlmacro_written"
+description: "Synthetic fixture covering multiple nested FORMULA writes emitted as side-effect records."

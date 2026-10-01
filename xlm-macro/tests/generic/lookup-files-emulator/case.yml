@@ -1,0 +1,9 @@
+name: "lookup-files-emulator"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_index_files_list"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering FILES list values consumed by INDEX against a stable Windows system file."

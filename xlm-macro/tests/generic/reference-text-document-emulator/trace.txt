@@ -1,0 +1,25 @@
+name: reference-text-document-emulator
+format: xls
+status: ok
+line_count: 20
+output:
+CELL:A1        , Branching           , IF(AND(EXACT(REFTEXT(ABSREF("R[2]C[1]",A1)),"B3"),EXACT(REFTEXT(TEXTREF("B2"),TRUE),"B2"),DEREF(TEXTREF("B2"))="payload"),GOTO(A3),GOTO(A80))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_REF_TEXT_DOC!A3)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_reference_text_roundtrip,true)
+CELL:A4        , Branching           , IF(GET.WORKBOOK(24)=FALSE,GOTO(A6),GOTO(A80))
+CELL:A4        , FullEvaluation      , [TRUE] GOTO(XLM_REF_TEXT_DOC!A6)
+CELL:A6        , Branching           , IF(GET.DOCUMENT(2)="C:\Users\user\Documents",GOTO(A8),GOTO(A80))
+CELL:A6        , FullEvaluation      , [TRUE] GOTO(XLM_REF_TEXT_DOC!A8)
+CELL:A8        , FullEvaluation      , SET.NAME(__xlmacro_get_document_directory,true)
+CELL:A9        , Branching           , IF(AND(GET.DOCUMENT(88)=GET.WINDOW(31),GET.WINDOW(31)=GET.WORKBOOK(16),GET.WORKBOOK(16)=INDEX(WINDOWS(),1)),GOTO(A11),GOTO(A80))
+CELL:A9        , FullEvaluation      , [TRUE] GOTO(XLM_REF_TEXT_DOC!A11)
+CELL:A11       , FullEvaluation      , SET.NAME(__xlmacro_workbook_identity,true)
+CELL:A12       , FullEvaluation      , DEFINE.NAME(eval_target,B1)
+CELL:A13       , Branching           , IF(EXACT(REFTEXT(EVALUATE(eval_target),TRUE),"B1"),GOTO(A15),GOTO(A80))
+CELL:A13       , FullEvaluation      , [TRUE] GOTO(XLM_REF_TEXT_DOC!A15)
+CELL:A15       , FullEvaluation      , SET.NAME(__xlmacro_evaluate_reference_text,true)
+CELL:A16       , Branching           , IF(AND(EXACT(REFTEXT(ABSREF("R[1]C",base),TRUE),"C2"),EXACT(REFTEXT(TEXTREF(REFTEXT(ABSREF("R[1]C",base)),FALSE),TRUE),"C2")),GOTO(A18),GOTO(A80))
+CELL:A16       , FullEvaluation      , [TRUE] GOTO(XLM_REF_TEXT_DOC!A18)
+CELL:A18       , FullEvaluation      , SET.NAME(__xlmacro_named_reference_roundtrip,true)
+CELL:A19       , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A20       , End                 , HALT()

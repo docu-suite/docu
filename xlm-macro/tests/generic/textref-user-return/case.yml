@@ -1,0 +1,8 @@
+name: "textref-user-return"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+interactive: true
+success_flags:
+  - "__xlmacro_pass"
+description: "Synthetic fixture covering TEXTREF consuming a reference returned from an inline User(cell) call."

@@ -1,0 +1,20 @@
+[package]
+name = "vba-pcode"
+version = "0.1.0"
+description = "Compiled VBA P-code decoder and runtime-operation frontend for the docu suite"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "vba_pcode"
+path = "src/lib.rs"
+
+[dependencies]
+base64.workspace = true
+chrono.workspace = true
+encoding_rs.workspace = true
+serde.workspace = true
+sha2.workspace = true
+thiserror.workspace = true

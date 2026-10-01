@@ -1,0 +1,23 @@
+name: formula-write-selection
+format: xls
+status: ok
+line_count: 18
+output:
+CELL:A1        , FullEvaluation      , SET.VALUE(B2,"payload")
+CELL:A2        , FullEvaluation      , SELECT("dst")
+CELL:A3        , FullEvaluation      , FORMULA("payload",B1)
+CELL:A4        , Branching           , IF(EXACT(GET.FORMULA(B1),"payload"),GOTO(A6),GOTO(A20))
+CELL:A4        , FullEvaluation      , [TRUE] GOTO(XLM_FORMULA_SELECTION!A6)
+CELL:A6        , FullEvaluation      , SET.NAME(__xlmacro_formula_selection,true)
+CELL:A7        , FullEvaluation      , SET.VALUE(C1,"=IN")
+CELL:A8        , FullEvaluation      , SET.NAME(__xlmacro_set_value_literal_formula_marker,true)
+CELL:A9        , FullEvaluation      , #NULL!
+CELL:A10       , FullEvaluation      , SET.NAME(literal_error_seen,ISERROR("#NULL!"))
+CELL:A11       , Branching           , IF(literal_error_seen,GOTO(A13),GOTO(A20))
+CELL:A11       , FullEvaluation      , [TRUE] GOTO(XLM_FORMULA_SELECTION!A13)
+CELL:A13       , FullEvaluation      , SET.NAME(__xlmacro_error_literal,true)
+CELL:A14       , FullEvaluation      , FORMULA("=CALL(""x"")",D1)
+CELL:A15       , Branching           , IF(EXACT(GET.FORMULA(D1),"=CALL(""x"")"),GOTO(A17),GOTO(A20))
+CELL:A15       , FullEvaluation      , [TRUE] GOTO(XLM_FORMULA_SELECTION!A17)
+CELL:A17       , FullEvaluation      , SET.NAME(__xlmacro_char_built_formula_write,true)
+CELL:A18       , End                 , HALT()

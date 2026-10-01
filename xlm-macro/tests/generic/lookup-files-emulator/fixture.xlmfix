@@ -1,0 +1,9 @@
+sheet XLM_LOOKUP_FILES
+auto_open A1
+
+A1 =IF(ISERROR(INDEX(FILES("C:\Windows\win.ini"),1,1)),GOTO(R20C1),GOTO(R3C1))
+A2 =HALT()
+A3 =SET.NAME("__xlmacro_index_files_list",TRUE)
+A4 =HALT()
+A20 =SET.NAME("__xlmacro_fail","FILES list lookup mismatch")
+A21 =HALT()

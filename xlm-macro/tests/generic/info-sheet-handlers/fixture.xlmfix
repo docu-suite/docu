@@ -1,0 +1,10 @@
+sheet XLM_INFO_SHEET
+auto_open A1
+
+A1 =IF(AND(INFO("system")="pcdos",INFO("numfile")=1,OR(INFO("recalc")="Automatic",INFO("recalc")="Manual"),SHEET()=1),GOTO(A3),GOTO(A20))
+A2 =HALT()
+A3 =SET.NAME("__xlmacro_info_sheet",TRUE)
+A4 =SET.NAME("__xlmacro_pass",TRUE)
+A5 =HALT()
+A20 =SET.NAME("__xlmacro_fail","INFO or zero-argument SHEET handler mismatch")
+A21 =HALT()

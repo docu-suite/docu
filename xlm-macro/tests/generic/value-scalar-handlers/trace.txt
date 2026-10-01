@@ -1,0 +1,10 @@
+name: value-scalar-handlers
+format: xls
+status: ok
+line_count: 5
+output:
+CELL:A1        , Branching           , IF(VALUE("42")=42,GOTO(A3),GOTO(A20))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_VALUE!A3)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_value_scalars,true)
+CELL:A4        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A5        , End                 , HALT()

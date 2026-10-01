@@ -1,0 +1,670 @@
+case: filesystem-settings-statements
+modules:
+- path: scripts/synthetic/FilesystemSettingsFixture.bas
+  ast:
+    items:
+    - type: option
+      line: 1
+      kind:
+        type: explicit
+    - type: procedure
+      procedure:
+        line: 3
+        end_line: 17
+        name: ExerciseFilesystemAndSettingsStatements
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 4
+          kind:
+            type: if_block
+            condition:
+              source: 'False'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'False'
+            then_branch:
+            - line: 5
+              kind:
+                type: file_system
+                operation:
+                  type: name_as
+                  old_path:
+                    source: '"old.txt"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: old.txt
+                  new_path:
+                    source: '"new.txt"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: new.txt
+            - line: 6
+              kind:
+                type: file_system
+                operation:
+                  type: kill
+                  path:
+                    source: '"payload.tmp"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: payload.tmp
+            - line: 7
+              kind:
+                type: file_system
+                operation:
+                  type: mk_dir
+                  path:
+                    source: '"stage"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: stage
+            - line: 8
+              kind:
+                type: file_system
+                operation:
+                  type: rm_dir
+                  path:
+                    source: '"stage"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: stage
+            - line: 9
+              kind:
+                type: file_system
+                operation:
+                  type: ch_dir
+                  path:
+                    source: '"C:\"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: C:\
+            - line: 10
+              kind:
+                type: file_system
+                operation:
+                  type: ch_drive
+                  drive:
+                    source: '"C"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: C
+            - line: 11
+              kind:
+                type: file_system
+                operation:
+                  type: file_copy
+                  source:
+                    source: '"source.bin"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: source.bin
+                  destination:
+                    source: '"dest.bin"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: dest.bin
+            - line: 12
+              kind:
+                type: file_system
+                operation:
+                  type: reset
+            - line: 13
+              kind:
+                type: file_system
+                operation:
+                  type: set_attr
+                  path:
+                    source: '"payload.tmp"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: payload.tmp
+                  attributes:
+                    source: vbHidden
+                    kind:
+                      type: identifier
+                      name: vbHidden
+            - line: 14
+              kind:
+                type: settings
+                operation:
+                  type: save_setting
+                  app_name:
+                    source: '"docu"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: docu
+                  section:
+                    source: '"suite"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: suite
+                  key:
+                    source: '"key"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: key
+                  setting:
+                    source: '"value"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: value
+            - line: 15
+              kind:
+                type: settings
+                operation:
+                  type: delete_setting
+                  app_name:
+                    source: '"docu"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: docu
+                  section:
+                    source: '"suite"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: suite
+                  key:
+                    source: '"key"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: key
+            else_if_branches: []
+            else_branch: []
+    - type: procedure
+      procedure:
+        line: 19
+        end_line: 25
+        name: CheckFilesystemSettingsFixture
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 20
+          kind:
+            type: on_error
+            mode:
+              type: go_to
+              target: fail
+        - line: 21
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_filesystem_settings_pass"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_filesystem_settings_pass
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+        - line: 22
+          kind:
+            type: exit
+            target: Sub
+        - line: 23
+          kind:
+            type: label
+            name: fail
+        - line: 24
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_filesystem_settings_fail"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_filesystem_settings_fail
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+    - type: procedure
+      procedure:
+        line: 27
+        end_line: 32
+        name: SetFixtureFlag
+        kind: sub
+        visibility: private
+        is_static: false
+        parameters:
+        - name: flagName
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: flagValue
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: Boolean
+          default: null
+        return_type: null
+        body:
+        - line: 28
+          kind:
+            type: on_error
+            mode:
+              type: resume_next
+        - line: 29
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names(flagName).Delete
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names(flagName)
+                  kind:
+                    type: call
+                    callee:
+                      source: ThisWorkbook.Names
+                      kind:
+                        type: member
+                        target:
+                          source: ThisWorkbook
+                          kind:
+                            type: identifier
+                            name: ThisWorkbook
+                        member: Names
+                    args:
+                    - name: null
+                      value:
+                        source: flagName
+                        kind:
+                          type: identifier
+                          name: flagName
+                member: Delete
+            args: []
+            explicit_call: false
+        - line: 30
+          kind:
+            type: on_error
+            mode:
+              type: go_to_zero
+        - line: 31
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names.Add
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names
+                  kind:
+                    type: member
+                    target:
+                      source: ThisWorkbook
+                      kind:
+                        type: identifier
+                        name: ThisWorkbook
+                    member: Names
+                member: Add
+            args:
+            - source: flagName
+              kind:
+                type: identifier
+                name: flagName
+            - source: '"=" & UCase$(CStr(flagValue))'
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: '"="'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: =
+                right:
+                  source: UCase$(CStr(flagValue))
+                  kind:
+                    type: call
+                    callee:
+                      source: UCase$
+                      kind:
+                        type: identifier
+                        name: UCase$
+                    args:
+                    - name: null
+                      value:
+                        source: CStr(flagValue)
+                        kind:
+                          type: call
+                          callee:
+                            source: CStr
+                            kind:
+                              type: identifier
+                              name: CStr
+                          args:
+                          - name: null
+                            value:
+                              source: flagValue
+                              kind:
+                                type: identifier
+                                name: flagValue
+            explicit_call: false
+    diagnostics: []
+  expressions:
+  - line: 4
+    context: if.condition
+    expression:
+      source: 'False'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'False'
+  - line: 5
+    context: filesystem.old_path
+    expression:
+      source: '"old.txt"'
+      kind:
+        type: literal
+        literal: string
+        value: old.txt
+  - line: 5
+    context: filesystem.new_path
+    expression:
+      source: '"new.txt"'
+      kind:
+        type: literal
+        literal: string
+        value: new.txt
+  - line: 6
+    context: filesystem.path
+    expression:
+      source: '"payload.tmp"'
+      kind:
+        type: literal
+        literal: string
+        value: payload.tmp
+  - line: 7
+    context: filesystem.path
+    expression:
+      source: '"stage"'
+      kind:
+        type: literal
+        literal: string
+        value: stage
+  - line: 8
+    context: filesystem.path
+    expression:
+      source: '"stage"'
+      kind:
+        type: literal
+        literal: string
+        value: stage
+  - line: 9
+    context: filesystem.path
+    expression:
+      source: '"C:\"'
+      kind:
+        type: literal
+        literal: string
+        value: C:\
+  - line: 10
+    context: filesystem.drive
+    expression:
+      source: '"C"'
+      kind:
+        type: literal
+        literal: string
+        value: C
+  - line: 11
+    context: filesystem.source
+    expression:
+      source: '"source.bin"'
+      kind:
+        type: literal
+        literal: string
+        value: source.bin
+  - line: 11
+    context: filesystem.destination
+    expression:
+      source: '"dest.bin"'
+      kind:
+        type: literal
+        literal: string
+        value: dest.bin
+  - line: 13
+    context: filesystem.path
+    expression:
+      source: '"payload.tmp"'
+      kind:
+        type: literal
+        literal: string
+        value: payload.tmp
+  - line: 14
+    context: settings.app_name
+    expression:
+      source: '"docu"'
+      kind:
+        type: literal
+        literal: string
+        value: docu
+  - line: 14
+    context: settings.section
+    expression:
+      source: '"suite"'
+      kind:
+        type: literal
+        literal: string
+        value: suite
+  - line: 14
+    context: settings.key
+    expression:
+      source: '"key"'
+      kind:
+        type: literal
+        literal: string
+        value: key
+  - line: 14
+    context: settings.setting
+    expression:
+      source: '"value"'
+      kind:
+        type: literal
+        literal: string
+        value: value
+  - line: 15
+    context: settings.app_name
+    expression:
+      source: '"docu"'
+      kind:
+        type: literal
+        literal: string
+        value: docu
+  - line: 15
+    context: settings.section
+    expression:
+      source: '"suite"'
+      kind:
+        type: literal
+        literal: string
+        value: suite
+  - line: 15
+    context: settings.key
+    expression:
+      source: '"key"'
+      kind:
+        type: literal
+        literal: string
+        value: key
+  - line: 21
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 21
+    context: call.arg
+    expression:
+      source: '"__vbamacro_filesystem_settings_pass"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_filesystem_settings_pass
+  - line: 21
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 24
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 24
+    context: call.arg
+    expression:
+      source: '"__vbamacro_filesystem_settings_fail"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_filesystem_settings_fail
+  - line: 24
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 29
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names(flagName).Delete
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names(flagName)
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook
+                  kind:
+                    type: identifier
+                    name: ThisWorkbook
+                member: Names
+            args:
+            - name: null
+              value:
+                source: flagName
+                kind:
+                  type: identifier
+                  name: flagName
+        member: Delete
+  - line: 31
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names.Add
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names
+          kind:
+            type: member
+            target:
+              source: ThisWorkbook
+              kind:
+                type: identifier
+                name: ThisWorkbook
+            member: Names
+        member: Add
+  - line: 31
+    context: call.arg
+    expression:
+      source: flagName
+      kind:
+        type: identifier
+        name: flagName
+  - line: 31
+    context: call.arg
+    expression:
+      source: '"=" & UCase$(CStr(flagValue))'
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: '"="'
+          kind:
+            type: literal
+            literal: string
+            value: =
+        right:
+          source: UCase$(CStr(flagValue))
+          kind:
+            type: call
+            callee:
+              source: UCase$
+              kind:
+                type: identifier
+                name: UCase$
+            args:
+            - name: null
+              value:
+                source: CStr(flagValue)
+                kind:
+                  type: call
+                  callee:
+                    source: CStr
+                    kind:
+                      type: identifier
+                      name: CStr
+                  args:
+                  - name: null
+                    value:
+                      source: flagValue
+                      kind:
+                        type: identifier
+                        name: flagValue

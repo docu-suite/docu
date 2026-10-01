@@ -1,0 +1,1884 @@
+case: type-conversions
+modules:
+- path: scripts/synthetic/TypeConversionFixture.bas
+  ast:
+    items:
+    - type: option
+      line: 1
+      kind:
+        type: explicit
+    - type: procedure
+      procedure:
+        line: 3
+        end_line: 36
+        name: ExerciseTypeConversions
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 4
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: textValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 5
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: intValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Integer
+              value: null
+        - line: 6
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: longValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Long
+              value: null
+        - line: 7
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: singleValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Single
+              value: null
+        - line: 8
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: doubleValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Double
+              value: null
+        - line: 9
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: currencyValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Currency
+              value: null
+        - line: 10
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: dateValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Date
+              value: null
+        - line: 11
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: boolValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Boolean
+              value: null
+        - line: 12
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: byteValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Byte
+              value: null
+        - line: 13
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: variantValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Variant
+              value: null
+        - line: 14
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: errorValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Variant
+              value: null
+        - line: 16
+          kind:
+            type: assignment
+            target:
+              source: textValue
+              kind:
+                type: identifier
+                name: textValue
+            value:
+              source: CStr(12)
+              kind:
+                type: call
+                callee:
+                  source: CStr
+                  kind:
+                    type: identifier
+                    name: CStr
+                args:
+                - name: null
+                  value:
+                    source: '12'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '12'
+            set: false
+            explicit_let: false
+        - line: 17
+          kind:
+            type: assignment
+            target:
+              source: intValue
+              kind:
+                type: identifier
+                name: intValue
+            value:
+              source: CInt(12.4)
+              kind:
+                type: call
+                callee:
+                  source: CInt
+                  kind:
+                    type: identifier
+                    name: CInt
+                args:
+                - name: null
+                  value:
+                    source: '12.4'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '12.4'
+            set: false
+            explicit_let: false
+        - line: 18
+          kind:
+            type: assignment
+            target:
+              source: longValue
+              kind:
+                type: identifier
+                name: longValue
+            value:
+              source: CLng(13.2)
+              kind:
+                type: call
+                callee:
+                  source: CLng
+                  kind:
+                    type: identifier
+                    name: CLng
+                args:
+                - name: null
+                  value:
+                    source: '13.2'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '13.2'
+            set: false
+            explicit_let: false
+        - line: 19
+          kind:
+            type: assignment
+            target:
+              source: singleValue
+              kind:
+                type: identifier
+                name: singleValue
+            value:
+              source: CSng(1.5)
+              kind:
+                type: call
+                callee:
+                  source: CSng
+                  kind:
+                    type: identifier
+                    name: CSng
+                args:
+                - name: null
+                  value:
+                    source: '1.5'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '1.5'
+            set: false
+            explicit_let: false
+        - line: 20
+          kind:
+            type: assignment
+            target:
+              source: doubleValue
+              kind:
+                type: identifier
+                name: doubleValue
+            value:
+              source: CDbl(2.5)
+              kind:
+                type: call
+                callee:
+                  source: CDbl
+                  kind:
+                    type: identifier
+                    name: CDbl
+                args:
+                - name: null
+                  value:
+                    source: '2.5'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '2.5'
+            set: false
+            explicit_let: false
+        - line: 21
+          kind:
+            type: assignment
+            target:
+              source: currencyValue
+              kind:
+                type: identifier
+                name: currencyValue
+            value:
+              source: CCur(3.5)
+              kind:
+                type: call
+                callee:
+                  source: CCur
+                  kind:
+                    type: identifier
+                    name: CCur
+                args:
+                - name: null
+                  value:
+                    source: '3.5'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '3.5'
+            set: false
+            explicit_let: false
+        - line: 22
+          kind:
+            type: assignment
+            target:
+              source: dateValue
+              kind:
+                type: identifier
+                name: dateValue
+            value:
+              source: CDate(1)
+              kind:
+                type: call
+                callee:
+                  source: CDate
+                  kind:
+                    type: identifier
+                    name: CDate
+                args:
+                - name: null
+                  value:
+                    source: '1'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '1'
+            set: false
+            explicit_let: false
+        - line: 23
+          kind:
+            type: assignment
+            target:
+              source: boolValue
+              kind:
+                type: identifier
+                name: boolValue
+            value:
+              source: CBool(1)
+              kind:
+                type: call
+                callee:
+                  source: CBool
+                  kind:
+                    type: identifier
+                    name: CBool
+                args:
+                - name: null
+                  value:
+                    source: '1'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '1'
+            set: false
+            explicit_let: false
+        - line: 24
+          kind:
+            type: assignment
+            target:
+              source: byteValue
+              kind:
+                type: identifier
+                name: byteValue
+            value:
+              source: CByte(4)
+              kind:
+                type: call
+                callee:
+                  source: CByte
+                  kind:
+                    type: identifier
+                    name: CByte
+                args:
+                - name: null
+                  value:
+                    source: '4'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '4'
+            set: false
+            explicit_let: false
+        - line: 25
+          kind:
+            type: assignment
+            target:
+              source: variantValue
+              kind:
+                type: identifier
+                name: variantValue
+            value:
+              source: CVar("variant")
+              kind:
+                type: call
+                callee:
+                  source: CVar
+                  kind:
+                    type: identifier
+                    name: CVar
+                args:
+                - name: null
+                  value:
+                    source: '"variant"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: variant
+            set: false
+            explicit_let: false
+        - line: 26
+          kind:
+            type: assignment
+            target:
+              source: errorValue
+              kind:
+                type: identifier
+                name: errorValue
+            value:
+              source: CVErr(2015)
+              kind:
+                type: call
+                callee:
+                  source: CVErr
+                  kind:
+                    type: identifier
+                    name: CVErr
+                args:
+                - name: null
+                  value:
+                    source: '2015'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '2015'
+            set: false
+            explicit_let: false
+        - line: 28
+          kind:
+            type: if_single_line
+            condition:
+              source: textValue <> "12"
+              kind:
+                type: binary
+                operator: <>
+                left:
+                  source: textValue
+                  kind:
+                    type: identifier
+                    name: textValue
+                right:
+                  source: '"12"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: '12'
+            then_branch:
+            - line: 28
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 29
+          kind:
+            type: if_single_line
+            condition:
+              source: intValue <> 12 Or longValue <> 13
+              kind:
+                type: binary
+                operator: Or
+                left:
+                  source: intValue <> 12
+                  kind:
+                    type: binary
+                    operator: <>
+                    left:
+                      source: intValue
+                      kind:
+                        type: identifier
+                        name: intValue
+                    right:
+                      source: '12'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '12'
+                right:
+                  source: longValue <> 13
+                  kind:
+                    type: binary
+                    operator: <>
+                    left:
+                      source: longValue
+                      kind:
+                        type: identifier
+                        name: longValue
+                    right:
+                      source: '13'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '13'
+            then_branch:
+            - line: 29
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 30
+          kind:
+            type: if_single_line
+            condition:
+              source: singleValue <> 1.5 Or doubleValue <> 2.5
+              kind:
+                type: binary
+                operator: Or
+                left:
+                  source: singleValue <> 1.5
+                  kind:
+                    type: binary
+                    operator: <>
+                    left:
+                      source: singleValue
+                      kind:
+                        type: identifier
+                        name: singleValue
+                    right:
+                      source: '1.5'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '1.5'
+                right:
+                  source: doubleValue <> 2.5
+                  kind:
+                    type: binary
+                    operator: <>
+                    left:
+                      source: doubleValue
+                      kind:
+                        type: identifier
+                        name: doubleValue
+                    right:
+                      source: '2.5'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '2.5'
+            then_branch:
+            - line: 30
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 31
+          kind:
+            type: if_single_line
+            condition:
+              source: currencyValue <> CCur(3.5) Or dateValue <> CDate(1)
+              kind:
+                type: binary
+                operator: Or
+                left:
+                  source: currencyValue <> CCur(3.5)
+                  kind:
+                    type: binary
+                    operator: <>
+                    left:
+                      source: currencyValue
+                      kind:
+                        type: identifier
+                        name: currencyValue
+                    right:
+                      source: CCur(3.5)
+                      kind:
+                        type: call
+                        callee:
+                          source: CCur
+                          kind:
+                            type: identifier
+                            name: CCur
+                        args:
+                        - name: null
+                          value:
+                            source: '3.5'
+                            kind:
+                              type: literal
+                              literal: number
+                              value: '3.5'
+                right:
+                  source: dateValue <> CDate(1)
+                  kind:
+                    type: binary
+                    operator: <>
+                    left:
+                      source: dateValue
+                      kind:
+                        type: identifier
+                        name: dateValue
+                    right:
+                      source: CDate(1)
+                      kind:
+                        type: call
+                        callee:
+                          source: CDate
+                          kind:
+                            type: identifier
+                            name: CDate
+                        args:
+                        - name: null
+                          value:
+                            source: '1'
+                            kind:
+                              type: literal
+                              literal: number
+                              value: '1'
+            then_branch:
+            - line: 31
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 32
+          kind:
+            type: if_single_line
+            condition:
+              source: Not boolValue
+              kind:
+                type: unary
+                operator: Not
+                expression:
+                  source: boolValue
+                  kind:
+                    type: identifier
+                    name: boolValue
+            then_branch:
+            - line: 32
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 33
+          kind:
+            type: if_single_line
+            condition:
+              source: byteValue <> 4
+              kind:
+                type: binary
+                operator: <>
+                left:
+                  source: byteValue
+                  kind:
+                    type: identifier
+                    name: byteValue
+                right:
+                  source: '4'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '4'
+            then_branch:
+            - line: 33
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 34
+          kind:
+            type: if_single_line
+            condition:
+              source: variantValue <> "variant"
+              kind:
+                type: binary
+                operator: <>
+                left:
+                  source: variantValue
+                  kind:
+                    type: identifier
+                    name: variantValue
+                right:
+                  source: '"variant"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: variant
+            then_branch:
+            - line: 34
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 35
+          kind:
+            type: if_single_line
+            condition:
+              source: Not IsError(errorValue)
+              kind:
+                type: unary
+                operator: Not
+                expression:
+                  source: IsError(errorValue)
+                  kind:
+                    type: call
+                    callee:
+                      source: IsError
+                      kind:
+                        type: identifier
+                        name: IsError
+                    args:
+                    - name: null
+                      value:
+                        source: errorValue
+                        kind:
+                          type: identifier
+                          name: errorValue
+            then_branch:
+            - line: 35
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+    - type: procedure
+      procedure:
+        line: 38
+        end_line: 45
+        name: CheckTypeConversionFixture
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 39
+          kind:
+            type: on_error
+            mode:
+              type: go_to
+              target: fail
+        - line: 40
+          kind:
+            type: call
+            callee:
+              source: ExerciseTypeConversions
+              kind:
+                type: identifier
+                name: ExerciseTypeConversions
+            args: []
+            explicit_call: false
+        - line: 41
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_type_conversions_pass"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_type_conversions_pass
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+        - line: 42
+          kind:
+            type: exit
+            target: Sub
+        - line: 43
+          kind:
+            type: label
+            name: fail
+        - line: 44
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_type_conversions_fail"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_type_conversions_fail
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+    - type: procedure
+      procedure:
+        line: 47
+        end_line: 52
+        name: SetFixtureFlag
+        kind: sub
+        visibility: private
+        is_static: false
+        parameters:
+        - name: flagName
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: flagValue
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: Boolean
+          default: null
+        return_type: null
+        body:
+        - line: 48
+          kind:
+            type: on_error
+            mode:
+              type: resume_next
+        - line: 49
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names(flagName).Delete
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names(flagName)
+                  kind:
+                    type: call
+                    callee:
+                      source: ThisWorkbook.Names
+                      kind:
+                        type: member
+                        target:
+                          source: ThisWorkbook
+                          kind:
+                            type: identifier
+                            name: ThisWorkbook
+                        member: Names
+                    args:
+                    - name: null
+                      value:
+                        source: flagName
+                        kind:
+                          type: identifier
+                          name: flagName
+                member: Delete
+            args: []
+            explicit_call: false
+        - line: 50
+          kind:
+            type: on_error
+            mode:
+              type: go_to_zero
+        - line: 51
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names.Add
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names
+                  kind:
+                    type: member
+                    target:
+                      source: ThisWorkbook
+                      kind:
+                        type: identifier
+                        name: ThisWorkbook
+                    member: Names
+                member: Add
+            args:
+            - source: flagName
+              kind:
+                type: identifier
+                name: flagName
+            - source: '"=" & UCase$(CStr(flagValue))'
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: '"="'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: =
+                right:
+                  source: UCase$(CStr(flagValue))
+                  kind:
+                    type: call
+                    callee:
+                      source: UCase$
+                      kind:
+                        type: identifier
+                        name: UCase$
+                    args:
+                    - name: null
+                      value:
+                        source: CStr(flagValue)
+                        kind:
+                          type: call
+                          callee:
+                            source: CStr
+                            kind:
+                              type: identifier
+                              name: CStr
+                          args:
+                          - name: null
+                            value:
+                              source: flagValue
+                              kind:
+                                type: identifier
+                                name: flagValue
+            explicit_call: false
+    diagnostics: []
+  expressions:
+  - line: 16
+    context: assignment.target
+    expression:
+      source: textValue
+      kind:
+        type: identifier
+        name: textValue
+  - line: 16
+    context: assignment.value
+    expression:
+      source: CStr(12)
+      kind:
+        type: call
+        callee:
+          source: CStr
+          kind:
+            type: identifier
+            name: CStr
+        args:
+        - name: null
+          value:
+            source: '12'
+            kind:
+              type: literal
+              literal: number
+              value: '12'
+  - line: 17
+    context: assignment.target
+    expression:
+      source: intValue
+      kind:
+        type: identifier
+        name: intValue
+  - line: 17
+    context: assignment.value
+    expression:
+      source: CInt(12.4)
+      kind:
+        type: call
+        callee:
+          source: CInt
+          kind:
+            type: identifier
+            name: CInt
+        args:
+        - name: null
+          value:
+            source: '12.4'
+            kind:
+              type: literal
+              literal: number
+              value: '12.4'
+  - line: 18
+    context: assignment.target
+    expression:
+      source: longValue
+      kind:
+        type: identifier
+        name: longValue
+  - line: 18
+    context: assignment.value
+    expression:
+      source: CLng(13.2)
+      kind:
+        type: call
+        callee:
+          source: CLng
+          kind:
+            type: identifier
+            name: CLng
+        args:
+        - name: null
+          value:
+            source: '13.2'
+            kind:
+              type: literal
+              literal: number
+              value: '13.2'
+  - line: 19
+    context: assignment.target
+    expression:
+      source: singleValue
+      kind:
+        type: identifier
+        name: singleValue
+  - line: 19
+    context: assignment.value
+    expression:
+      source: CSng(1.5)
+      kind:
+        type: call
+        callee:
+          source: CSng
+          kind:
+            type: identifier
+            name: CSng
+        args:
+        - name: null
+          value:
+            source: '1.5'
+            kind:
+              type: literal
+              literal: number
+              value: '1.5'
+  - line: 20
+    context: assignment.target
+    expression:
+      source: doubleValue
+      kind:
+        type: identifier
+        name: doubleValue
+  - line: 20
+    context: assignment.value
+    expression:
+      source: CDbl(2.5)
+      kind:
+        type: call
+        callee:
+          source: CDbl
+          kind:
+            type: identifier
+            name: CDbl
+        args:
+        - name: null
+          value:
+            source: '2.5'
+            kind:
+              type: literal
+              literal: number
+              value: '2.5'
+  - line: 21
+    context: assignment.target
+    expression:
+      source: currencyValue
+      kind:
+        type: identifier
+        name: currencyValue
+  - line: 21
+    context: assignment.value
+    expression:
+      source: CCur(3.5)
+      kind:
+        type: call
+        callee:
+          source: CCur
+          kind:
+            type: identifier
+            name: CCur
+        args:
+        - name: null
+          value:
+            source: '3.5'
+            kind:
+              type: literal
+              literal: number
+              value: '3.5'
+  - line: 22
+    context: assignment.target
+    expression:
+      source: dateValue
+      kind:
+        type: identifier
+        name: dateValue
+  - line: 22
+    context: assignment.value
+    expression:
+      source: CDate(1)
+      kind:
+        type: call
+        callee:
+          source: CDate
+          kind:
+            type: identifier
+            name: CDate
+        args:
+        - name: null
+          value:
+            source: '1'
+            kind:
+              type: literal
+              literal: number
+              value: '1'
+  - line: 23
+    context: assignment.target
+    expression:
+      source: boolValue
+      kind:
+        type: identifier
+        name: boolValue
+  - line: 23
+    context: assignment.value
+    expression:
+      source: CBool(1)
+      kind:
+        type: call
+        callee:
+          source: CBool
+          kind:
+            type: identifier
+            name: CBool
+        args:
+        - name: null
+          value:
+            source: '1'
+            kind:
+              type: literal
+              literal: number
+              value: '1'
+  - line: 24
+    context: assignment.target
+    expression:
+      source: byteValue
+      kind:
+        type: identifier
+        name: byteValue
+  - line: 24
+    context: assignment.value
+    expression:
+      source: CByte(4)
+      kind:
+        type: call
+        callee:
+          source: CByte
+          kind:
+            type: identifier
+            name: CByte
+        args:
+        - name: null
+          value:
+            source: '4'
+            kind:
+              type: literal
+              literal: number
+              value: '4'
+  - line: 25
+    context: assignment.target
+    expression:
+      source: variantValue
+      kind:
+        type: identifier
+        name: variantValue
+  - line: 25
+    context: assignment.value
+    expression:
+      source: CVar("variant")
+      kind:
+        type: call
+        callee:
+          source: CVar
+          kind:
+            type: identifier
+            name: CVar
+        args:
+        - name: null
+          value:
+            source: '"variant"'
+            kind:
+              type: literal
+              literal: string
+              value: variant
+  - line: 26
+    context: assignment.target
+    expression:
+      source: errorValue
+      kind:
+        type: identifier
+        name: errorValue
+  - line: 26
+    context: assignment.value
+    expression:
+      source: CVErr(2015)
+      kind:
+        type: call
+        callee:
+          source: CVErr
+          kind:
+            type: identifier
+            name: CVErr
+        args:
+        - name: null
+          value:
+            source: '2015'
+            kind:
+              type: literal
+              literal: number
+              value: '2015'
+  - line: 28
+    context: if_single.condition
+    expression:
+      source: textValue <> "12"
+      kind:
+        type: binary
+        operator: <>
+        left:
+          source: textValue
+          kind:
+            type: identifier
+            name: textValue
+        right:
+          source: '"12"'
+          kind:
+            type: literal
+            literal: string
+            value: '12'
+  - line: 28
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 28
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 29
+    context: if_single.condition
+    expression:
+      source: intValue <> 12 Or longValue <> 13
+      kind:
+        type: binary
+        operator: Or
+        left:
+          source: intValue <> 12
+          kind:
+            type: binary
+            operator: <>
+            left:
+              source: intValue
+              kind:
+                type: identifier
+                name: intValue
+            right:
+              source: '12'
+              kind:
+                type: literal
+                literal: number
+                value: '12'
+        right:
+          source: longValue <> 13
+          kind:
+            type: binary
+            operator: <>
+            left:
+              source: longValue
+              kind:
+                type: identifier
+                name: longValue
+            right:
+              source: '13'
+              kind:
+                type: literal
+                literal: number
+                value: '13'
+  - line: 29
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 29
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 30
+    context: if_single.condition
+    expression:
+      source: singleValue <> 1.5 Or doubleValue <> 2.5
+      kind:
+        type: binary
+        operator: Or
+        left:
+          source: singleValue <> 1.5
+          kind:
+            type: binary
+            operator: <>
+            left:
+              source: singleValue
+              kind:
+                type: identifier
+                name: singleValue
+            right:
+              source: '1.5'
+              kind:
+                type: literal
+                literal: number
+                value: '1.5'
+        right:
+          source: doubleValue <> 2.5
+          kind:
+            type: binary
+            operator: <>
+            left:
+              source: doubleValue
+              kind:
+                type: identifier
+                name: doubleValue
+            right:
+              source: '2.5'
+              kind:
+                type: literal
+                literal: number
+                value: '2.5'
+  - line: 30
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 30
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 31
+    context: if_single.condition
+    expression:
+      source: currencyValue <> CCur(3.5) Or dateValue <> CDate(1)
+      kind:
+        type: binary
+        operator: Or
+        left:
+          source: currencyValue <> CCur(3.5)
+          kind:
+            type: binary
+            operator: <>
+            left:
+              source: currencyValue
+              kind:
+                type: identifier
+                name: currencyValue
+            right:
+              source: CCur(3.5)
+              kind:
+                type: call
+                callee:
+                  source: CCur
+                  kind:
+                    type: identifier
+                    name: CCur
+                args:
+                - name: null
+                  value:
+                    source: '3.5'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '3.5'
+        right:
+          source: dateValue <> CDate(1)
+          kind:
+            type: binary
+            operator: <>
+            left:
+              source: dateValue
+              kind:
+                type: identifier
+                name: dateValue
+            right:
+              source: CDate(1)
+              kind:
+                type: call
+                callee:
+                  source: CDate
+                  kind:
+                    type: identifier
+                    name: CDate
+                args:
+                - name: null
+                  value:
+                    source: '1'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '1'
+  - line: 31
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 31
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 32
+    context: if_single.condition
+    expression:
+      source: Not boolValue
+      kind:
+        type: unary
+        operator: Not
+        expression:
+          source: boolValue
+          kind:
+            type: identifier
+            name: boolValue
+  - line: 32
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 32
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 33
+    context: if_single.condition
+    expression:
+      source: byteValue <> 4
+      kind:
+        type: binary
+        operator: <>
+        left:
+          source: byteValue
+          kind:
+            type: identifier
+            name: byteValue
+        right:
+          source: '4'
+          kind:
+            type: literal
+            literal: number
+            value: '4'
+  - line: 33
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 33
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 34
+    context: if_single.condition
+    expression:
+      source: variantValue <> "variant"
+      kind:
+        type: binary
+        operator: <>
+        left:
+          source: variantValue
+          kind:
+            type: identifier
+            name: variantValue
+        right:
+          source: '"variant"'
+          kind:
+            type: literal
+            literal: string
+            value: variant
+  - line: 34
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 34
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 35
+    context: if_single.condition
+    expression:
+      source: Not IsError(errorValue)
+      kind:
+        type: unary
+        operator: Not
+        expression:
+          source: IsError(errorValue)
+          kind:
+            type: call
+            callee:
+              source: IsError
+              kind:
+                type: identifier
+                name: IsError
+            args:
+            - name: null
+              value:
+                source: errorValue
+                kind:
+                  type: identifier
+                  name: errorValue
+  - line: 35
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 35
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 40
+    context: call.callee
+    expression:
+      source: ExerciseTypeConversions
+      kind:
+        type: identifier
+        name: ExerciseTypeConversions
+  - line: 41
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 41
+    context: call.arg
+    expression:
+      source: '"__vbamacro_type_conversions_pass"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_type_conversions_pass
+  - line: 41
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 44
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 44
+    context: call.arg
+    expression:
+      source: '"__vbamacro_type_conversions_fail"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_type_conversions_fail
+  - line: 44
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 49
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names(flagName).Delete
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names(flagName)
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook
+                  kind:
+                    type: identifier
+                    name: ThisWorkbook
+                member: Names
+            args:
+            - name: null
+              value:
+                source: flagName
+                kind:
+                  type: identifier
+                  name: flagName
+        member: Delete
+  - line: 51
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names.Add
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names
+          kind:
+            type: member
+            target:
+              source: ThisWorkbook
+              kind:
+                type: identifier
+                name: ThisWorkbook
+            member: Names
+        member: Add
+  - line: 51
+    context: call.arg
+    expression:
+      source: flagName
+      kind:
+        type: identifier
+        name: flagName
+  - line: 51
+    context: call.arg
+    expression:
+      source: '"=" & UCase$(CStr(flagValue))'
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: '"="'
+          kind:
+            type: literal
+            literal: string
+            value: =
+        right:
+          source: UCase$(CStr(flagValue))
+          kind:
+            type: call
+            callee:
+              source: UCase$
+              kind:
+                type: identifier
+                name: UCase$
+            args:
+            - name: null
+              value:
+                source: CStr(flagValue)
+                kind:
+                  type: call
+                  callee:
+                    source: CStr
+                    kind:
+                      type: identifier
+                      name: CStr
+                  args:
+                  - name: null
+                    value:
+                      source: flagValue
+                      kind:
+                        type: identifier
+                        name: flagValue

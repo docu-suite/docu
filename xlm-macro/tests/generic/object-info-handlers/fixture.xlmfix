@@ -1,0 +1,11 @@
+sheet XLM_OBJECT_INFO
+auto_open A1
+
+A1 =SET.NAME("object_text",GET.OBJECT(12,"missing_object"))
+A2 =IF(EXACT(object_text,""),GOTO(R4C1),GOTO(R20C1))
+A3 =HALT()
+A4 =SET.NAME("__xlmacro_get_object_text",TRUE)
+A5 =SET.NAME("__xlmacro_pass",TRUE)
+A6 =HALT()
+A20 =SET.NAME("__xlmacro_fail","GET.OBJECT text mismatch")
+A21 =HALT()

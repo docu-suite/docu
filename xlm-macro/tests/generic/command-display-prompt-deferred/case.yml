@@ -1,0 +1,11 @@
+﻿name: "command-display-prompt-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_display_prompt_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred prompt, alert, help, sound, wait, pause, and show command handlers; disabled for Excel because these commands display modal UI or require user decisions."

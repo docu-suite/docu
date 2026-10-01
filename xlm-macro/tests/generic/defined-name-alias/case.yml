@@ -1,0 +1,12 @@
+name: "defined-name-alias"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_alias_target"
+  - "__xlmacro_mixed_case_alias"
+  - "__xlmacro_delete_name"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering benign defined-name aliases resolved as macro entry points, case-insensitive name lookup, and runtime name deletion."

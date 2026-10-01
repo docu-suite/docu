@@ -1,0 +1,11 @@
+﻿name: "command-object-ui-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_object_ui_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred object, note, custom object, and object-property command handlers; disabled for Excel because these commands mutate workbook object state."

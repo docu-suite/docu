@@ -1,0 +1,19 @@
+name: reference-range-control-emulator
+format: xls
+status: ok
+line_count: 14
+output:
+CELL:A1        , Branching           , IF(AND(ROW(OFFSET(area,1,2,1,1))=5,COLUMN(OFFSET(area,1,2,1,1))=7),GOTO(A3),GOTO(A80))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_REF_RANGE_CONTROL!A3)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_range_offset_reference,true)
+CELL:A4        , FullEvaluation      , GOTO(XLM_REF_RANGE_CONTROL!B20)
+CELL:B20       , FullEvaluation      , SET.NAME(__xlmacro_goto_range_target,true)
+CELL:B21       , FullEvaluation      , GOTO(XLM_REF_RANGE_CONTROL!A5)
+CELL:A5        , FullEvaluation      , RUN(XLM_REF_RANGE_CONTROL!B24)
+CELL:B24       , FullEvaluation      , SET.NAME(__xlmacro_run_range_target,true)
+CELL:B25       , FullEvaluation      , RETURN()
+CELL:A6        , Branching           , IF(AND(__xlmacro_goto_range_target,__xlmacro_run_range_target),GOTO(A8),GOTO(A80))
+CELL:A6        , FullEvaluation      , [TRUE] GOTO(XLM_REF_RANGE_CONTROL!A8)
+CELL:A8        , FullEvaluation      , SET.NAME(__xlmacro_range_control_targets,true)
+CELL:A9        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A10       , End                 , HALT()

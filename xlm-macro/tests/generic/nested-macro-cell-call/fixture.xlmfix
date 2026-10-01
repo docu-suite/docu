@@ -1,0 +1,9 @@
+sheet XLM_NESTED_CELL
+auto_open A1
+
+A1 =SET.NAME("__xlmacro_first_cell",TRUE)=B1()
+A2 =HALT()
+B1 =AVERAGE(1,2)=SET.NAME("__xlmacro_second_cell",TRUE)=C1()
+B2 =RETURN()
+C1 =SET.NAME("__xlmacro_pass",TRUE)
+C2 =RETURN()

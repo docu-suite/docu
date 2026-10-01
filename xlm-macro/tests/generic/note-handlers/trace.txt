@@ -1,0 +1,13 @@
+name: note-handlers
+format: xls
+status: ok
+line_count: 8
+output:
+CELL:A1        , FullEvaluation      , NOTE("stored text",B10,1)
+CELL:A2        , Branching           , IF(EXACT(GET.NOTE(B10),"stored text"),GOTO(A4),GOTO(A20))
+CELL:A2        , FullEvaluation      , [TRUE] GOTO(XLM_NOTES!A4)
+CELL:A4        , FullEvaluation      , NOTE("",B10,1)
+CELL:A5        , Branching           , IF(EXACT(GET.NOTE(B10),""),GOTO(A7),GOTO(A20))
+CELL:A5        , FullEvaluation      , [TRUE] GOTO(XLM_NOTES!A7)
+CELL:A7        , FullEvaluation      , SET.NAME(__xlmacro_note_state,true)
+CELL:A8        , End                 , HALT()

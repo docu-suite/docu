@@ -1,0 +1,13 @@
+name: "for-loops"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_for_sum_total"
+  - "__xlmacro_for_sum_iterator"
+  - "__xlmacro_for_skip_after"
+  - "__xlmacro_for_negative_total"
+  - "__xlmacro_for_negative_iterator"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering numeric FOR loops with accumulation, skipped bodies, and negative steps."

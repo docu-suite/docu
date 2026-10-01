@@ -1,0 +1,9 @@
+sheet XLM_A_AGG
+auto_open A1
+
+A1 =IF(AND(ROUND(AVERAGEA(1,TRUE(),"x"),6)=0.666667,MAXA(FALSE(),"x",-2)=0,MINA(TRUE(),"x",2)=0),GOTO(R3C1),GOTO(R20C1))
+A2 =HALT()
+A3 =SET.NAME("__xlmacro_a_aggregates",TRUE)
+A4 =HALT()
+A20 =SET.NAME("__xlmacro_fail","A-aggregate handler mismatch")
+A21 =HALT()

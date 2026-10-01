@@ -1,0 +1,12 @@
+sheet XLM_INFO
+auto_open A1
+
+A1 =FORMULA("=SET.NAME(""caller_text"",REFTEXT(CALLER(),TRUE))",B1)
+A2 =B1()
+A3 =IF(EXACT(caller_text,"B1"),GOTO(A5),GOTO(A20))
+A4 =HALT()
+A5 =SET.NAME("__xlmacro_caller",TRUE)
+A6 =HALT()
+B2 =RETURN()
+A20 =SET.NAME("__xlmacro_fail","CALLER handler mismatch")
+A21 =HALT()

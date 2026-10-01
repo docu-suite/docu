@@ -1,0 +1,16 @@
+name: "reference-text-document-emulator"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+success_flags:
+  - "__xlmacro_reference_text_roundtrip"
+  - "__xlmacro_get_document_directory"
+  - "__xlmacro_workbook_identity"
+  - "__xlmacro_evaluate_reference_text"
+  - "__xlmacro_named_reference_roundtrip"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering emulator-owned reference text round trips plus document/window/workbook identity defaults; disabled for Excel because these checks depend on deterministic emulator environment values."

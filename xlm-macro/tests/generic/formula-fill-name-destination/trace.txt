@@ -1,0 +1,9 @@
+name: formula-fill-name-destination
+format: xls
+status: ok
+line_count: 4
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(dst,B1)
+CELL:A2        , FullEvaluation      , FORMULA.FILL("payload",B1)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A4        , End                 , HALT()

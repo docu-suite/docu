@@ -1,0 +1,19 @@
+sheet XLM_NESTED_ARG
+auto_open A1
+name helper B1
+name charfn C1
+
+A1 =SET.NAME("result",CONCATENATE("pre",helper("x")))
+A2 =IF(charfn(61)&charfn(65)="=A",GOTO(R4C1),GOTO(R7C2))
+A3 =HALT()
+A4 =SET.NAME("__xlmacro_nested_macro_arg_text_builder",TRUE)
+A5 =HALT()
+B1 =ARGUMENT("text",2)
+B2 =IF(text="x",GOTO(R4C2),GOTO(R7C2))
+B3 =RETURN(text)
+B4 =SET.NAME("__xlmacro_pass",TRUE)
+B5 =RETURN(text)
+B7 =SET.NAME("__xlmacro_fail","nested macro argument did not receive expected text")
+B8 =RETURN(text)
+C1 =ARGUMENT("code",1)
+C2 =RETURN(CHAR(code))

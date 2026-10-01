@@ -1,0 +1,25 @@
+name: command-clipboard-fill-deferred
+format: xls
+status: ok
+line_count: 20
+output:
+CELL:A1        , PartialEvaluation   , COPY()
+CELL:A2        , PartialEvaluation   , CUT(1)
+CELL:A3        , PartialEvaluation   , PASTE()
+CELL:A4        , PartialEvaluation   , PASTE.SPECIAL(1,1,1,1)
+CELL:A5        , PartialEvaluation   , FILL.DOWN()
+CELL:A6        , PartialEvaluation   , FILL.LEFT()
+CELL:A7        , PartialEvaluation   , FILL.RIGHT()
+CELL:A8        , PartialEvaluation   , FILL.UP()
+CELL:A9        , PartialEvaluation   , FILL.AUTO()
+CELL:A10       , PartialEvaluation   , COPY.PICTURE(1,1)
+CELL:A11       , PartialEvaluation   , COPY.CHART()
+CELL:A12       , PartialEvaluation   , DUPLICATE()
+CELL:A13       , PartialEvaluation   , PASTE.LINK()
+CELL:A14       , PartialEvaluation   , PASTE.PICTURE()
+CELL:A15       , PartialEvaluation   , PASTE.PICTURE.LINK()
+CELL:A16       , PartialEvaluation   , PASTE.TOOL()
+CELL:A17       , PartialEvaluation   , COPY.TOOL()
+CELL:A18       , PartialEvaluation   , FILL.GROUP()
+CELL:A19       , FullEvaluation      , SET.NAME(__xlmacro_command_clipboard_fill_deferred,true)
+CELL:A20       , End                 , HALT()

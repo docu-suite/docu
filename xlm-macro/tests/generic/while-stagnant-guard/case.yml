@@ -1,0 +1,11 @@
+name: "while-stagnant-guard"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+success_flags:
+  - "__xlmacro_after_guard"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering stagnant WHILE loop recovery before the global emulation step cap; disabled for Excel because it intentionally exercises emulator loop recovery."

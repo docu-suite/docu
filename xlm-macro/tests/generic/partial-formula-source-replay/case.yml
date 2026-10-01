@@ -1,0 +1,7 @@
+name: "partial-formula-source-replay"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+description: "Synthetic fixture covering emulator-only replay of structured partial FORMULA.FILL source fragments; disabled for Excel because the unknown callback is intentionally external."

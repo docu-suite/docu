@@ -1,0 +1,4 @@
+tests/**/expected.txt text eol=lf diff
+tests/**/trace.txt text eol=lf diff
+tests/**/pcode/**/*.txt text eol=lf diff
+tests/**/pcode/**/*.yml text eol=lf diff

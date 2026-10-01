@@ -1,0 +1,9 @@
+name: "odd-coupon-finance-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_odd_coupon_finance_handlers"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering odd first/last coupon price and yield handlers."

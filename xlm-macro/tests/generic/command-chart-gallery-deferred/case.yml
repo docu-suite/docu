@@ -1,0 +1,11 @@
+﻿name: "command-chart-gallery-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-backend
+success_flags:
+  - "__xlmacro_command_chart_gallery_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred chart, gallery, overlay, axes, layout, and chart-format command handlers; disabled for Excel because these commands require chart context or mutate workbook chart state."

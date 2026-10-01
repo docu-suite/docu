@@ -1,0 +1,19 @@
+name: native-memory-emulator
+format: xls
+status: ok
+line_count: 14
+output:
+CELL:A1        , HostAction          , CALL("Kernel32","VirtualAlloc","JJJJJ",4096,32,12288,64)
+CELL:A2        , HostAction          , CALL("Kernel32","RtlCopyMemory","JJCJ",4100,BYTES[2](48 C9),2)
+CELL:A3        , HostAction          , CALL("Kernel32","WriteProcessMemory","JJJCJJ",0,4104,BYTES[2](50 51),2,0)
+CELL:A4        , HostAction          , REGISTER("Kernel32","VirtualAlloc","JJJJJ","VA",,1,9)
+CELL:A5        , FullEvaluation      , 12288
+CELL:A6        , HostAction          , REGISTER("Kernel32","RtlCopyMemory","JJCJ","RCM",,1,9)
+CELL:A7        , FullEvaluation      , RCM(4108,BYTES[2](52 53),2)
+CELL:A8        , HostAction          , REGISTER("Kernel32","WriteProcessMemory","JJJCJJ","WPM",,1,9)
+CELL:A9        , FullEvaluation      , WPM(0,4112,BYTES[2](54 55),2,0)
+CELL:A10       , FullEvaluation      , 20480
+CELL:A11       , FullEvaluation      , Kernel32.RtlCopyMemory(20480,BYTES[2](56 C9),2)
+CELL:A12       , FullEvaluation      , Kernel32.WriteProcessMemory(0,20484,BYTES[2](58 C9),2,0)
+CELL:A13       , FullEvaluation      , SET.NAME(__xlmacro_native_memory,true)
+CELL:A14       , End                 , HALT()

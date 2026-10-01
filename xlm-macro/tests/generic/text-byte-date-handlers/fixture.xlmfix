@@ -1,0 +1,18 @@
+sheet XLM_TEXT_BYTE
+auto_open A1
+
+A1 =IF(AND(LEFTB("payload",3)="pay",RIGHTB("payload",4)="load",MIDB("payload",4,2)="lo",LENB("payload")=7),GOTO(R3C1),GOTO(R30C1))
+A2 =HALT()
+A3 =IF(AND(FINDB("Lo","payLoad")=4,SEARCHB("lo","payLoad")=4,REPLACEB("payload",4,2,"XX")="payXXad"),GOTO(R5C1),GOTO(R30C1))
+A4 =HALT()
+A5 =IF(AND(ASC(DBCS("ABC 123"))="ABC 123",DATEVALUE("2020-01-02")=DATE(2020,1,2),ROMAN(1999,0)="MCMXCIX"),GOTO(R7C1),GOTO(R30C1))
+A6 =HALT()
+A7 =IF(AND(CHAR(66.99999999999999)="C",CHAR(65.9)="A"),GOTO(R9C1),GOTO(R30C1))
+A8 =HALT()
+A9 =SET.NAME("__xlmacro_text_byte_date_handlers",TRUE)
+A10 =IF(AND(LEFT("LdecvsbgvrsxLxrgxg",1)="L",RIGHT("abЖ",2)="bЖ",FIND("b","Жab",1)=3),GOTO(R12C1),GOTO(R30C1))
+A11 =HALT()
+A12 =SET.NAME("__xlmacro_unicode_text_handlers",TRUE)
+A13 =HALT()
+A30 =SET.NAME("__xlmacro_fail","text byte/date handler mismatch")
+A31 =HALT()

@@ -1,0 +1,19 @@
+sheet XLM_NATIVE_MEMORY
+auto_open A1
+
+A1 =CALL("Kernel32","VirtualAlloc","JJJJJ",4096,32,12288,64)
+A2 =CALL("Kernel32","RtlCopyMemory","JJCJ",A1+4,CHAR(72)&CHAR(201),2)
+A3 =CALL("Kernel32","WriteProcessMemory","JJJCJJ",0,A1+8,CHAR(80)&CHAR(81),2,0)
+A4 =REGISTER("Kernel32","VirtualAlloc","JJJJJ","VA",,1,9)
+A5 =VA(8192,16,12288,64)
+A6 =REGISTER("Kernel32","RtlCopyMemory","JJCJ","RCM",,1,9)
+A7 =RCM(A1+12,CHAR(82)&CHAR(83),2)
+A8 =REGISTER("Kernel32","WriteProcessMemory","JJJCJJ","WPM",,1,9)
+A9 =WPM(0,A1+16,CHAR(84)&CHAR(85),2,0)
+A10 =Kernel32.VirtualAlloc(12288,8,12288,64)
+A11 =Kernel32.RtlCopyMemory(A10,CHAR(86)&CHAR(201),2)
+A12 =Kernel32.WriteProcessMemory(0,A10+4,CHAR(88)&CHAR(201),2,0)
+A13 =SET.NAME("__xlmacro_native_memory",TRUE)
+A14 =HALT()
+A20 =SET.NAME("__xlmacro_fail","native memory emulator branch fell through")
+A21 =HALT()

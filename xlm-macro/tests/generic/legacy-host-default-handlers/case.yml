@@ -1,0 +1,11 @@
+name: "legacy-host-default-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-backend
+success_flags:
+  - "__xlmacro_legacy_host_default_handlers"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering Excel-probed legacy locale and host-default handlers; disabled for Excel because chart/legacy host queries can enter the macro debugger."

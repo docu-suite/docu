@@ -1,0 +1,11 @@
+name: "host-backend-unavailable-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-backend
+success_flags:
+  - "__xlmacro_host_backend_unavailable_handlers"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering handlers that require unavailable chart, pivot, phonetic, or VBA host metadata; disabled for Excel because these host-backed queries depend on document state not present in the generated workbook."

@@ -1,0 +1,11 @@
+﻿name: "command-addin-vba-backend-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-backend
+success_flags:
+  - "__xlmacro_command_addin_vba_backend_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred add-in, VBA, movie, app activation, and native registration backend command handlers; disabled for Excel because these commands require add-in/VBA/native host integrations."

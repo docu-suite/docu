@@ -1,0 +1,11 @@
+name: "ooxml-agile-encrypted-xlsb"
+format: "xlsb"
+workbook: "generated.xlsb"
+password: "encrypted"
+excel_check: false
+excel_check_category: loader-only
+success_flags:
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering OOXML Agile EncryptedPackage decryption before XLSB macro-sheet loading; disabled for Excel because it validates loader/decryption behavior, not live macro execution."

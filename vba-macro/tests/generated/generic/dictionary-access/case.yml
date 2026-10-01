@@ -1,0 +1,4 @@
+description: "Synthetic VBA parser fixture covering bang/dictionary member access forms for p-code research."
+vba_check: true
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/!-operator"

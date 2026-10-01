@@ -1,0 +1,8 @@
+sheet XLM_SIDE_FALLOFF
+auto_open A1
+
+A1 =SET.NAME("__xlmacro_pass",TRUE)
+A2 =_xlfn.CEILING.PRECISE(7842542893242349568,42)=RUN(B1)
+A3 =SET.NAME("__xlmacro_fail","continued after nested side-effect branch fell off")
+A4 =HALT()
+B1 =SET.NAME("__xlmacro_branch_body",TRUE)

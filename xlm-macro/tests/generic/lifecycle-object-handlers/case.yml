@@ -1,0 +1,12 @@
+name: "lifecycle-object-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_lifecycle_commands"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering workbook/file lifecycle command translation; disabled for Excel because these calls can save, close, or delete workbook state."

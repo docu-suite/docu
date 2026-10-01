@@ -1,0 +1,18 @@
+name: command-options-dialog-deferred
+format: xls
+status: ok
+line_count: 13
+output:
+CELL:A1        , PartialEvaluation   , OPTIONS.CHART()
+CELL:A2        , PartialEvaluation   , OPTIONS.EDIT()
+CELL:A3        , PartialEvaluation   , OPTIONS.LISTS.ADD("xlmacro")
+CELL:A4        , PartialEvaluation   , OPTIONS.LISTS.DELETE("xlmacro")
+CELL:A5        , PartialEvaluation   , OPTIONS.ME()
+CELL:A6        , PartialEvaluation   , OPTIONS.MENONO()
+CELL:A7        , PartialEvaluation   , OPTIONS.SAVE()
+CELL:A8        , PartialEvaluation   , OPTIONS.SPELL()
+CELL:A9        , PartialEvaluation   , OPTIONS.TRANSITION()
+CELL:A10       , PartialEvaluation   , MACRO.OPTIONS("macro","description",1,"shortcut")
+CELL:A11       , HostAction          , OPTIONS.GENERAL()
+CELL:A12       , FullEvaluation      , SET.NAME(__xlmacro_command_options_dialog_deferred,true)
+CELL:A13       , End                 , HALT()

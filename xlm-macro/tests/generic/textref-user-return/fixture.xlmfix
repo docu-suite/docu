@@ -1,0 +1,10 @@
+sheet XLM_TEXTREF_USER
+auto_open A1
+
+value B1 first
+value B2 second
+A1 =SET.NAME("ptr",B1)
+A2 =SET.NAME("next",TEXTREF(User(D1),FALSE))
+A3 =SET.NAME("__xlmacro_pass",TRUE)
+A4 =HALT()
+D1 =RETURN(REFTEXT(ABSREF("R[1]C",ptr)))

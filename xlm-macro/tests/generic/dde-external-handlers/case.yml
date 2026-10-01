@@ -1,0 +1,11 @@
+name: "dde-external-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_dde_external_defaults"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deterministic default returns for DDE-style external communication functions; disabled for Excel because real DDE I/O must not run."

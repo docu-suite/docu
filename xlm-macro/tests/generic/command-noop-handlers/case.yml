@@ -1,0 +1,9 @@
+name: "command-noop-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_command_noops"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering lightweight no-op command handler variants that execute cleanly under the non-interactive Excel checker."

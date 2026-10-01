@@ -1,0 +1,9 @@
+name: "while-skipped-return"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_pass"
+fail_flags:
+  - "ran"
+description: "Synthetic fixture covering RETURN from a macro cell after a skipped WHILE body."

@@ -1,0 +1,50 @@
+sheet XLM_WHILE_FLOW
+auto_open A1
+
+value B1 keep
+value B2 again
+value B3 done
+value C1 keep
+value C2 again
+value C3 END
+value D1 chunk
+
+A1 =SET.NAME("flag_false",0)
+A2 =WHILE(flag_false)
+A3 =WHILE(1)
+A4 =SET.NAME("__xlmacro_fail","false WHILE body executed")
+A5 =NEXT()
+A6 =NEXT()
+A7 =SET.NAME("__xlmacro_while_false_after",TRUE)
+A8 =GOTO(R20C1)
+
+A20 =SET.NAME("flag_reference",B1)
+A21 =WHILE(flag_reference<>"done")
+A22 =SET.NAME("flag_reference",ABSREF("R[1]C",flag_reference))
+A23 =NEXT()
+A24 =SET.NAME("__xlmacro_while_reference",TRUE)
+A25 =GOTO(R40C1)
+
+A40 =SELECT(C1)
+A41 =WHILE(GET.CELL(5,ACTIVE.CELL())<>"END")
+A42 =SELECT(,"R[1]C")
+A43 =NEXT()
+A44 =SET.NAME("__xlmacro_while_active_cell",TRUE)
+A45 =GOTO(R50C1)
+
+A50 =SELECT(D1)
+A51 =WHILE(LEN(ACTIVE.CELL())>0)
+A52 =SELECT(,"R[1]C")
+A53 =NEXT()
+A54 =SET.NAME("__xlmacro_while_active_blank",TRUE)
+A55 =GOTO(R60C1)
+
+A60 =SELECT(B2)
+A61 =SET.NAME("selection_seen",GET.CELL(5,SELECTION()))
+A62 =IF(EXACT(selection_seen,"again"),GOTO(R64C1),GOTO(R70C1))
+A63 =HALT()
+A64 =SET.NAME("__xlmacro_selection_reference",TRUE)
+A65 =HALT()
+
+A70 =SET.NAME("__xlmacro_fail","selection reference mismatch")
+A71 =HALT()

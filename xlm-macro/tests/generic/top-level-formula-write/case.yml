@@ -1,0 +1,8 @@
+name: "top-level-formula-write"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_pass"
+  - "__xlmacro_top_level_write"
+description: "Synthetic fixture covering top-level FORMULA output without duplicate side-effect emission."

@@ -1,0 +1,31 @@
+name: host-backend-unavailable-handlers
+format: xls
+status: ok
+line_count: 26
+output:
+CELL:A1        , FullEvaluation      , FORMULA("PHONETIC(""abc"")",B1)
+CELL:A2        , FullEvaluation      , RUN(XLM_HOST_UNAVAILABLE!B1)
+CELL:B1        , FullEvaluation      , PHONETIC("abc") -> #N/A
+CELL:A3        , FullEvaluation      , FORMULA("GET.PIVOT.TABLE(1,1)",B2)
+CELL:A4        , FullEvaluation      , RUN(XLM_HOST_UNAVAILABLE!B2)
+CELL:B2        , FullEvaluation      , GET.PIVOT.TABLE(1,1) -> #N/A
+CELL:A5        , FullEvaluation      , FORMULA("GET.PIVOT.FIELD(1,1,1)",B3)
+CELL:A6        , FullEvaluation      , RUN(XLM_HOST_UNAVAILABLE!B3)
+CELL:B3        , FullEvaluation      , GET.PIVOT.FIELD(1,1,1) -> #N/A
+CELL:A7        , FullEvaluation      , FORMULA("GET.PIVOT.ITEM(1,1,1,1)",B4)
+CELL:A8        , FullEvaluation      , RUN(XLM_HOST_UNAVAILABLE!B4)
+CELL:B4        , FullEvaluation      , GET.PIVOT.ITEM(1,1,1,1) -> #N/A
+CELL:A9        , FullEvaluation      , FORMULA("SERIES(1,2)",B5)
+CELL:A10       , FullEvaluation      , RUN(XLM_HOST_UNAVAILABLE!B5)
+CELL:B5        , FullEvaluation      , SERIES(1,2) -> #N/A
+CELL:A11       , FullEvaluation      , FORMULA("VBA.PROCEDURE.DEFINITION(1)",B6)
+CELL:A12       , FullEvaluation      , RUN(XLM_HOST_UNAVAILABLE!B6)
+CELL:B6        , FullEvaluation      , VBA.PROCEDURE.DEFINITION(1) -> #N/A
+CELL:A13       , FullEvaluation      , FORMULA("IF(AND(ISNA(PHONETIC(""abc"")),ISNA(GET.PIVOT.TABLE(1,1)),ISNA(GET.PIVOT.FIELD(1,1,1)),ISNA(GET.PIVOT.ITEM(1,1,1,1)),ISNA(SERIES(1,2)),ISNA(VBA.PROCEDURE.DEFINITION(1))),GOTO(R15C1),GOTO(R80C1))",B7)
+CELL:A14       , FullEvaluation      , RUN(XLM_HOST_UNAVAILABLE!B7)
+CELL:B7        , Branching           , IF(AND(ISNA(PHONETIC("abc")),ISNA(GET.PIVOT.TABLE(1,1)),ISNA(GET.PIVOT.FIELD(1,1,1)),ISNA(GET.PIVOT.ITEM(1,1,1,1)),ISNA(SERIES(1,2)),ISNA(VBA.PROCEDURE.DEFINITION(1))),GOTO(A15),GOTO(A80))
+CELL:A15       , FullEvaluation      , SET.NAME(__xlmacro_host_backend_unavailable_handlers,true)
+CELL:A16       , End                 , HALT()
+CELL:B7        , FullEvaluation      , [TRUE] GOTO(XLM_HOST_UNAVAILABLE!A15)
+CELL:A15       , FullEvaluation      , SET.NAME(__xlmacro_host_backend_unavailable_handlers,true)
+CELL:A16       , End                 , HALT()

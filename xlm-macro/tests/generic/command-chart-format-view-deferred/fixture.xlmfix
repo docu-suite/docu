@@ -1,0 +1,21 @@
+﻿sheet XLM_CHART_FORMAT_VIEW_DEFERRED
+auto_open A1
+
+A1 =FORMAT.AUTO(1)
+A2 =FORMAT.CHART(1)
+A3 =FORMAT.CHARTTYPE(1)
+A4 =FORMAT.LEGEND(1)
+A5 =FORMAT.MAIN(1)
+A6 =FORMAT.MOVE(1,1)
+A7 =FORMAT.OVERLAY(1)
+A8 =FORMAT.SHAPE(1)
+A9 =FORMAT.SIZE(1,1)
+A10 =SCALE(1)
+A11 =VIEW.3D(1)
+A12 =VIEW.DEFINE("xlmacro")
+A13 =VIEW.DELETE("xlmacro")
+A14 =VIEW.SHOW("xlmacro")
+A15 =SET.NAME("__xlmacro_command_chart_format_view_deferred",TRUE)
+A16 =HALT()
+A80 =SET.NAME("__xlmacro_fail","deferred command handler mismatch")
+A81 =HALT()

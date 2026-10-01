@@ -1,0 +1,12 @@
+name: "scalar-evaluate-emulator"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+success_flags:
+  - "__xlmacro_value_tolerant_scalars"
+  - "__xlmacro_evaluate_scalars"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering recoverable VALUE and EVALUATE scalar evaluation; disabled for Excel because inline EVALUATE returns #NAME? in this macro-sheet execution path and some VALUE coercions are emulator tolerances."

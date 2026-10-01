@@ -1,0 +1,15 @@
+name: reference-sheet-lookup-emulator
+format: xls
+status: ok
+line_count: 10
+output:
+CELL:A1        , FullEvaluation      , WORKBOOK.SELECT("Data","Data")
+CELL:A2        , FullEvaluation      , SELECT("R6C9")
+CELL:A3        , FullEvaluation      , SET.NAME(sheet_data,3)
+CELL:A4        , FullEvaluation      , SET.NAME(sheet_target_value,3)
+CELL:A5        , FullEvaluation      , SET.NAME(sheet_text_value,2)
+CELL:A6        , Branching           , IF(AND(ISNUMBER(sheet_data),ISNUMBER(sheet_target_value),ISNUMBER(sheet_text_value)),GOTO(A8),GOTO(A20))
+CELL:A6        , FullEvaluation      , [TRUE] GOTO(XLM_REF_SHEET_LOOKUP!A8)
+CELL:A8        , FullEvaluation      , SET.NAME(__xlmacro_sheet_reference_lookup,true)
+CELL:A9        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A10       , End                 , HALT()

@@ -1,0 +1,18 @@
+sheet XLM_COMMANDS
+auto_open A1
+
+A1 =VOLATILE(FALSE)
+A2 =BEEP()
+A3 =CANCEL.COPY()
+A4 =WINDOW.TITLE("xlmacro fixture")
+A5 =ZOOM(100)
+A6 =ACTIVATE()
+A7 =ACTIVATE.NEXT()
+A8 =CALCULATE.DOCUMENT()
+A9 =FREEZE.PANES(FALSE,0,0)
+A10 =CALCULATE.NOW()
+A11 =PRECISION(TRUE)
+A12 =SET.NAME("__xlmacro_command_noops",TRUE)
+A13 =HALT()
+A80 =SET.NAME("__xlmacro_fail","command no-op handler mismatch")
+A81 =HALT()

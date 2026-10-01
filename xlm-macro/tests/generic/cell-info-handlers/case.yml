@@ -1,0 +1,12 @@
+name: "cell-info-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_cell_implicit_contents"
+  - "__xlmacro_cell_explicit_contents"
+  - "__xlmacro_areas_selection"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering documented CELL information handler variants."

@@ -1,0 +1,7 @@
+name: ooxml-agile-encrypted-xlsb
+format: xlsb
+status: ok
+line_count: 2
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A2        , End                 , HALT()

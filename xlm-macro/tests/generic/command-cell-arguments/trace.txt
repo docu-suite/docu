@@ -1,0 +1,8 @@
+name: command-cell-arguments
+format: xls
+status: ok
+line_count: 3
+output:
+CELL:A1        , HostAction          , EXEC("cmd /c echo xlmacro")
+CELL:A2        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A3        , End                 , HALT()

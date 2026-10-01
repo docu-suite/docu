@@ -1,0 +1,12 @@
+name: "nested-side-effect-falloff"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+success_flags:
+  - "__xlmacro_pass"
+  - "__xlmacro_branch_body"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering nested side-effect branch falloff without resuming the parent continuation; disabled for Excel because it is an emulator control-flow invariant."

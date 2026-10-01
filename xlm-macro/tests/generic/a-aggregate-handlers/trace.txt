@@ -1,0 +1,9 @@
+name: a-aggregate-handlers
+format: xls
+status: ok
+line_count: 4
+output:
+CELL:A1        , Branching           , IF(AND(ROUND(AVERAGEA(1,TRUE(),"x"),6)=0.666667,MAXA(FALSE(),"x",-2)=0,MINA(TRUE(),"x",2)=0),GOTO(A3),GOTO(A20))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_A_AGG!A3)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_a_aggregates,true)
+CELL:A4        , End                 , HALT()

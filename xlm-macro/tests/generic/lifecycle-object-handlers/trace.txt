@@ -1,0 +1,13 @@
+name: lifecycle-object-handlers
+format: xls
+status: ok
+line_count: 8
+output:
+CELL:A1        , PartialEvaluation   , SAVE()
+CELL:A2        , HostAction          , SAVE.AS("C:\Temp\xlmacro-fixture.xls",1,"",false,"",false)
+CELL:A3        , PartialEvaluation   , FILE.CLOSE(false)
+CELL:A4        , PartialEvaluation   , CLOSE.ALL()
+CELL:A5        , PartialEvaluation   , WORKBOOK.DELETE("Sheet1")
+CELL:A6        , FullEvaluation      , SET.NAME(__xlmacro_lifecycle_commands,true)
+CELL:A7        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A8        , End                 , HALT()

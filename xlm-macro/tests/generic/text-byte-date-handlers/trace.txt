@@ -1,0 +1,18 @@
+name: text-byte-date-handlers
+format: xls
+status: ok
+line_count: 13
+output:
+CELL:A1        , Branching           , IF(AND(LEFTB("payload",3)="pay",RIGHTB("payload",4)="load",MIDB("payload",4,2)="lo",LENB("payload")=7),GOTO(A3),GOTO(A30))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_TEXT_BYTE!A3)
+CELL:A3        , Branching           , IF(AND(FINDB("Lo","payLoad")=4,SEARCHB("lo","payLoad")=4,REPLACEB("payload",4,2,"XX")="payXXad"),GOTO(A5),GOTO(A30))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_TEXT_BYTE!A5)
+CELL:A5        , Branching           , IF(AND(ASC(DBCS("ABC 123"))="ABC 123",DATEVALUE("2020-01-02")=DATE(2020,1,2),ROMAN(1999,0)="MCMXCIX"),GOTO(A7),GOTO(A30))
+CELL:A5        , FullEvaluation      , [TRUE] GOTO(XLM_TEXT_BYTE!A7)
+CELL:A7        , Branching           , IF(AND(CHAR(66.9999999999999)="C",CHAR(65.9)="A"),GOTO(A9),GOTO(A30))
+CELL:A7        , FullEvaluation      , [TRUE] GOTO(XLM_TEXT_BYTE!A9)
+CELL:A9        , FullEvaluation      , SET.NAME(__xlmacro_text_byte_date_handlers,true)
+CELL:A10       , Branching           , IF(AND(LEFT("LdecvsbgvrsxLxrgxg",1)="L",RIGHT("abЖ",2)="bЖ",FIND("b","Жab",1)=3),GOTO(A12),GOTO(A30))
+CELL:A10       , FullEvaluation      , [TRUE] GOTO(XLM_TEXT_BYTE!A12)
+CELL:A12       , FullEvaluation      , SET.NAME(__xlmacro_unicode_text_handlers,true)
+CELL:A13       , End                 , HALT()

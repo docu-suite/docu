@@ -1,0 +1,13 @@
+sheet XLM_LIFECYCLE
+auto_open A1
+
+A1 =SAVE()
+A2 =SAVE.AS("C:\Temp\xlmacro-fixture.xls",1,"",FALSE,"",FALSE)
+A3 =FILE.CLOSE(FALSE)
+A4 =CLOSE.ALL()
+A5 =WORKBOOK.DELETE("Sheet1")
+A6 =SET.NAME("__xlmacro_lifecycle_commands",TRUE)
+A7 =SET.NAME("__xlmacro_pass",TRUE)
+A8 =HALT()
+A20 =SET.NAME("__xlmacro_fail","lifecycle command handler mismatch")
+A21 =HALT()

@@ -1,0 +1,22 @@
+name: command-app-input-deferred
+format: xls
+status: ok
+line_count: 17
+output:
+CELL:A1        , PartialEvaluation   , ACTIVATE.PREV()
+CELL:A2        , PartialEvaluation   , APP.MINIMIZE()
+CELL:A3        , PartialEvaluation   , APP.RESTORE()
+CELL:A4        , PartialEvaluation   , APP.MOVE(1,1)
+CELL:A5        , PartialEvaluation   , APP.SIZE(600,400)
+CELL:A6        , PartialEvaluation   , RESTART(1)
+CELL:A7        , HostAction          , SEND.KEYS("%{F4}",true)
+CELL:A8        , PartialEvaluation   , ACTIVATE.NOTES()
+CELL:A9        , FullEvaluation      , True
+CELL:A10       , PartialEvaluation   , APP.TITLE("xlmacro")
+CELL:A11       , PartialEvaluation   , CANCEL.KEY()
+CELL:A12       , PartialEvaluation   , DISABLE.INPUT(false)
+CELL:A13       , PartialEvaluation   , ECHO(true)
+CELL:A14       , HostAction          , APP.ACTIVATE("Microsoft Excel",false)
+CELL:A15       , PartialEvaluation   , APP.ACTIVATE.MICROSOFT()
+CELL:A16       , FullEvaluation      , SET.NAME(__xlmacro_command_app_input_deferred,true)
+CELL:A17       , End                 , HALT()

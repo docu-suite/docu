@@ -1,0 +1,11 @@
+﻿name: "command-data-form-scenario-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-backend
+success_flags:
+  - "__xlmacro_command_data_form_scenario_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred data form/find, scenario, criteria, subtotal, and database command handlers; disabled for Excel because these commands require workbook data/UI context."

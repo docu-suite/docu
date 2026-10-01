@@ -1,0 +1,10 @@
+name: "reference-coordinate-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_row_column_refs"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering live-compatible ROW and COLUMN reference helpers."

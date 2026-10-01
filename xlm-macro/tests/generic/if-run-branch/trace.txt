@@ -1,0 +1,11 @@
+name: if-run-branch
+format: xls
+status: ok
+line_count: 6
+output:
+CELL:A1        , Branching           , IF(FALSE,,RUN(B1))
+CELL:A1        , FullEvaluation      , [FALSE] RUN(XLM_IF_RUN!B1)
+CELL:B1        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:B2        , FullEvaluation      , RETURN()
+CELL:A2        , FullEvaluation      , SET.NAME(__xlmacro_run_return_resumed,true)
+CELL:A3        , End                 , HALT()

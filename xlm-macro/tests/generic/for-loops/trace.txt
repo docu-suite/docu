@@ -1,0 +1,36 @@
+name: for-loops
+format: xls
+status: ok
+line_count: 31
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(total_sum,0)
+CELL:A2        , FullEvaluation      , FOR("i_sum",1,3)
+CELL:A3        , FullEvaluation      , 	SET.NAME(total_sum,1)
+CELL:A4        , FullEvaluation      , 	NEXT
+CELL:A3        , FullEvaluation      , 	SET.NAME(total_sum,3)
+CELL:A4        , FullEvaluation      , 	NEXT
+CELL:A3        , FullEvaluation      , 	SET.NAME(total_sum,6)
+CELL:A5        , Branching           , IF(total_sum=6,GOTO(A7),GOTO(A16))
+CELL:A5        , FullEvaluation      , [TRUE] GOTO(XLM_FOR_FLOW!A7)
+CELL:A7        , FullEvaluation      , SET.NAME(__xlmacro_for_sum_total,true)
+CELL:A8        , Branching           , IF(i_sum=4,GOTO(A10),GOTO(A16))
+CELL:A8        , FullEvaluation      , [TRUE] GOTO(XLM_FOR_FLOW!A10)
+CELL:A10       , FullEvaluation      , SET.NAME(__xlmacro_for_sum_iterator,true)
+CELL:A11       , FullEvaluation      , GOTO(XLM_FOR_FLOW!A20)
+CELL:A20       , FullEvaluation      , FOR("i_skip",3,1)
+CELL:A23       , FullEvaluation      , SET.NAME(__xlmacro_for_skip_after,true)
+CELL:A24       , FullEvaluation      , GOTO(XLM_FOR_FLOW!A30)
+CELL:A30       , FullEvaluation      , SET.NAME(total_negative,0)
+CELL:A31       , FullEvaluation      , FOR("i_negative",5,1,-2)
+CELL:A32       , FullEvaluation      , 	SET.NAME(total_negative,5)
+CELL:A33       , FullEvaluation      , 	NEXT
+CELL:A32       , FullEvaluation      , 	SET.NAME(total_negative,8)
+CELL:A33       , FullEvaluation      , 	NEXT
+CELL:A32       , FullEvaluation      , 	SET.NAME(total_negative,9)
+CELL:A34       , Branching           , IF(total_negative=9,GOTO(A36),GOTO(A45))
+CELL:A34       , FullEvaluation      , [TRUE] GOTO(XLM_FOR_FLOW!A36)
+CELL:A36       , FullEvaluation      , SET.NAME(__xlmacro_for_negative_total,true)
+CELL:A37       , Branching           , IF(i_negative=-1,GOTO(A39),GOTO(A45))
+CELL:A37       , FullEvaluation      , [TRUE] GOTO(XLM_FOR_FLOW!A39)
+CELL:A39       , FullEvaluation      , SET.NAME(__xlmacro_for_negative_iterator,true)
+CELL:A40       , End                 , HALT()

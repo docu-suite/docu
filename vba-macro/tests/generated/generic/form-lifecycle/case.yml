@@ -1,0 +1,12 @@
+description: "Synthetic VBA parser fixture covering exported UserForm designer metadata and Load/Unload statements."
+vba_check: true
+run_macros:
+  - "FormLifecycleFixture.CheckFormLifecycleFixture"
+success_flags:
+  - "__vbamacro_form_lifecycle_pass"
+fail_flags:
+  - "__vbamacro_form_lifecycle_fail"
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/load-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/unload-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/export-method-vba-add-in-object-model"

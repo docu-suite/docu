@@ -1,0 +1,19 @@
+name: file-size-loop-handlers
+format: xls
+status: ok
+line_count: 14
+output:
+CELL:A1        , HostAction          , FOPEN("payload.bin",3)
+CELL:A2        , FullEvaluation      , WHILE(FSIZE("payload.bin")<3) -> [true]
+CELL:A3        , HostAction          , 	FWRITE("payload.bin","x")
+CELL:A4        , FullEvaluation      , NEXT
+CELL:A2        , FullEvaluation      , WHILE(FSIZE("payload.bin")<3) -> [true]
+CELL:A3        , HostAction          , 	FWRITE("payload.bin","x")
+CELL:A4        , FullEvaluation      , NEXT
+CELL:A2        , FullEvaluation      , WHILE(FSIZE("payload.bin")<3) -> [true]
+CELL:A3        , HostAction          , 	FWRITE("payload.bin","x")
+CELL:A4        , FullEvaluation      , NEXT
+CELL:A2        , FullEvaluation      , WHILE(FSIZE("payload.bin")<3) -> [false]
+CELL:A5        , FullEvaluation      , SET.NAME(__xlmacro_file_size_loop,true)
+CELL:A6        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A7        , End                 , HALT()

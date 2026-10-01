@@ -1,0 +1,7 @@
+/docs/TODO.md
+/target/
+/docu-set/
+/fuzz/Cargo.lock
+/xlm-macro/tests/**/generated*.xls
+/xlm-macro/tests/**/generated*.xlsm
+/xlm-macro/tests/**/generated*.xlsb

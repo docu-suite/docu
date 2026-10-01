@@ -1,0 +1,29 @@
+name: reference-selection-formula-emulator
+format: xls
+status: ok
+line_count: 24
+output:
+CELL:A15       , Branching           , IF(AND(ROW(B12)=12,COLUMN(B12)=2,ROW()=15,ROW(ACTIVE.CELL())=15,COLUMN(ACTIVE.CELL())=1),GOTO(A17),GOTO(A100))
+CELL:A15       , FullEvaluation      , [TRUE] GOTO(XLM_REF_SELECT_FORMULA!A17)
+CELL:A17       , FullEvaluation      , SET.NAME(__xlmacro_reference_coordinates,true)
+CELL:A18       , FullEvaluation      , SELECT(C2)
+CELL:A19       , Branching           , IF(AND(GET.CELL(5,ACTIVE.CELL())="END",LEN(ACTIVE.CELL())=3),GOTO(A22),GOTO(A100))
+CELL:A19       , FullEvaluation      , [TRUE] GOTO(XLM_REF_SELECT_FORMULA!A22)
+CELL:A22       , FullEvaluation      , SET.NAME(__xlmacro_active_cell_selection,true)
+CELL:A23       , Branching           , IF(AND(EXACT(GET.FORMULA(B4),"=1+1"),EXACT(GET.FORMULA(D4),""),GET.CELL(5,B6)="payload"),GOTO(A25),GOTO(A100))
+CELL:A23       , FullEvaluation      , [TRUE] GOTO(XLM_REF_SELECT_FORMULA!A25)
+CELL:A25       , FullEvaluation      , SET.NAME(__xlmacro_get_formula_reference,true)
+CELL:A26       , FullEvaluation      , SELECT(A1:B20,B12)
+CELL:A27       , Branching           , IF(AND(ROW(ACTIVE.CELL())=12,COLUMN(ACTIVE.CELL())=2),GOTO(A29),GOTO(A100))
+CELL:A27       , FullEvaluation      , [TRUE] GOTO(XLM_REF_SELECT_FORMULA!A29)
+CELL:A29       , FullEvaluation      , SET.NAME(__xlmacro_select_second_reference,true)
+CELL:A30       , FullEvaluation      , WORKBOOK.SELECT("Data","Data")
+CELL:A31       , Branching           , IF(EXACT(GET.FORMULA("R7C4"),"=SUM(A1:A2)"),GOTO(A33),GOTO(A100))
+CELL:A31       , FullEvaluation      , [TRUE] GOTO(XLM_REF_SELECT_FORMULA!A33)
+CELL:A33       , FullEvaluation      , SET.NAME(__xlmacro_cross_sheet_formula_lookup,true)
+CELL:A34       , FullEvaluation      , SELECT("R6C9")
+CELL:A35       , Branching           , IF(AND(ROW(ACTIVE.CELL())=6,COLUMN(ACTIVE.CELL())=9),GOTO(A37),GOTO(A100))
+CELL:A35       , FullEvaluation      , [TRUE] GOTO(XLM_REF_SELECT_FORMULA!A37)
+CELL:A37       , FullEvaluation      , SET.NAME(__xlmacro_active_sheet_text_reference,true)
+CELL:A38       , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A39       , End                 , HALT()

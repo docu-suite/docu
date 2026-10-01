@@ -1,0 +1,9 @@
+name: "matrix-scalar-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_matrix_scalar_handlers"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering scalar-observable matrix function results that execute under Excel macro sheets."

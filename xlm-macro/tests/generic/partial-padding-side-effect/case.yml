@@ -1,0 +1,7 @@
+name: "partial-padding-side-effect"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+description: "Synthetic fixture covering partial padding suppressed after a same-cell FORMULA side effect with a declared external callback; disabled for Excel because the unknown callback and padding behavior are intentionally emulator-only."

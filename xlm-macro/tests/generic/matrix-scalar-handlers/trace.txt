@@ -1,0 +1,15 @@
+name: matrix-scalar-handlers
+format: xls
+status: ok
+line_count: 10
+output:
+CELL:A1        , Branching           , IF(MDETERM(A30:B31)=-2,GOTO(A3),GOTO(A20))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_MATRIX_SCALAR!A3)
+CELL:A3        , Branching           , IF(MMULT(A30:B31,D30:E31)=19,GOTO(A5),GOTO(A20))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_MATRIX_SCALAR!A5)
+CELL:A5        , Branching           , IF(MINVERSE(A30:B31)<-1.99,GOTO(A7),GOTO(A20))
+CELL:A5        , FullEvaluation      , [TRUE] GOTO(XLM_MATRIX_SCALAR!A7)
+CELL:A7        , Branching           , IF(FREQUENCY(G30:G34,H30:H31)=2,GOTO(A9),GOTO(A20))
+CELL:A7        , FullEvaluation      , [TRUE] GOTO(XLM_MATRIX_SCALAR!A9)
+CELL:A9        , FullEvaluation      , SET.NAME(__xlmacro_matrix_scalar_handlers,true)
+CELL:A10       , End                 , HALT()

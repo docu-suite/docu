@@ -1,0 +1,11 @@
+name: "return-no-continuation"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: excel-incompatible
+success_flags:
+  - "__xlmacro_pass"
+fail_flags:
+  - "ran"
+description: "Synthetic fixture covering emulator handling when a called macro returns and the caller has no continuation cell; Excel rejects this sheet because the root macro path has no terminal RETURN or HALT."

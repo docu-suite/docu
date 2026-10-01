@@ -1,0 +1,11 @@
+﻿name: "command-toolbar-menu-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_toolbar_menu_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred toolbar, menu, command, and custom UI command handlers; disabled for Excel because these commands mutate host UI state."

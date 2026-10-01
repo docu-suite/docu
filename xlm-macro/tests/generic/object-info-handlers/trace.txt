@@ -1,0 +1,11 @@
+name: object-info-handlers
+format: xls
+status: ok
+line_count: 6
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(object_text,)
+CELL:A2        , Branching           , IF(EXACT(object_text,""),GOTO(A4),GOTO(A20))
+CELL:A2        , FullEvaluation      , [TRUE] GOTO(XLM_OBJECT_INFO!A4)
+CELL:A4        , FullEvaluation      , SET.NAME(__xlmacro_get_object_text,true)
+CELL:A5        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A6        , End                 , HALT()

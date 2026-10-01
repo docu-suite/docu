@@ -1,0 +1,9 @@
+name: nested-side-effect-falloff
+format: xls
+status: ok
+line_count: 4
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A2        , FullEvaluation      , RUN(XLM_SIDE_FALLOFF!B1)
+CELL:A2        , FullEvaluation      , false
+CELL:B1        , FullEvaluation      , SET.NAME(__xlmacro_branch_body,true)

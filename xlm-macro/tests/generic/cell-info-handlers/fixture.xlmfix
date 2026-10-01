@@ -1,0 +1,23 @@
+sheet XLM_CELL_INFO
+auto_open A1
+
+value B1 alpha
+value B2 beta
+
+A1 =SELECT(B1)
+A2 =SET.NAME("implicit_contents",CELL("contents"))
+A3 =IF(EXACT(implicit_contents,"alpha"),GOTO(A5),GOTO(A40))
+A4 =HALT()
+A5 =SET.NAME("__xlmacro_cell_implicit_contents",TRUE)
+A6 =SET.NAME("explicit_contents",CELL("contents",B2))
+A7 =IF(EXACT(explicit_contents,"beta"),GOTO(A9),GOTO(A40))
+A8 =HALT()
+A9 =SET.NAME("__xlmacro_cell_explicit_contents",TRUE)
+A10 =SET.NAME("areas_selected",AREAS(SELECTION()))
+A11 =IF(areas_selected=1,GOTO(A13),GOTO(A40))
+A12 =HALT()
+A13 =SET.NAME("__xlmacro_areas_selection",TRUE)
+A14 =SET.NAME("__xlmacro_pass",TRUE)
+A15 =HALT()
+A40 =SET.NAME("__xlmacro_fail","CELL contents mismatch")
+A41 =HALT()

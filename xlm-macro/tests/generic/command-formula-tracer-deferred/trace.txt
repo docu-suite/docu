@@ -1,0 +1,18 @@
+name: command-formula-tracer-deferred
+format: xls
+status: ok
+line_count: 13
+output:
+CELL:A1        , PartialEvaluation   , FORMULA.FIND("x",1,1,1,1,1)
+CELL:A2        , PartialEvaluation   , FORMULA.GOTO("noop")
+CELL:A3        , PartialEvaluation   , FORMULA.REPLACE("x","y",1,1,1,1)
+CELL:A4        , PartialEvaluation   , FORMULA.CONVERT(0,1,1,1,1)
+CELL:A5        , PartialEvaluation   , FORMULA.FIND.NEXT()
+CELL:A6        , PartialEvaluation   , FORMULA.FIND.PREV()
+CELL:A7        , PartialEvaluation   , PARSE()
+CELL:A8        , PartialEvaluation   , TRACER.CLEAR()
+CELL:A9        , PartialEvaluation   , TRACER.DISPLAY(true)
+CELL:A10       , PartialEvaluation   , TRACER.ERROR()
+CELL:A11       , PartialEvaluation   , TRACER.NAVIGATE(1)
+CELL:A12       , FullEvaluation      , SET.NAME(__xlmacro_command_formula_tracer_deferred,true)
+CELL:A13       , End                 , HALT()

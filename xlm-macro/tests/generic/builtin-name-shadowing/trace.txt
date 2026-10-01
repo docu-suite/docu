@@ -1,0 +1,10 @@
+name: builtin-name-shadowing
+format: xls
+status: ok
+line_count: 5
+output:
+CELL:A1        , FullEvaluation      , SELECT(C1)
+CELL:A2        , Branching           , IF(ISERROR(GET.NAME("__xlmacro_shadow_target")),GOTO(A4),GOTO(A20))
+CELL:A2        , FullEvaluation      , [TRUE] GOTO(XLM_BUILTIN_SHADOW!A4)
+CELL:A4        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A5        , End                 , HALT()

@@ -1,0 +1,9 @@
+name: "host-introspection-unavailable"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_host_introspection_defaults"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deterministic no-backend defaults for host introspection functions."

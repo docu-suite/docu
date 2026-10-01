@@ -1,0 +1,20 @@
+description: "Synthetic VBA parser fixture covering filesystem and application-settings statement forms without executing host side effects."
+vba_check: true
+run_macros:
+  - "FilesystemSettingsFixture.CheckFilesystemSettingsFixture"
+success_flags:
+  - "__vbamacro_filesystem_settings_pass"
+fail_flags:
+  - "__vbamacro_filesystem_settings_fail"
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/name-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/kill-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/mkdir-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/rmdir-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/chdir-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/chdrive-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/filecopy-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/reset-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/setattr-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/savesetting-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/deletesetting-statement"

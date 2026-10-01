@@ -1,0 +1,26 @@
+[package]
+name = "vba-macro"
+version = "0.1.0"
+description = "VBA source parser and deobfuscation-oriented emulator for the docu suite"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "vba_macro"
+path = "src/lib.rs"
+
+[dependencies]
+base64.workspace = true
+chrono.workspace = true
+docu-win-rt = { version = "0.1.0", path = "../docu-win-rt" }
+encoding_rs.workspace = true
+serde.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+docu-core = { version = "0.1.0", path = "../docu-core" }
+serde_yaml.workspace = true
+zip.workspace = true

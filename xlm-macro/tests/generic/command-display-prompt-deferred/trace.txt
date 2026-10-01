@@ -1,0 +1,25 @@
+name: command-display-prompt-deferred
+format: xls
+status: ok
+line_count: 20
+output:
+CELL:A1        , PartialEvaluation   , STEP()
+CELL:A2        , PartialEvaluation   , BREAK()
+CELL:A3        , PartialEvaluation   , PICKLIST()
+CELL:A4        , PartialEvaluation   , SHOW.ACTIVE.CELL()
+CELL:A5        , PartialEvaluation   , SHOW.BAR(1)
+CELL:A6        , PartialEvaluation   , SHOW.CLIPBOARD()
+CELL:A7        , PartialEvaluation   , SHOW.DETAIL()
+CELL:A8        , PartialEvaluation   , SHOW.INFO()
+CELL:A9        , PartialEvaluation   , SHOW.LEVELS()
+CELL:A10       , PartialEvaluation   , SHOW.TOOLBAR("Standard",true)
+CELL:A11       , PartialEvaluation   , SOUND.NOTE()
+CELL:A12       , PartialEvaluation   , SOUND.PLAY(1)
+CELL:A13       , PartialEvaluation   , SUMMARY.INFO()
+CELL:A14       , PartialEvaluation   , HELP("topic")
+CELL:A15       , PartialEvaluation   , WAIT(45000+"00:00:01")
+CELL:A16       , PartialEvaluation   , PAUSE()
+CELL:A17       , HostAction          , ALERT("done",2)
+CELL:A18       , PartialEvaluation   , LINE.PRINT()
+CELL:A19       , FullEvaluation      , SET.NAME(__xlmacro_command_display_prompt_deferred,true)
+CELL:A20       , End                 , HALT()

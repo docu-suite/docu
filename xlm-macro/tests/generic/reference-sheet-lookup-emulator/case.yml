@@ -1,0 +1,12 @@
+name: "reference-sheet-lookup-emulator"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+success_flags:
+  - "__xlmacro_sheet_reference_lookup"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering emulator-owned SHEET lookup for named worksheets, worksheet-scoped names, and active-sheet text references; disabled for Excel because these checks rely on deterministic emulator sheet-index semantics."

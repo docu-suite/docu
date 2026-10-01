@@ -1,0 +1,10 @@
+name: "nested-macro-call-argument"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_pass"
+  - "__xlmacro_nested_macro_arg_text_builder"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering queued macro call arguments consumed inside nested expressions and text builders."

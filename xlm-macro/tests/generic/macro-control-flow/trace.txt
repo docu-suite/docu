@@ -1,0 +1,29 @@
+name: macro-control-flow
+format: xls
+status: ok
+line_count: 24
+output:
+CELL:A1        , FullEvaluation      , IF(FALSE) -> [false]
+CELL:A4        , FullEvaluation      , SET.NAME(__xlmacro_false_if_after,true)
+CELL:A5        , FullEvaluation      , GOTO(XLM_IF_FLOW!A10)
+CELL:A10       , FullEvaluation      , IF(TRUE) -> [true]
+CELL:A11       , FullEvaluation      , 	SET.NAME(__xlmacro_true_if_branch,true)
+CELL:A12       , FullEvaluation      , 	ELSE()
+CELL:A15       , FullEvaluation      , SET.NAME(__xlmacro_true_if_after,true)
+CELL:A16       , FullEvaluation      , GOTO(XLM_IF_FLOW!A20)
+CELL:A20       , FullEvaluation      , IF(FALSE) -> [false]
+CELL:A22       , FullEvaluation      , ELSE.IF(TRUE) -> [true]
+CELL:A23       , FullEvaluation      , 	SET.NAME(__xlmacro_else_if_branch,true)
+CELL:A24       , FullEvaluation      , 	ELSE()
+CELL:A27       , FullEvaluation      , GOTO(XLM_IF_FLOW!A30)
+CELL:A30       , FullEvaluation      , IF(TRUE) -> [true]
+CELL:A31       , FullEvaluation      , 	SET.NAME(__xlmacro_true_if_skip_else_if,true)
+CELL:A32       , FullEvaluation      , 	ELSE.IF(TRUE)
+CELL:A35       , Branching           , IF(SET.NAME("truthy_name","ok"),GOTO(A37),GOTO(A50))
+CELL:A35       , FullEvaluation      , [TRUE] GOTO(XLM_IF_FLOW!A37)
+CELL:A37       , FullEvaluation      , SET.NAME(__xlmacro_set_name_condition,true)
+CELL:A38       , FullEvaluation      , IF(TRUE,,GOTO(A50))
+CELL:A39       , FullEvaluation      , SET.NAME(__xlmacro_blank_if_branch_fallthrough,true)
+CELL:A40       , FullEvaluation      , ON.TIME(45000+"00:00:01",'XLM_IF_FLOW'!B1)
+CELL:B1        , FullEvaluation      , SET.NAME(__xlmacro_on_time_name_target,true)
+CELL:B2        , End                 , HALT()

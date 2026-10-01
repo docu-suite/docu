@@ -1,0 +1,24 @@
+name: file-line-read-handlers
+format: xls
+status: ok
+line_count: 19
+output:
+CELL:A1        , HostAction          , FOPEN("lines.txt",3)
+CELL:A2        , HostAction          , FWRITE("lines.txt","alpha")
+CELL:A3        , HostAction          , FWRITE("lines.txt","beta")
+CELL:A4        , HostAction          , FWRITE("lines.txt","tail")
+CELL:A5        , FullEvaluation      , FPOS("lines.txt",1)
+CELL:A6        , FullEvaluation      , SET.NAME(line1,alpha)
+CELL:A7        , Branching           , IF(EXACT(line1,"alpha"),GOTO(A9),GOTO(A40))
+CELL:A7        , FullEvaluation      , [TRUE] GOTO(XLM_FILE_LINE_READ!A9)
+CELL:A9        , FullEvaluation      , SET.NAME(__xlmacro_freadln_first,true)
+CELL:A10       , FullEvaluation      , SET.NAME(line2,beta)
+CELL:A11       , Branching           , IF(EXACT(line2,"beta"),GOTO(A13),GOTO(A40))
+CELL:A11       , FullEvaluation      , [TRUE] GOTO(XLM_FILE_LINE_READ!A13)
+CELL:A13       , FullEvaluation      , SET.NAME(__xlmacro_freadln_second,true)
+CELL:A14       , FullEvaluation      , SET.NAME(line3,tail)
+CELL:A15       , Branching           , IF(EXACT(line3,"tail"),GOTO(A17),GOTO(A40))
+CELL:A15       , FullEvaluation      , [TRUE] GOTO(XLM_FILE_LINE_READ!A17)
+CELL:A17       , FullEvaluation      , SET.NAME(__xlmacro_freadln_tail,true)
+CELL:A18       , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A19       , End                 , HALT()

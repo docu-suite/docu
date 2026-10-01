@@ -1,0 +1,13 @@
+sheet XLM_NOTES
+auto_open A1
+
+A1 =NOTE("stored text",R10C2,1)
+A2 =IF(EXACT(GET.NOTE(R10C2),"stored text"),GOTO(R4C1),GOTO(R20C1))
+A3 =HALT()
+A4 =NOTE("",R10C2,1)
+A5 =IF(EXACT(GET.NOTE(R10C2),""),GOTO(R7C1),GOTO(R20C1))
+A6 =HALT()
+A7 =SET.NAME("__xlmacro_note_state",TRUE)
+A8 =HALT()
+A20 =SET.NAME("__xlmacro_fail","note handler mismatch")
+A21 =HALT()

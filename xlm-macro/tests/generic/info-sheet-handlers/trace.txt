@@ -1,0 +1,10 @@
+name: info-sheet-handlers
+format: xls
+status: ok
+line_count: 5
+output:
+CELL:A1        , Branching           , IF(AND(INFO("system")="pcdos",INFO("numfile")=1,OR(INFO("recalc")="Automatic",INFO("recalc")="Manual"),_xlfn.SHEET()=1),GOTO(A3),GOTO(A20))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_INFO_SHEET!A3)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_info_sheet,true)
+CELL:A4        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A5        , End                 , HALT()

@@ -1,0 +1,14 @@
+name: "documents-env-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+environment:
+  documents.3: "WZTEMPLT.XLA"
+success_flags:
+  - "__xlmacro_documents_environment"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deterministic DOCUMENTS list environment values; disabled for Excel because it depends on emulator-owned host document state."

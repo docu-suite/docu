@@ -1,0 +1,9 @@
+name: "register-alias"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_pass"
+description: "Synthetic fixture covering REGISTER aliases expanded into known external calls; disabled for Excel because registered native calls must not run."

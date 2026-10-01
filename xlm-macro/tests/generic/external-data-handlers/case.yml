@@ -1,0 +1,9 @@
+name: "external-data-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_external_data_defaults"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deterministic no-backend defaults for external data functions."

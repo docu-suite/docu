@@ -1,0 +1,13 @@
+sheet XLM_INLINE_RETURN
+auto_open A1
+name helper B1
+
+A1 =SET.NAME("acc","")
+A2 =SET.NAME("acc",acc&helper())
+A3 =IF(acc="X",GOTO(R5C1),GOTO(R8C1))
+A4 =HALT()
+A5 =SET.NAME("__xlmacro_pass",TRUE)
+A6 =HALT()
+A8 =SET.NAME("__xlmacro_fail","inline return mismatch")
+A9 =HALT()
+B1 =RETURN("X")

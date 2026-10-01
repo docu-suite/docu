@@ -1,0 +1,12 @@
+name: "object-info-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-backend
+success_flags:
+  - "__xlmacro_get_object_text"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering object information defaults; disabled for Excel because missing-object queries do not produce the emulator default on this host."

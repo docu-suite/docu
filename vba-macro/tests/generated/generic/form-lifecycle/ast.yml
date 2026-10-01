@@ -1,0 +1,460 @@
+case: form-lifecycle
+modules:
+- path: scripts/synthetic/FormLifecycleFixture.bas
+  ast:
+    items:
+    - type: attribute
+      line: 1
+      name: VB_Name
+      value: '"FormLifecycleFixture"'
+    - type: option
+      line: 2
+      kind:
+        type: explicit
+    - type: procedure
+      procedure:
+        line: 4
+        end_line: 7
+        name: ExerciseFormLifecycle
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 5
+          kind:
+            type: object_lifecycle
+            operation: load
+            target:
+              source: LifecycleForm
+              kind:
+                type: identifier
+                name: LifecycleForm
+        - line: 6
+          kind:
+            type: object_lifecycle
+            operation: unload
+            target:
+              source: LifecycleForm
+              kind:
+                type: identifier
+                name: LifecycleForm
+    - type: procedure
+      procedure:
+        line: 9
+        end_line: 16
+        name: CheckFormLifecycleFixture
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 10
+          kind:
+            type: on_error
+            mode:
+              type: go_to
+              target: fail
+        - line: 11
+          kind:
+            type: call
+            callee:
+              source: ExerciseFormLifecycle
+              kind:
+                type: identifier
+                name: ExerciseFormLifecycle
+            args: []
+            explicit_call: false
+        - line: 12
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_form_lifecycle_pass"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_form_lifecycle_pass
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+        - line: 13
+          kind:
+            type: exit
+            target: Sub
+        - line: 14
+          kind:
+            type: label
+            name: fail
+        - line: 15
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_form_lifecycle_fail"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_form_lifecycle_fail
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+    - type: procedure
+      procedure:
+        line: 18
+        end_line: 23
+        name: SetFixtureFlag
+        kind: sub
+        visibility: private
+        is_static: false
+        parameters:
+        - name: flagName
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: flagValue
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: Boolean
+          default: null
+        return_type: null
+        body:
+        - line: 19
+          kind:
+            type: on_error
+            mode:
+              type: resume_next
+        - line: 20
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names(flagName).Delete
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names(flagName)
+                  kind:
+                    type: call
+                    callee:
+                      source: ThisWorkbook.Names
+                      kind:
+                        type: member
+                        target:
+                          source: ThisWorkbook
+                          kind:
+                            type: identifier
+                            name: ThisWorkbook
+                        member: Names
+                    args:
+                    - name: null
+                      value:
+                        source: flagName
+                        kind:
+                          type: identifier
+                          name: flagName
+                member: Delete
+            args: []
+            explicit_call: false
+        - line: 21
+          kind:
+            type: on_error
+            mode:
+              type: go_to_zero
+        - line: 22
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names.Add
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names
+                  kind:
+                    type: member
+                    target:
+                      source: ThisWorkbook
+                      kind:
+                        type: identifier
+                        name: ThisWorkbook
+                    member: Names
+                member: Add
+            args:
+            - source: flagName
+              kind:
+                type: identifier
+                name: flagName
+            - source: '"=" & UCase$(CStr(flagValue))'
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: '"="'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: =
+                right:
+                  source: UCase$(CStr(flagValue))
+                  kind:
+                    type: call
+                    callee:
+                      source: UCase$
+                      kind:
+                        type: identifier
+                        name: UCase$
+                    args:
+                    - name: null
+                      value:
+                        source: CStr(flagValue)
+                        kind:
+                          type: call
+                          callee:
+                            source: CStr
+                            kind:
+                              type: identifier
+                              name: CStr
+                          args:
+                          - name: null
+                            value:
+                              source: flagValue
+                              kind:
+                                type: identifier
+                                name: flagValue
+            explicit_call: false
+    diagnostics: []
+  expressions:
+  - line: 5
+    context: object_lifecycle.target
+    expression:
+      source: LifecycleForm
+      kind:
+        type: identifier
+        name: LifecycleForm
+  - line: 6
+    context: object_lifecycle.target
+    expression:
+      source: LifecycleForm
+      kind:
+        type: identifier
+        name: LifecycleForm
+  - line: 11
+    context: call.callee
+    expression:
+      source: ExerciseFormLifecycle
+      kind:
+        type: identifier
+        name: ExerciseFormLifecycle
+  - line: 12
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 12
+    context: call.arg
+    expression:
+      source: '"__vbamacro_form_lifecycle_pass"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_form_lifecycle_pass
+  - line: 12
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 15
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 15
+    context: call.arg
+    expression:
+      source: '"__vbamacro_form_lifecycle_fail"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_form_lifecycle_fail
+  - line: 15
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 20
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names(flagName).Delete
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names(flagName)
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook
+                  kind:
+                    type: identifier
+                    name: ThisWorkbook
+                member: Names
+            args:
+            - name: null
+              value:
+                source: flagName
+                kind:
+                  type: identifier
+                  name: flagName
+        member: Delete
+  - line: 22
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names.Add
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names
+          kind:
+            type: member
+            target:
+              source: ThisWorkbook
+              kind:
+                type: identifier
+                name: ThisWorkbook
+            member: Names
+        member: Add
+  - line: 22
+    context: call.arg
+    expression:
+      source: flagName
+      kind:
+        type: identifier
+        name: flagName
+  - line: 22
+    context: call.arg
+    expression:
+      source: '"=" & UCase$(CStr(flagValue))'
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: '"="'
+          kind:
+            type: literal
+            literal: string
+            value: =
+        right:
+          source: UCase$(CStr(flagValue))
+          kind:
+            type: call
+            callee:
+              source: UCase$
+              kind:
+                type: identifier
+                name: UCase$
+            args:
+            - name: null
+              value:
+                source: CStr(flagValue)
+                kind:
+                  type: call
+                  callee:
+                    source: CStr
+                    kind:
+                      type: identifier
+                      name: CStr
+                  args:
+                  - name: null
+                    value:
+                      source: flagValue
+                      kind:
+                        type: identifier
+                        name: flagValue
+- path: scripts/synthetic/LifecycleForm.frm
+  ast:
+    items:
+    - type: form_designer
+      line: 1
+      version: '5.00'
+      root:
+        line: 2
+        class_name: '{C62A69F0-16DC-11CE-9E98-00AA00574A4F}'
+        name: LifecycleForm
+        properties:
+        - line: 3
+          name: Caption
+          value: '"UserForm1"'
+        - line: 4
+          name: ClientHeight
+          value: '3015'
+        - line: 5
+          name: ClientLeft
+          value: '120'
+        - line: 6
+          name: ClientTop
+          value: '465'
+        - line: 7
+          name: ClientWidth
+          value: '4560'
+        - line: 8
+          name: OleObjectBlob
+          value: '"LifecycleForm.frx":0000'
+        - line: 9
+          name: StartUpPosition
+          value: '1'
+        children: []
+    - type: attribute
+      line: 11
+      name: VB_Name
+      value: '"LifecycleForm"'
+    - type: attribute
+      line: 12
+      name: VB_GlobalNameSpace
+      value: 'False'
+    - type: attribute
+      line: 13
+      name: VB_Creatable
+      value: 'False'
+    - type: attribute
+      line: 14
+      name: VB_PredeclaredId
+      value: 'True'
+    - type: attribute
+      line: 15
+      name: VB_Exposed
+      value: 'False'
+    diagnostics: []
+  expressions: []

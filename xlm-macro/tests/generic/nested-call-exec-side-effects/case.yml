@@ -1,0 +1,9 @@
+name: "nested-call-exec-side-effects"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_pass"
+description: "Synthetic fixture covering CALL and EXEC extracted from nested side-effect expressions; disabled for Excel because it would execute host/native side effects."

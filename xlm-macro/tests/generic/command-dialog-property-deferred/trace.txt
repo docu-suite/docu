@@ -1,0 +1,19 @@
+name: command-dialog-property-deferred
+format: xls
+status: ok
+line_count: 14
+output:
+CELL:A1        , PartialEvaluation   , TEXT.BOX("xlmacro")
+CELL:A2        , PartialEvaluation   , PUSHBUTTON.PROPERTIES()
+CELL:A3        , PartialEvaluation   , SCROLLBAR.PROPERTIES()
+CELL:A4        , PartialEvaluation   , SET.DIALOG.DEFAULT(1)
+CELL:A5        , PartialEvaluation   , SET.DIALOG.FOCUS(1)
+CELL:A6        , PartialEvaluation   , CHECKBOX.PROPERTIES()
+CELL:A7        , PartialEvaluation   , EDITBOX.PROPERTIES()
+CELL:A8        , PartialEvaluation   , FUNCTION.WIZARD()
+CELL:A9        , FullEvaluation      , False
+CELL:A10       , PartialEvaluation   , LABEL.PROPERTIES()
+CELL:A11       , PartialEvaluation   , LISTBOX.PROPERTIES()
+CELL:A12       , PartialEvaluation   , MENU.EDITOR()
+CELL:A13       , FullEvaluation      , SET.NAME(__xlmacro_command_dialog_property_deferred,true)
+CELL:A14       , End                 , HALT()

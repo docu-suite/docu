@@ -1,0 +1,11 @@
+name: "a-aggregate-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: excel-incompatible
+success_flags:
+  - "__xlmacro_a_aggregates"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering A-aggregate coercion of logical and text values; disabled for Excel because these worksheet aggregate variants return #NAME? on this macro-sheet host."

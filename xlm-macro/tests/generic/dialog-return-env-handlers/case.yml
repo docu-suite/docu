@@ -1,0 +1,25 @@
+name: "dialog-return-env-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+environment:
+  open_dialog: "False"
+  open_dialog_values: "C:\Temp\selected-open.xls"
+  save_dialog: "False"
+  save_dialog_values: "C:\Temp\selected-save.xls"
+  show_dialog: "False"
+  show_dialog_values: "TRUE"
+success_flags:
+  - "__xlmacro_open_dialog_value"
+  - "__xlmacro_open_dialog_default"
+  - "__xlmacro_save_dialog_value"
+  - "__xlmacro_save_dialog_default"
+  - "__xlmacro_show_dialog_value"
+  - "__xlmacro_show_dialog_default"
+  - "__xlmacro_dialog_box_default"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deterministic environment-backed dialog return values and default cancel behavior; disabled for Excel because dialogs require deterministic emulator responses."

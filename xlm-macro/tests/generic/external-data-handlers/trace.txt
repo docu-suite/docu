@@ -1,0 +1,9 @@
+name: external-data-handlers
+format: xls
+status: ok
+line_count: 4
+output:
+CELL:A1        , Branching           , IF(AND(ISNA(_xlfn.CUBEVALUE("ThisWorkbookDataModel","[Measures].[x]")),ISNA(_xlfn.CUBEMEMBER("ThisWorkbookDataModel","[Measures].[x]")),ISNA(_xlfn.CUBEMEMBERPROPERTY("ThisWorkbookDataModel","[Measures].[x]","Caption")),ISNA(_xlfn.CUBERANKEDMEMBER("ThisWorkbookDataModel","{}",1)),ISERROR(_xlfn.CUBEKPIMEMBER("ThisWorkbookDataModel","KPI","Value")),ISNA(_xlfn.CUBESET("ThisWorkbookDataModel","{}")),ISNA(_xlfn.CUBESETCOUNT(_xlfn.CUBESET("ThisWorkbookDataModel","{}"))),ISNA(_xlfn.RTD("prog.id",,"topic")),ISERROR(GETPIVOTDATA("x",A10))),GOTO(A3),GOTO(A20))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_EXTERNAL!A3)
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_external_data_defaults,true)
+CELL:A4        , End                 , HALT()

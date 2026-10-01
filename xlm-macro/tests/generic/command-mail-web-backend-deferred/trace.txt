@@ -1,0 +1,23 @@
+name: command-mail-web-backend-deferred
+format: xls
+status: ok
+line_count: 18
+output:
+CELL:A1        , PartialEvaluation   , MAIL.ADD.MAILER()
+CELL:A2        , PartialEvaluation   , MAIL.DELETE.MAILER()
+CELL:A3        , PartialEvaluation   , MAIL.EDIT.MAILER()
+CELL:A4        , PartialEvaluation   , MAIL.FORWARD()
+CELL:A5        , PartialEvaluation   , MAIL.LOGOFF()
+CELL:A6        , PartialEvaluation   , MAIL.LOGON()
+CELL:A7        , PartialEvaluation   , MAIL.NEXT.LETTER()
+CELL:A8        , PartialEvaluation   , MAIL.REPLY()
+CELL:A9        , PartialEvaluation   , MAIL.REPLY.ALL()
+CELL:A10       , PartialEvaluation   , MAIL.SEND.MAILER()
+CELL:A11       , PartialEvaluation   , MSOCHECKS()
+CELL:A12       , PartialEvaluation   , NEWWEBQUERY("https://example.test/query")
+CELL:A13       , PartialEvaluation   , OPEN.MAIL()
+CELL:A14       , PartialEvaluation   , POST.DOCUMENT()
+CELL:A15       , PartialEvaluation   , SEND.MAIL("user@example.test","subject")
+CELL:A16       , PartialEvaluation   , WEB.PUBLISH()
+CELL:A17       , FullEvaluation      , SET.NAME(__xlmacro_command_mail_web_backend_deferred,true)
+CELL:A18       , End                 , HALT()

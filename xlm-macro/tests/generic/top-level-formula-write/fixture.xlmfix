@@ -1,0 +1,8 @@
+sheet XLM_TOP_FORMULA
+auto_open A1
+
+A1 =FORMULA("=SET.NAME(""__xlmacro_top_level_write"",TRUE)",B1)
+A2 =B1()
+A3 =SET.NAME("__xlmacro_pass",TRUE)
+A4 =HALT()
+B2 =RETURN()

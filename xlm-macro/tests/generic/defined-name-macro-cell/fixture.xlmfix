@@ -1,0 +1,9 @@
+sheet XLM_DEFINED_CELL
+auto_open A1
+name helper B1
+
+A1 =helper()
+A2 =SET.NAME("__xlmacro_after",TRUE)
+A3 =HALT()
+B1 =SET.NAME("__xlmacro_helper",TRUE)
+B2 =RETURN()

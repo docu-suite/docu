@@ -1,0 +1,29 @@
+sheet XLM_REF_TEXT_DOC
+auto_open A1
+
+A1 =IF(AND(EXACT(REFTEXT(ABSREF("R[2]C[1]",A1)),"B3"),EXACT(REFTEXT(TEXTREF("B2"),TRUE),"B2"),DEREF(TEXTREF("B2"))="payload"),GOTO(A3),GOTO(A80))
+A2 =HALT()
+A3 =SET.NAME("__xlmacro_reference_text_roundtrip",TRUE)
+A4 =IF(GET.WORKBOOK(24)=FALSE,GOTO(A6),GOTO(A80))
+A5 =HALT()
+A6 =IF(GET.DOCUMENT(2)="C:\Users\user\Documents",GOTO(A8),GOTO(A80))
+A7 =HALT()
+A8 =SET.NAME("__xlmacro_get_document_directory",TRUE)
+A9 =IF(AND(GET.DOCUMENT(88)=GET.WINDOW(31),GET.WINDOW(31)=GET.WORKBOOK(16),GET.WORKBOOK(16)=INDEX(WINDOWS(),1)),GOTO(A11),GOTO(A80))
+A10 =HALT()
+A11 =SET.NAME("__xlmacro_workbook_identity",TRUE)
+A12 =DEFINE.NAME("eval_target","=B1")
+A13 =IF(EXACT(REFTEXT(EVALUATE(eval_target),TRUE),"B1"),GOTO(A15),GOTO(A80))
+A14 =HALT()
+A15 =SET.NAME("__xlmacro_evaluate_reference_text",TRUE)
+A16 =IF(AND(EXACT(REFTEXT(ABSREF("R[1]C",base),TRUE),"C2"),EXACT(REFTEXT(TEXTREF(REFTEXT(ABSREF("R[1]C",base)),FALSE),TRUE),"C2")),GOTO(A18),GOTO(A80))
+A17 =HALT()
+A18 =SET.NAME("__xlmacro_named_reference_roundtrip",TRUE)
+A19 =SET.NAME("__xlmacro_pass",TRUE)
+A20 =HALT()
+A80 =SET.NAME("__xlmacro_fail","reference text/document mismatch")
+A81 =HALT()
+name base C1
+B1 =SET.NAME("alias_hit",TRUE)
+value B2 payload
+value C2 END

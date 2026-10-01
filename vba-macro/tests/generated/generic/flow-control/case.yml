@@ -1,0 +1,21 @@
+description: "Synthetic VBA parser fixture covering legacy flow, error handling, loops, loop exits, multiple-counter Next terminators, labels, Rem comments, and colon-separated single-line If branches."
+vba_check: true
+run_macros:
+  - "FlowControlFixture.CheckFlowFixture"
+success_flags:
+  - "__vbamacro_flow_control_pass"
+fail_flags:
+  - "__vbamacro_flow_control_fail"
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/on-error-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/ongosub-ongoto-statements"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/lset-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/rset-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/fornext-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/for-eachnext-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/doloop-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/whilewend-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/exit-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/redim-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/ifthenelse-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/rem-statement"

@@ -1,0 +1,1297 @@
+case: emulator-semantics
+modules:
+- path: scripts/synthetic/EmulatorSemanticsFixture.bas
+  ast:
+    items:
+    - type: attribute
+      line: 1
+      name: VB_Name
+      value: '"EmulatorSemanticsFixture"'
+    - type: procedure
+      procedure:
+        line: 3
+        end_line: 12
+        name: AutoOpen
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 4
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: path
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 5
+          kind:
+            type: assignment
+            target:
+              source: target
+              kind:
+                type: identifier
+                name: target
+            value:
+              source: GetObject(WidgetForm.Controls(1).Text)
+              kind:
+                type: call
+                callee:
+                  source: GetObject
+                  kind:
+                    type: identifier
+                    name: GetObject
+                args:
+                - name: null
+                  value:
+                    source: WidgetForm.Controls(1).Text
+                    kind:
+                      type: member
+                      target:
+                        source: WidgetForm.Controls(1)
+                        kind:
+                          type: call
+                          callee:
+                            source: WidgetForm.Controls
+                            kind:
+                              type: member
+                              target:
+                                source: WidgetForm
+                                kind:
+                                  type: identifier
+                                  name: WidgetForm
+                              member: Controls
+                          args:
+                          - name: null
+                            value:
+                              source: '1'
+                              kind:
+                                type: literal
+                                literal: number
+                                value: '1'
+                      member: Text
+            set: true
+            explicit_let: false
+        - line: 6
+          kind:
+            type: assignment
+            target:
+              source: path
+              kind:
+                type: identifier
+                name: path
+            value:
+              source: WidgetForm.Controls(2).Value
+              kind:
+                type: member
+                target:
+                  source: WidgetForm.Controls(2)
+                  kind:
+                    type: call
+                    callee:
+                      source: WidgetForm.Controls
+                      kind:
+                        type: member
+                        target:
+                          source: WidgetForm
+                          kind:
+                            type: identifier
+                            name: WidgetForm
+                        member: Controls
+                    args:
+                    - name: null
+                      value:
+                        source: '2'
+                        kind:
+                          type: literal
+                          literal: number
+                          value: '2'
+                member: Value
+            set: false
+            explicit_let: false
+        - line: 7
+          kind:
+            type: assignment
+            target:
+              source: path
+              kind:
+                type: identifier
+                name: path
+            value:
+              source: path + WidgetForm.Controls(0).Text
+              kind:
+                type: binary
+                operator: +
+                left:
+                  source: path
+                  kind:
+                    type: identifier
+                    name: path
+                right:
+                  source: WidgetForm.Controls(0).Text
+                  kind:
+                    type: member
+                    target:
+                      source: WidgetForm.Controls(0)
+                      kind:
+                        type: call
+                        callee:
+                          source: WidgetForm.Controls
+                          kind:
+                            type: member
+                            target:
+                              source: WidgetForm
+                              kind:
+                                type: identifier
+                                name: WidgetForm
+                            member: Controls
+                        args:
+                        - name: null
+                          value:
+                            source: '0'
+                            kind:
+                              type: literal
+                              literal: number
+                              value: '0'
+                    member: Text
+            set: false
+            explicit_let: false
+        - line: 8
+          kind:
+            type: if_block
+            condition:
+              source: undeclaredLeft And undeclaredRight
+              kind:
+                type: binary
+                operator: And
+                left:
+                  source: undeclaredLeft
+                  kind:
+                    type: identifier
+                    name: undeclaredLeft
+                right:
+                  source: undeclaredRight
+                  kind:
+                    type: identifier
+                    name: undeclaredRight
+            then_branch:
+            - line: 9
+              kind:
+                type: call
+                callee:
+                  source: MsgBox
+                  kind:
+                    type: identifier
+                    name: MsgBox
+                args:
+                - source: path + ""
+                  kind:
+                    type: binary
+                    operator: +
+                    left:
+                      source: path
+                      kind:
+                        type: identifier
+                        name: path
+                    right:
+                      source: '""'
+                      kind:
+                        type: literal
+                        literal: string
+                        value: ''
+                explicit_call: false
+            else_if_branches: []
+            else_branch: []
+        - line: 11
+          kind:
+            type: call
+            callee:
+              source: target.Run!
+              kind:
+                type: member
+                target:
+                  source: target
+                  kind:
+                    type: identifier
+                    name: target
+                member: Run!
+            args:
+            - source: path
+              kind:
+                type: identifier
+                name: path
+            - source: '9861'
+              kind:
+                type: literal
+                literal: number
+                value: '9861'
+            explicit_call: false
+    - type: procedure
+      procedure:
+        line: 14
+        end_line: 31
+        name: CheckEmulatorSemanticsFixture
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 15
+          kind:
+            type: on_error
+            mode:
+              type: go_to
+              target: fail
+        - line: 16
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: text
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 17
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: maybeEmpty
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Variant
+              value: null
+        - line: 19
+          kind:
+            type: assignment
+            target:
+              source: text
+              kind:
+                type: identifier
+                name: text
+            value:
+              source: '""'
+              kind:
+                type: literal
+                literal: string
+                value: ''
+            set: false
+            explicit_let: false
+        - line: 20
+          kind:
+            type: assignment
+            target:
+              source: text
+              kind:
+                type: identifier
+                name: text
+            value:
+              source: text + ""
+              kind:
+                type: binary
+                operator: +
+                left:
+                  source: text
+                  kind:
+                    type: identifier
+                    name: text
+                right:
+                  source: '""'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: ''
+            set: false
+            explicit_let: false
+        - line: 21
+          kind:
+            type: if_single_line
+            condition:
+              source: Len(text) <> 0
+              kind:
+                type: binary
+                operator: <>
+                left:
+                  source: Len(text)
+                  kind:
+                    type: call
+                    callee:
+                      source: Len
+                      kind:
+                        type: identifier
+                        name: Len
+                    args:
+                    - name: null
+                      value:
+                        source: text
+                        kind:
+                          type: identifier
+                          name: text
+                right:
+                  source: '0'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '0'
+            then_branch:
+            - line: 21
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 22
+          kind:
+            type: if_single_line
+            condition:
+              source: Not IsEmpty(maybeEmpty)
+              kind:
+                type: unary
+                operator: Not
+                expression:
+                  source: IsEmpty(maybeEmpty)
+                  kind:
+                    type: call
+                    callee:
+                      source: IsEmpty
+                      kind:
+                        type: identifier
+                        name: IsEmpty
+                    args:
+                    - name: null
+                      value:
+                        source: maybeEmpty
+                        kind:
+                          type: identifier
+                          name: maybeEmpty
+            then_branch:
+            - line: 22
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 23
+          kind:
+            type: if_single_line
+            condition:
+              source: IsEmpty(text)
+              kind:
+                type: call
+                callee:
+                  source: IsEmpty
+                  kind:
+                    type: identifier
+                    name: IsEmpty
+                args:
+                - name: null
+                  value:
+                    source: text
+                    kind:
+                      type: identifier
+                      name: text
+            then_branch:
+            - line: 23
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 24
+          kind:
+            type: if_single_line
+            condition:
+              source: IsEmpty("")
+              kind:
+                type: call
+                callee:
+                  source: IsEmpty
+                  kind:
+                    type: identifier
+                    name: IsEmpty
+                args:
+                - name: null
+                  value:
+                    source: '""'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: ''
+            then_branch:
+            - line: 24
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 25
+          kind:
+            type: if_single_line
+            condition:
+              source: undeclaredLeft Or undeclaredRight
+              kind:
+                type: binary
+                operator: Or
+                left:
+                  source: undeclaredLeft
+                  kind:
+                    type: identifier
+                    name: undeclaredLeft
+                right:
+                  source: undeclaredRight
+                  kind:
+                    type: identifier
+                    name: undeclaredRight
+            then_branch:
+            - line: 25
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 27
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_emulator_semantics_pass"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_emulator_semantics_pass
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+        - line: 28
+          kind:
+            type: exit
+            target: Sub
+        - line: 29
+          kind:
+            type: label
+            name: fail
+        - line: 30
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_emulator_semantics_fail"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_emulator_semantics_fail
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+    - type: procedure
+      procedure:
+        line: 33
+        end_line: 38
+        name: SetFixtureFlag
+        kind: sub
+        visibility: private
+        is_static: false
+        parameters:
+        - name: flagName
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: flagValue
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: Boolean
+          default: null
+        return_type: null
+        body:
+        - line: 34
+          kind:
+            type: on_error
+            mode:
+              type: resume_next
+        - line: 35
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names(flagName).Delete
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names(flagName)
+                  kind:
+                    type: call
+                    callee:
+                      source: ThisWorkbook.Names
+                      kind:
+                        type: member
+                        target:
+                          source: ThisWorkbook
+                          kind:
+                            type: identifier
+                            name: ThisWorkbook
+                        member: Names
+                    args:
+                    - name: null
+                      value:
+                        source: flagName
+                        kind:
+                          type: identifier
+                          name: flagName
+                member: Delete
+            args: []
+            explicit_call: false
+        - line: 36
+          kind:
+            type: on_error
+            mode:
+              type: go_to_zero
+        - line: 37
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names.Add
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names
+                  kind:
+                    type: member
+                    target:
+                      source: ThisWorkbook
+                      kind:
+                        type: identifier
+                        name: ThisWorkbook
+                    member: Names
+                member: Add
+            args:
+            - source: flagName
+              kind:
+                type: identifier
+                name: flagName
+            - source: '"=" & UCase$(CStr(flagValue))'
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: '"="'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: =
+                right:
+                  source: UCase$(CStr(flagValue))
+                  kind:
+                    type: call
+                    callee:
+                      source: UCase$
+                      kind:
+                        type: identifier
+                        name: UCase$
+                    args:
+                    - name: null
+                      value:
+                        source: CStr(flagValue)
+                        kind:
+                          type: call
+                          callee:
+                            source: CStr
+                            kind:
+                              type: identifier
+                              name: CStr
+                          args:
+                          - name: null
+                            value:
+                              source: flagValue
+                              kind:
+                                type: identifier
+                                name: flagValue
+            explicit_call: false
+    diagnostics: []
+  expressions:
+  - line: 5
+    context: assignment.target
+    expression:
+      source: target
+      kind:
+        type: identifier
+        name: target
+  - line: 5
+    context: assignment.value
+    expression:
+      source: GetObject(WidgetForm.Controls(1).Text)
+      kind:
+        type: call
+        callee:
+          source: GetObject
+          kind:
+            type: identifier
+            name: GetObject
+        args:
+        - name: null
+          value:
+            source: WidgetForm.Controls(1).Text
+            kind:
+              type: member
+              target:
+                source: WidgetForm.Controls(1)
+                kind:
+                  type: call
+                  callee:
+                    source: WidgetForm.Controls
+                    kind:
+                      type: member
+                      target:
+                        source: WidgetForm
+                        kind:
+                          type: identifier
+                          name: WidgetForm
+                      member: Controls
+                  args:
+                  - name: null
+                    value:
+                      source: '1'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '1'
+              member: Text
+  - line: 6
+    context: assignment.target
+    expression:
+      source: path
+      kind:
+        type: identifier
+        name: path
+  - line: 6
+    context: assignment.value
+    expression:
+      source: WidgetForm.Controls(2).Value
+      kind:
+        type: member
+        target:
+          source: WidgetForm.Controls(2)
+          kind:
+            type: call
+            callee:
+              source: WidgetForm.Controls
+              kind:
+                type: member
+                target:
+                  source: WidgetForm
+                  kind:
+                    type: identifier
+                    name: WidgetForm
+                member: Controls
+            args:
+            - name: null
+              value:
+                source: '2'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '2'
+        member: Value
+  - line: 7
+    context: assignment.target
+    expression:
+      source: path
+      kind:
+        type: identifier
+        name: path
+  - line: 7
+    context: assignment.value
+    expression:
+      source: path + WidgetForm.Controls(0).Text
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: path
+          kind:
+            type: identifier
+            name: path
+        right:
+          source: WidgetForm.Controls(0).Text
+          kind:
+            type: member
+            target:
+              source: WidgetForm.Controls(0)
+              kind:
+                type: call
+                callee:
+                  source: WidgetForm.Controls
+                  kind:
+                    type: member
+                    target:
+                      source: WidgetForm
+                      kind:
+                        type: identifier
+                        name: WidgetForm
+                    member: Controls
+                args:
+                - name: null
+                  value:
+                    source: '0'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '0'
+            member: Text
+  - line: 8
+    context: if.condition
+    expression:
+      source: undeclaredLeft And undeclaredRight
+      kind:
+        type: binary
+        operator: And
+        left:
+          source: undeclaredLeft
+          kind:
+            type: identifier
+            name: undeclaredLeft
+        right:
+          source: undeclaredRight
+          kind:
+            type: identifier
+            name: undeclaredRight
+  - line: 9
+    context: call.callee
+    expression:
+      source: MsgBox
+      kind:
+        type: identifier
+        name: MsgBox
+  - line: 9
+    context: call.arg
+    expression:
+      source: path + ""
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: path
+          kind:
+            type: identifier
+            name: path
+        right:
+          source: '""'
+          kind:
+            type: literal
+            literal: string
+            value: ''
+  - line: 11
+    context: call.callee
+    expression:
+      source: target.Run!
+      kind:
+        type: member
+        target:
+          source: target
+          kind:
+            type: identifier
+            name: target
+        member: Run!
+  - line: 11
+    context: call.arg
+    expression:
+      source: path
+      kind:
+        type: identifier
+        name: path
+  - line: 11
+    context: call.arg
+    expression:
+      source: '9861'
+      kind:
+        type: literal
+        literal: number
+        value: '9861'
+  - line: 19
+    context: assignment.target
+    expression:
+      source: text
+      kind:
+        type: identifier
+        name: text
+  - line: 19
+    context: assignment.value
+    expression:
+      source: '""'
+      kind:
+        type: literal
+        literal: string
+        value: ''
+  - line: 20
+    context: assignment.target
+    expression:
+      source: text
+      kind:
+        type: identifier
+        name: text
+  - line: 20
+    context: assignment.value
+    expression:
+      source: text + ""
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: text
+          kind:
+            type: identifier
+            name: text
+        right:
+          source: '""'
+          kind:
+            type: literal
+            literal: string
+            value: ''
+  - line: 21
+    context: if_single.condition
+    expression:
+      source: Len(text) <> 0
+      kind:
+        type: binary
+        operator: <>
+        left:
+          source: Len(text)
+          kind:
+            type: call
+            callee:
+              source: Len
+              kind:
+                type: identifier
+                name: Len
+            args:
+            - name: null
+              value:
+                source: text
+                kind:
+                  type: identifier
+                  name: text
+        right:
+          source: '0'
+          kind:
+            type: literal
+            literal: number
+            value: '0'
+  - line: 21
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 21
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 22
+    context: if_single.condition
+    expression:
+      source: Not IsEmpty(maybeEmpty)
+      kind:
+        type: unary
+        operator: Not
+        expression:
+          source: IsEmpty(maybeEmpty)
+          kind:
+            type: call
+            callee:
+              source: IsEmpty
+              kind:
+                type: identifier
+                name: IsEmpty
+            args:
+            - name: null
+              value:
+                source: maybeEmpty
+                kind:
+                  type: identifier
+                  name: maybeEmpty
+  - line: 22
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 22
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 23
+    context: if_single.condition
+    expression:
+      source: IsEmpty(text)
+      kind:
+        type: call
+        callee:
+          source: IsEmpty
+          kind:
+            type: identifier
+            name: IsEmpty
+        args:
+        - name: null
+          value:
+            source: text
+            kind:
+              type: identifier
+              name: text
+  - line: 23
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 23
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 24
+    context: if_single.condition
+    expression:
+      source: IsEmpty("")
+      kind:
+        type: call
+        callee:
+          source: IsEmpty
+          kind:
+            type: identifier
+            name: IsEmpty
+        args:
+        - name: null
+          value:
+            source: '""'
+            kind:
+              type: literal
+              literal: string
+              value: ''
+  - line: 24
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 24
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 25
+    context: if_single.condition
+    expression:
+      source: undeclaredLeft Or undeclaredRight
+      kind:
+        type: binary
+        operator: Or
+        left:
+          source: undeclaredLeft
+          kind:
+            type: identifier
+            name: undeclaredLeft
+        right:
+          source: undeclaredRight
+          kind:
+            type: identifier
+            name: undeclaredRight
+  - line: 25
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 25
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 27
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 27
+    context: call.arg
+    expression:
+      source: '"__vbamacro_emulator_semantics_pass"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_emulator_semantics_pass
+  - line: 27
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 30
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 30
+    context: call.arg
+    expression:
+      source: '"__vbamacro_emulator_semantics_fail"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_emulator_semantics_fail
+  - line: 30
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 35
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names(flagName).Delete
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names(flagName)
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook
+                  kind:
+                    type: identifier
+                    name: ThisWorkbook
+                member: Names
+            args:
+            - name: null
+              value:
+                source: flagName
+                kind:
+                  type: identifier
+                  name: flagName
+        member: Delete
+  - line: 37
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names.Add
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names
+          kind:
+            type: member
+            target:
+              source: ThisWorkbook
+              kind:
+                type: identifier
+                name: ThisWorkbook
+            member: Names
+        member: Add
+  - line: 37
+    context: call.arg
+    expression:
+      source: flagName
+      kind:
+        type: identifier
+        name: flagName
+  - line: 37
+    context: call.arg
+    expression:
+      source: '"=" & UCase$(CStr(flagValue))'
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: '"="'
+          kind:
+            type: literal
+            literal: string
+            value: =
+        right:
+          source: UCase$(CStr(flagValue))
+          kind:
+            type: call
+            callee:
+              source: UCase$
+              kind:
+                type: identifier
+                name: UCase$
+            args:
+            - name: null
+              value:
+                source: CStr(flagValue)
+                kind:
+                  type: call
+                  callee:
+                    source: CStr
+                    kind:
+                      type: identifier
+                      name: CStr
+                  args:
+                  - name: null
+                    value:
+                      source: flagValue
+                      kind:
+                        type: identifier
+                        name: flagValue

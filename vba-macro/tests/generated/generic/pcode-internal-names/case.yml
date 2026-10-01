@@ -1,0 +1,7 @@
+description: "Synthetic VBA p-code fixture covering internal name-table boundaries for WithEvents, With member calls, Write, and Xor."
+vba_check: true
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/with-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/xor-operator"
+  - "https://learn.microsoft.com/en-us/dotnet/visual-basic/language-reference/modifiers/withevents"
+  - "https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/stream-object-ado"

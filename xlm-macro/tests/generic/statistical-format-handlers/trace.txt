@@ -1,0 +1,17 @@
+name: statistical-format-handlers
+format: xls
+status: ok
+line_count: 12
+output:
+CELL:A1        , Branching           , IF(AND(SUMXMY2(B10:B12,H10:H12)=27,SUMX2MY2(B10:B12,H10:H12)=-63,SUMX2PY2(B10:B12,H10:H12)=91),GOTO(A3),GOTO(A30))
+CELL:A1        , FullEvaluation      , [TRUE] GOTO(XLM_STAT_FORMAT!A3)
+CELL:A3        , Branching           , IF(AND(ROUND(VARA(TRUE,FALSE,5),6)=7,ROUND(VARPA(TRUE,FALSE,5),6)=4.666667,ROUND(STDEVA(TRUE,FALSE,5),6)=2.645751,ROUND(STDEVPA(TRUE,FALSE,5),6)=2.160247),GOTO(A5),GOTO(A30))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_STAT_FORMAT!A5)
+CELL:A5        , Branching           , IF(AND(TRIMMEAN(B10:B15,0.34)=3.5,PERCENTRANK(B10:B15,4)=0.6,ROUND(SKEW(B10:B14),6)=0,ROUND(KURT(B10:B14),6)=-1.2),GOTO(A7),GOTO(A30))
+CELL:A5        , FullEvaluation      , [TRUE] GOTO(XLM_STAT_FORMAT!A7)
+CELL:A7        , Branching           , IF(AND(PROB(D10:D12,E10:E12,2,3)=0.8,SERIESSUM(2,1,1,F10:F12)=34),GOTO(A9),GOTO(A30))
+CELL:A7        , FullEvaluation      , [TRUE] GOTO(XLM_STAT_FORMAT!A9)
+CELL:A9        , Branching           , IF(AND(DOLLAR(1234.567,2)="$1,234.57",USDOLLAR(1234.567,2)="$1,234.57",FIXED(1234.567,1)="1,234.6",FIXED(1234.567,1,TRUE)="1234.6"),GOTO(A11),GOTO(A30))
+CELL:A9        , FullEvaluation      , [TRUE] GOTO(XLM_STAT_FORMAT!A11)
+CELL:A11       , FullEvaluation      , SET.NAME(__xlmacro_statistical_format_handlers,true)
+CELL:A12       , End                 , HALT()

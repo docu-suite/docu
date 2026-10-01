@@ -1,0 +1,27 @@
+name: defined-name-scalar-handlers
+format: xls
+status: ok
+line_count: 22
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(prefix,pre)
+CELL:A2        , FullEvaluation      , SET.NAME(suffix,fix)
+CELL:A3        , Branching           , IF(EXACT(prefix&suffix,"prefix"),GOTO(A5),GOTO(A30))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_NAME_TEXT!A5)
+CELL:A5        , FullEvaluation      , SET.NAME(__xlmacro_named_scalar_expression,true)
+CELL:A6        , FullEvaluation      , SET.NAME(builder,=)
+CELL:A7        , FullEvaluation      , SET.NAME(letter,N)
+CELL:A8        , FullEvaluation      , SET.NAME(builder,=N)
+CELL:A9        , Branching           , IF(EXACT(builder,"=N"),GOTO(A11),GOTO(A30))
+CELL:A9        , FullEvaluation      , [TRUE] GOTO(XLM_NAME_TEXT!A11)
+CELL:A11       , FullEvaluation      , SET.NAME(__xlmacro_set_name_text_builder,true)
+CELL:A12       , FullEvaluation      , SET.NAME(builder,=)
+CELL:A13       , FullEvaluation      , SET.NAME(builder,IF()
+CELL:A14       , Branching           , IF(EXACT(builder,"=IF("),GOTO(A16),GOTO(A30))
+CELL:A14       , FullEvaluation      , [TRUE] GOTO(XLM_NAME_TEXT!A16)
+CELL:A16       , FullEvaluation      , SET.NAME(__xlmacro_set_name_leading_equals_builder,true)
+CELL:A17       , FullEvaluation      , DEFINE.NAME(scalar_formula,"calc")
+CELL:A18       , Branching           , IF(EXACT(scalar_formula,"calc"),GOTO(A20),GOTO(A30))
+CELL:A18       , FullEvaluation      , [TRUE] GOTO(XLM_NAME_TEXT!A20)
+CELL:A20       , FullEvaluation      , SET.NAME(__xlmacro_define_name_scalar_formula,true)
+CELL:A21       , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A22       , End                 , HALT()

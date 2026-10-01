@@ -1,0 +1,9 @@
+name: "builtin-name-shadowing"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+description: "Synthetic fixture covering built-in XLM function names when workbook names use the same spelling."
+success_flags:
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"

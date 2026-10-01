@@ -1,0 +1,11 @@
+﻿name: "command-window-view-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_window_view_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred window, view, scroll, split, and grid/display command handlers; disabled for Excel because these commands mutate host window/view state."

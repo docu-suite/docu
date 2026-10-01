@@ -1,0 +1,17 @@
+description: "Synthetic VBA parser fixture covering structured options, property procedures, Select Case clauses, With blocks, and named arguments."
+vba_check: true
+run_macros:
+  - "PropertyOptionSelectWithFixture.CheckPropertyOptionSelectWithFixture"
+success_flags:
+  - "__vbamacro_properties_options_select_with_pass"
+fail_flags:
+  - "__vbamacro_properties_options_select_with_fail"
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-explicit-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-base-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-compare-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/property-get-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/property-let-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/property-set-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/select-case-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/with-statement"

@@ -1,0 +1,12 @@
+﻿sheet XLM_ADDIN_VBA_BACKEND_DEFERRED
+auto_open A1
+
+A1 =VBA.INSERT.FILE("module.bas")
+A2 =VBA.MAKE.ADDIN()
+A3 =MOVIE.COMMAND(1,1,1,1)
+A4 =ADDIN.MANAGER(1,"Analysis ToolPak")
+A5 =REGISTER.ID("Kernel32","GetTickCount","J")
+A6 =SET.NAME("__xlmacro_command_addin_vba_backend_deferred",TRUE)
+A7 =HALT()
+A80 =SET.NAME("__xlmacro_fail","deferred command handler mismatch")
+A81 =HALT()

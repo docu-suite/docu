@@ -1,0 +1,9 @@
+name: "complex-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_complex_handlers"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deterministic complex-number worksheet handlers."

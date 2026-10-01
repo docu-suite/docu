@@ -1,0 +1,185 @@
+case: host-collection-actions
+modules:
+- path: scripts/synthetic/HostCollectionActionsFixture.bas
+  ast:
+    items:
+    - type: attribute
+      line: 1
+      name: VB_Name
+      value: '"HostCollectionActionsFixture"'
+    - type: procedure
+      procedure:
+        line: 3
+        end_line: 8
+        name: AutoOpen
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 4
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: payload
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 5
+          kind:
+            type: assignment
+            target:
+              source: payload
+              kind:
+                type: identifier
+                name: payload
+            value:
+              source: Environ("TEMP") & "\docvardump.txt"
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: Environ("TEMP")
+                  kind:
+                    type: call
+                    callee:
+                      source: Environ
+                      kind:
+                        type: identifier
+                        name: Environ
+                    args:
+                    - name: null
+                      value:
+                        source: '"TEMP"'
+                        kind:
+                          type: literal
+                          literal: string
+                          value: TEMP
+                right:
+                  source: '"\docvardump.txt"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: \docvardump.txt
+            set: false
+            explicit_let: false
+        - line: 6
+          kind:
+            type: call
+            callee:
+              source: Documents.Open
+              kind:
+                type: member
+                target:
+                  source: Documents
+                  kind:
+                    type: identifier
+                    name: Documents
+                member: Open
+            args:
+            - source: payload
+              kind:
+                type: identifier
+                name: payload
+            explicit_call: false
+        - line: 7
+          kind:
+            type: call
+            callee:
+              source: Workbooks.Open
+              kind:
+                type: member
+                target:
+                  source: Workbooks
+                  kind:
+                    type: identifier
+                    name: Workbooks
+                member: Open
+            args:
+            - source: payload
+              kind:
+                type: identifier
+                name: payload
+            explicit_call: false
+    diagnostics: []
+  expressions:
+  - line: 5
+    context: assignment.target
+    expression:
+      source: payload
+      kind:
+        type: identifier
+        name: payload
+  - line: 5
+    context: assignment.value
+    expression:
+      source: Environ("TEMP") & "\docvardump.txt"
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: Environ("TEMP")
+          kind:
+            type: call
+            callee:
+              source: Environ
+              kind:
+                type: identifier
+                name: Environ
+            args:
+            - name: null
+              value:
+                source: '"TEMP"'
+                kind:
+                  type: literal
+                  literal: string
+                  value: TEMP
+        right:
+          source: '"\docvardump.txt"'
+          kind:
+            type: literal
+            literal: string
+            value: \docvardump.txt
+  - line: 6
+    context: call.callee
+    expression:
+      source: Documents.Open
+      kind:
+        type: member
+        target:
+          source: Documents
+          kind:
+            type: identifier
+            name: Documents
+        member: Open
+  - line: 6
+    context: call.arg
+    expression:
+      source: payload
+      kind:
+        type: identifier
+        name: payload
+  - line: 7
+    context: call.callee
+    expression:
+      source: Workbooks.Open
+      kind:
+        type: member
+        target:
+          source: Workbooks
+          kind:
+            type: identifier
+            name: Workbooks
+        member: Open
+  - line: 7
+    context: call.arg
+    expression:
+      source: payload
+      kind:
+        type: identifier
+        name: payload

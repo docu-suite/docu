@@ -1,0 +1,9 @@
+name: "statistical-format-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_statistical_format_handlers"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deterministic statistical, probability, series, paired sum-of-squares, and numeric text-format handlers."

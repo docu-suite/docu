@@ -1,0 +1,12 @@
+sheet XLM_FILE_SIZE_LOOP
+auto_open A1
+
+A1 =FOPEN("payload.bin",3)
+A2 =WHILE(FSIZE("payload.bin")<3)
+A3 =FWRITE("payload.bin","x")
+A4 =NEXT()
+A5 =SET.NAME("__xlmacro_file_size_loop",TRUE)
+A6 =SET.NAME("__xlmacro_pass",TRUE)
+A7 =HALT()
+A20 =SET.NAME("__xlmacro_fail","file size loop mismatch")
+A21 =HALT()

@@ -1,0 +1,24 @@
+name: command-object-ui-deferred
+format: xls
+status: ok
+line_count: 19
+output:
+CELL:A1        , PartialEvaluation   , ASSIGN.TO.OBJECT("noop")
+CELL:A2        , PartialEvaluation   , CREATE.OBJECT(1,1,1,10,10,20,20,0,0)
+CELL:A3        , PartialEvaluation   , BRING.TO.FRONT()
+CELL:A4        , PartialEvaluation   , HIDEALL.NOTES()
+CELL:A5        , PartialEvaluation   , HIDECURR.NOTE()
+CELL:A6        , PartialEvaluation   , EXTEND.POLYGON()
+CELL:A7        , PartialEvaluation   , EXTRACT()
+CELL:A8        , PartialEvaluation   , OBJECT.PROPERTIES()
+CELL:A9        , PartialEvaluation   , SEND.TO.BACK()
+CELL:A10       , PartialEvaluation   , ASSIGN.TO.TOOL(1,1,"noop")
+CELL:A11       , PartialEvaluation   , CREATE.PUBLISHER()
+CELL:A12       , PartialEvaluation   , ENTER.DATA()
+CELL:A13       , PartialEvaluation   , HIDEALL.INKANNOTS()
+CELL:A14       , PartialEvaluation   , LINK.COMBO()
+CELL:A15       , PartialEvaluation   , LINK.FORMAT()
+CELL:A16       , PartialEvaluation   , RENAME.OBJECT("xlmacro")
+CELL:A17       , PartialEvaluation   , HIDE.OBJECT()
+CELL:A18       , FullEvaluation      , SET.NAME(__xlmacro_command_object_ui_deferred,true)
+CELL:A19       , End                 , HALT()

@@ -1,0 +1,18 @@
+﻿sheet XLM_FORMULA_TRACER_DEFERRED
+auto_open A1
+
+A1 =FORMULA.FIND("x",1,1,1,1,1)
+A2 =FORMULA.GOTO("noop")
+A3 =FORMULA.REPLACE("x","y",1,1,1,1)
+A4 =FORMULA.CONVERT(A1,1,1,1,1)
+A5 =FORMULA.FIND.NEXT()
+A6 =FORMULA.FIND.PREV()
+A7 =PARSE()
+A8 =TRACER.CLEAR()
+A9 =TRACER.DISPLAY(TRUE)
+A10 =TRACER.ERROR()
+A11 =TRACER.NAVIGATE(1)
+A12 =SET.NAME("__xlmacro_command_formula_tracer_deferred",TRUE)
+A13 =HALT()
+A80 =SET.NAME("__xlmacro_fail","deferred command handler mismatch")
+A81 =HALT()

@@ -1,0 +1,18 @@
+﻿sheet XLM_OPTIONS_DIALOG_DEFERRED
+auto_open A1
+
+A1 =OPTIONS.CHART()
+A2 =OPTIONS.EDIT()
+A3 =OPTIONS.LISTS.ADD("xlmacro")
+A4 =OPTIONS.LISTS.DELETE("xlmacro")
+A5 =OPTIONS.ME()
+A6 =OPTIONS.MENONO()
+A7 =OPTIONS.SAVE()
+A8 =OPTIONS.SPELL()
+A9 =OPTIONS.TRANSITION()
+A10 =MACRO.OPTIONS("macro","description",1,"shortcut")
+A11 =OPTIONS.GENERAL()
+A12 =SET.NAME("__xlmacro_command_options_dialog_deferred",TRUE)
+A13 =HALT()
+A80 =SET.NAME("__xlmacro_fail","deferred command handler mismatch")
+A81 =HALT()

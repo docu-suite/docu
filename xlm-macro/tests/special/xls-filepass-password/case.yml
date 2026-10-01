@@ -1,0 +1,11 @@
+name: "xls-filepass-password"
+format: "xls"
+workbook: "generated.xls"
+password: "encrypted"
+excel_check: false
+excel_check_category: loader-only
+success_flags:
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering Excel-generated password-protected XLS FilePass loading; disabled for Excel because it validates loader/decryption behavior, not live macro execution."

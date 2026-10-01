@@ -1,0 +1,33 @@
+name: command-toolbar-menu-deferred
+format: xls
+status: ok
+line_count: 28
+output:
+CELL:A1        , PartialEvaluation   , PRESS.TOOL(1,1,1)
+CELL:A2        , PartialEvaluation   , ADD.COMMAND(1,"Tools","xlmacro","noop")
+CELL:A3        , PartialEvaluation   , ADD.LIST.ITEM("xlmacro",1)
+CELL:A4        , HostAction          , UNREGISTER(1)
+CELL:A5        , PartialEvaluation   , ENABLE.COMMAND(1,"Tools","x","y",true)
+CELL:A6        , PartialEvaluation   , ENABLE.TOOL(1,1,true)
+CELL:A7        , PartialEvaluation   , LIST.NAMES()
+CELL:A8        , PartialEvaluation   , ADD.BAR(1)
+CELL:A9        , PartialEvaluation   , REMOVE.LIST.ITEM("xlmacro",1)
+CELL:A10       , PartialEvaluation   , RENAME.COMMAND(1,"Tools","old","new","macro")
+CELL:A11       , PartialEvaluation   , RESET.TOOL(1,1)
+CELL:A12       , PartialEvaluation   , RESET.TOOLBAR(1)
+CELL:A13       , PartialEvaluation   , TAB.ORDER()
+CELL:A14       , PartialEvaluation   , TRAVERSE.NOTES()
+CELL:A15       , PartialEvaluation   , VBAACTIVATE()
+CELL:A16       , PartialEvaluation   , ADD.ARROW()
+CELL:A17       , PartialEvaluation   , ADD.TOOL(1,1,1)
+CELL:A18       , PartialEvaluation   , ADD.TOOLBAR("xlmacro",1)
+CELL:A19       , PartialEvaluation   , ATTACH.TEXT("xlmacro")
+CELL:A20       , PartialEvaluation   , ATTACH.TOOLBARS()
+CELL:A21       , PartialEvaluation   , CHECK.COMMAND(1,"Tools","xlmacro","noop",true)
+CELL:A22       , PartialEvaluation   , CUSTOM.UNDO("undo","macro")
+CELL:A23       , PartialEvaluation   , CUSTOMIZE.TOOLBAR(1)
+CELL:A24       , PartialEvaluation   , ENABLE.OBJECT(true)
+CELL:A25       , PartialEvaluation   , ENABLE.TIPWIZARD(true)
+CELL:A26       , PartialEvaluation   , MOVE.TOOL(1,1,1)
+CELL:A27       , FullEvaluation      , SET.NAME(__xlmacro_command_toolbar_menu_deferred,true)
+CELL:A28       , End                 , HALT()

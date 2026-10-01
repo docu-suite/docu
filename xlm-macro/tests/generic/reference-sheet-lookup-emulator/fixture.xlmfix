@@ -1,0 +1,18 @@
+sheet XLM_REF_SHEET_LOOKUP
+auto_open A1
+
+A1 =WORKBOOK.SELECT("Data","Data")
+A2 =SELECT("R6C9")
+A3 =SET.NAME("sheet_data",SHEET("Data"))
+A4 =SET.NAME("sheet_target_value",SHEET(sheet_target))
+A5 =SET.NAME("sheet_text_value",SHEET("A1"))
+A6 =IF(AND(ISNUMBER(sheet_data),ISNUMBER(sheet_target_value),ISNUMBER(sheet_text_value)),GOTO(A8),GOTO(A20))
+A7 =HALT()
+A8 =SET.NAME("__xlmacro_sheet_reference_lookup",TRUE)
+A9 =SET.NAME("__xlmacro_pass",TRUE)
+A10 =HALT()
+A20 =SET.NAME("__xlmacro_fail","reference sheet lookup mismatch")
+A21 =HALT()
+name_worksheet sheet_target Data A1
+worksheet_formula A1 B1 =1
+worksheet_formula Data A1 =1

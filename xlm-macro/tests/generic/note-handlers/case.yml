@@ -1,0 +1,9 @@
+name: "note-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_note_state"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering NOTE and GET.NOTE state updates."

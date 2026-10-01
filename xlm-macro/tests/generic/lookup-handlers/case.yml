@@ -1,0 +1,16 @@
+name: "lookup-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_vlookup_exact"
+  - "__xlmacro_hlookup_exact"
+  - "__xlmacro_lookup_vector"
+  - "__xlmacro_index_range_intersection"
+  - "__xlmacro_index_range_references"
+  - "__xlmacro_hlookup_wildcard_exact_blank"
+  - "__xlmacro_vlookup_blank_result"
+  - "__xlmacro_lookup_blank_result"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering lookup handlers, wildcard HLOOKUP, and range-backed INDEX variants."

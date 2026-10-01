@@ -1,0 +1,30 @@
+sheet XLM_COND_AGG
+auto_open A1
+
+A1 =IF(AND(COUNTIFS(R10C2:R14C2,"Fruit",R10C5:R14C5,"East")=2,SUMIF(R10C2:R14C2,"Fruit",R10C4:R14C4)=30,AVERAGEIF(R10C2:R14C2,"Fruit",R10C4:R14C4)=10),GOTO(R3C1),GOTO(R40C1))
+A2 =HALT()
+A3 =IF(AND(SUMIF(R10C4:R14C4,">10")=35,SUMIFS(R10C4:R14C4,R10C2:R14C2,"Fruit",R10C5:R14C5,"East")=25,AVERAGEIFS(R10C4:R14C4,R10C2:R14C2,"Fruit",R10C5:R14C5,"East")=12.5),GOTO(R5C1),GOTO(R40C1))
+A4 =HALT()
+A5 =IF(AND(COUNTIF(R10C2:R14C2,"*ruit")=3,COUNTIF(R10C4:R14C4,"<>10")=4,COUNTIFS(R10C4:R14C4,">=10",R10C5:R14C5,"<>West")=2,COUNTIF(R10C6:R10C7,"Windows*")=1,COUNTIF(R10C6:R10C7,7)=1),GOTO(R7C1),GOTO(R40C1))
+A6 =HALT()
+A7 =SET.NAME("__xlmacro_conditional_aggregates",TRUE)
+A8 =HALT()
+A40 =SET.NAME("__xlmacro_fail","conditional aggregate mismatch")
+A41 =HALT()
+value B10 Fruit
+value B11 Veg
+value B12 Fruit
+value B13 Fruit
+value B14 Veg
+value D10 10
+value D11 20
+value D12 5
+value D13 15
+value D14 8
+value E10 East
+value E11 West
+value E12 West
+value E13 East
+value E14 East
+value F10 Windows (64-bit) NT
+value G10 7

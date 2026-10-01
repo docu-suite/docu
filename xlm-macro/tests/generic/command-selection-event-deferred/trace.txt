@@ -1,0 +1,26 @@
+name: command-selection-event-deferred
+format: xls
+status: ok
+line_count: 21
+output:
+CELL:A1        , PartialEvaluation   , SELECT.LAST.CELL()
+CELL:A2        , PartialEvaluation   , ON.SHEET(,"xlmacro",true)
+CELL:A3        , PartialEvaluation   , CALCULATION(1)
+CELL:A4        , PartialEvaluation   , ON.TIME(45000+"00:00:01","unresolved_scheduled_target",,false)
+CELL:A5        , PartialEvaluation   , A1.R1C1(true)
+CELL:A6        , PartialEvaluation   , NORMAL()
+CELL:A7        , PartialEvaluation   , ON.DATA("xlmacro")
+CELL:A8        , PartialEvaluation   , ON.DOUBLECLICK("xlmacro")
+CELL:A9        , PartialEvaluation   , ON.RECALC("xlmacro")
+CELL:A10       , PartialEvaluation   , ON.WINDOW("xlmacro")
+CELL:A11       , PartialEvaluation   , SELECT.ALL()
+CELL:A12       , PartialEvaluation   , SELECT.CHART()
+CELL:A13       , PartialEvaluation   , SELECT.END()
+CELL:A14       , PartialEvaluation   , SELECT.LIST.ITEM("xlmacro",1)
+CELL:A15       , PartialEvaluation   , SELECT.PLOT.AREA()
+CELL:A16       , PartialEvaluation   , SELECT.SPECIAL(1)
+CELL:A17       , PartialEvaluation   , SHORT.MENUS(true)
+CELL:A18       , PartialEvaluation   , UNLOCKED.NEXT()
+CELL:A19       , PartialEvaluation   , UNLOCKED.PREV()
+CELL:A20       , FullEvaluation      , SET.NAME(__xlmacro_command_selection_event_deferred,true)
+CELL:A21       , End                 , HALT()

@@ -1,0 +1,44 @@
+sheet XLM_DATE_TIME
+auto_open A1
+
+A1 =SET.NAME("ym",YEAR(45000)*100+MONTH(45000))
+A2 =IF(ym=202303,GOTO(R4C1),GOTO(R30C1))
+A3 =HALT()
+A4 =SET.NAME("__xlmacro_year_month",TRUE)
+A5 =SET.NAME("parts",HOUR(1/2)*10000+MINUTE(1/48)*100+SECOND(1/86400))
+A6 =IF(parts=123001,GOTO(R8C1),GOTO(R30C1))
+A7 =HALT()
+A8 =SET.NAME("__xlmacro_time_parts",TRUE)
+A9 =IF(TODAY()>40000,GOTO(R11C1),GOTO(R30C1))
+A10 =HALT()
+A11 =SET.NAME("__xlmacro_today",TRUE)
+A12 =SET.NAME("next_month",EDATE(44957,1))
+A13 =IF(next_month=44985,GOTO(R15C1),GOTO(R30C1))
+A14 =HALT()
+A15 =SET.NAME("__xlmacro_edate",TRUE)
+A16 =IF(ROUND(PPMT(0.08/12,1,10,10000),2)=-970.37,GOTO(R18C1),GOTO(R30C1))
+A17 =HALT()
+A18 =SET.NAME("__xlmacro_ppmt",TRUE)
+A19 =IF(ROUND(YEARFRAC(DATE(2020,1,1),DATE(2021,7,1),1),6)=1.49658,GOTO(R21C1),GOTO(R50C1))
+A20 =HALT()
+A21 =SET.NAME("__xlmacro_yearfrac",TRUE)
+A22 =IF(WORKDAY(DATE(2024,1,5),5)=45303,GOTO(R24C1),GOTO(R50C1))
+A23 =HALT()
+A24 =SET.NAME("__xlmacro_workday",TRUE)
+A25 =IF(NETWORKDAYS(DATE(2024,1,1),DATE(2024,1,10))=8,GOTO(R27C1),GOTO(R50C1))
+A26 =HALT()
+A27 =SET.NAME("__xlmacro_networkdays",TRUE)
+A28 =IF(ROUND(TIMEVALUE("18:30:15"),10)=0.7710069444,GOTO(R32C1),GOTO(R50C1))
+A29 =HALT()
+A30 =SET.NAME("__xlmacro_fail","date or time handler mismatch")
+A31 =HALT()
+A32 =SET.NAME("__xlmacro_timevalue",TRUE)
+A33 =SET.NAME("__xlmacro_date_time_cashflow",TRUE)
+A34 =HALT()
+A50 =SET.NAME("__xlmacro_fail","date or time handler mismatch")
+A51 =HALT()
+value F1 -10000
+value F2 2750
+value F3 4250
+value F4 3250
+value F5 2750

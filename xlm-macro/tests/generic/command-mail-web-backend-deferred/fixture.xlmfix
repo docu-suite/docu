@@ -1,0 +1,23 @@
+﻿sheet XLM_MAIL_WEB_BACKEND_DEFERRED
+auto_open A1
+
+A1 =MAIL.ADD.MAILER()
+A2 =MAIL.DELETE.MAILER()
+A3 =MAIL.EDIT.MAILER()
+A4 =MAIL.FORWARD()
+A5 =MAIL.LOGOFF()
+A6 =MAIL.LOGON()
+A7 =MAIL.NEXT.LETTER()
+A8 =MAIL.REPLY()
+A9 =MAIL.REPLY.ALL()
+A10 =MAIL.SEND.MAILER()
+A11 =MSOCHECKS()
+A12 =NEWWEBQUERY("https://example.test/query")
+A13 =OPEN.MAIL()
+A14 =POST.DOCUMENT()
+A15 =SEND.MAIL("user@example.test","subject")
+A16 =WEB.PUBLISH()
+A17 =SET.NAME("__xlmacro_command_mail_web_backend_deferred",TRUE)
+A18 =HALT()
+A80 =SET.NAME("__xlmacro_fail","deferred command handler mismatch")
+A81 =HALT()

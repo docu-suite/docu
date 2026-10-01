@@ -1,0 +1,250 @@
+case: dictionary-access
+modules:
+- path: scripts/synthetic/DictionaryAccessFixture.bas
+  ast:
+    items:
+    - type: attribute
+      line: 1
+      name: VB_Name
+      value: '"DictionaryAccessFixture"'
+    - type: procedure
+      procedure:
+        line: 3
+        end_line: 11
+        name: ExerciseDictionaryAccess
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 4
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: target
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Object
+              value: null
+        - line: 5
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: value
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Variant
+              value: null
+        - line: 7
+          kind:
+            type: assignment
+            target:
+              source: value
+              kind:
+                type: identifier
+                name: value
+            value:
+              source: target!Name
+              kind:
+                type: member
+                target:
+                  source: target
+                  kind:
+                    type: identifier
+                    name: target
+                member: Name
+            set: false
+            explicit_let: false
+        - line: 8
+          kind:
+            type: assignment
+            target:
+              source: target!Name
+              kind:
+                type: member
+                target:
+                  source: target
+                  kind:
+                    type: identifier
+                    name: target
+                member: Name
+            value:
+              source: value
+              kind:
+                type: identifier
+                name: value
+            set: false
+            explicit_let: false
+        - line: 9
+          kind:
+            type: assignment
+            target:
+              source: value
+              kind:
+                type: identifier
+                name: value
+            value:
+              source: target!Items(1)
+              kind:
+                type: call
+                callee:
+                  source: target!Items
+                  kind:
+                    type: member
+                    target:
+                      source: target
+                      kind:
+                        type: identifier
+                        name: target
+                    member: Items
+                args:
+                - name: null
+                  value:
+                    source: '1'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '1'
+            set: false
+            explicit_let: false
+        - line: 10
+          kind:
+            type: assignment
+            target:
+              source: target!Items(2)
+              kind:
+                type: call
+                callee:
+                  source: target!Items
+                  kind:
+                    type: member
+                    target:
+                      source: target
+                      kind:
+                        type: identifier
+                        name: target
+                    member: Items
+                args:
+                - name: null
+                  value:
+                    source: '2'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '2'
+            value:
+              source: value
+              kind:
+                type: identifier
+                name: value
+            set: false
+            explicit_let: false
+    diagnostics: []
+  expressions:
+  - line: 7
+    context: assignment.target
+    expression:
+      source: value
+      kind:
+        type: identifier
+        name: value
+  - line: 7
+    context: assignment.value
+    expression:
+      source: target!Name
+      kind:
+        type: member
+        target:
+          source: target
+          kind:
+            type: identifier
+            name: target
+        member: Name
+  - line: 8
+    context: assignment.target
+    expression:
+      source: target!Name
+      kind:
+        type: member
+        target:
+          source: target
+          kind:
+            type: identifier
+            name: target
+        member: Name
+  - line: 8
+    context: assignment.value
+    expression:
+      source: value
+      kind:
+        type: identifier
+        name: value
+  - line: 9
+    context: assignment.target
+    expression:
+      source: value
+      kind:
+        type: identifier
+        name: value
+  - line: 9
+    context: assignment.value
+    expression:
+      source: target!Items(1)
+      kind:
+        type: call
+        callee:
+          source: target!Items
+          kind:
+            type: member
+            target:
+              source: target
+              kind:
+                type: identifier
+                name: target
+            member: Items
+        args:
+        - name: null
+          value:
+            source: '1'
+            kind:
+              type: literal
+              literal: number
+              value: '1'
+  - line: 10
+    context: assignment.target
+    expression:
+      source: target!Items(2)
+      kind:
+        type: call
+        callee:
+          source: target!Items
+          kind:
+            type: member
+            target:
+              source: target
+              kind:
+                type: identifier
+                name: target
+            member: Items
+        args:
+        - name: null
+          value:
+            source: '2'
+            kind:
+              type: literal
+              literal: number
+              value: '2'
+  - line: 10
+    context: assignment.value
+    expression:
+      source: value
+      kind:
+        type: identifier
+        name: value

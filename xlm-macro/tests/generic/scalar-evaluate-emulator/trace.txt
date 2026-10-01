@@ -1,0 +1,13 @@
+name: scalar-evaluate-emulator
+format: xls
+status: ok
+line_count: 8
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(expr,40+2)
+CELL:A2        , Branching           , IF(AND(VALUE("")=0,VALUE("'118")=118),GOTO(A4),GOTO(A20))
+CELL:A2        , FullEvaluation      , [TRUE] GOTO(XLM_SCALAR_EVALUATE!A4)
+CELL:A4        , FullEvaluation      , SET.NAME(__xlmacro_value_tolerant_scalars,true)
+CELL:A5        , Branching           , IF(AND(EVALUATE("1+2")=3,EVALUATE(expr)=42),GOTO(A7),GOTO(A20))
+CELL:A5        , FullEvaluation      , [TRUE] GOTO(XLM_SCALAR_EVALUATE!A7)
+CELL:A7        , FullEvaluation      , SET.NAME(__xlmacro_evaluate_scalars,true)
+CELL:A8        , End                 , HALT()

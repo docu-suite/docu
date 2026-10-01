@@ -1,0 +1,13 @@
+name: "reference-range-control-emulator"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+success_flags:
+  - "__xlmacro_range_offset_reference"
+  - "__xlmacro_range_control_targets"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering emulator-owned range OFFSET references and range-valued GOTO/RUN targets; disabled for Excel because these checks rely on deterministic emulator control-flow semantics."

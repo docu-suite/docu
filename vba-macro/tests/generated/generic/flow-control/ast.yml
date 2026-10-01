@@ -1,0 +1,2764 @@
+case: flow-control
+modules:
+- path: scripts/synthetic/FlowControlFixture.bas
+  ast:
+    items:
+    - type: option
+      line: 1
+      kind:
+        type: explicit
+    - type: procedure
+      procedure:
+        line: 3
+        end_line: 60
+        name: ExerciseFlow
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 4
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: line
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 5
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: values
+              dimensions: ''
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 6
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: item
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Variant
+              value: null
+        - line: 7
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: i
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Integer
+              value: null
+        - line: 8
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: j
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Integer
+              value: null
+        - line: 10
+          kind:
+            type: re_dim
+            preserve: true
+            declarators:
+            - name: values
+              dimensions: 1 To 3
+              with_events: false
+              new: false
+              typ: null
+              value: null
+        - line: 11
+          kind:
+            type: erase
+            targets:
+            - source: values
+              kind:
+                type: identifier
+                name: values
+        - line: 12
+          kind:
+            type: on_error
+            mode:
+              type: go_to
+              target: fail
+        - line: 13
+          kind:
+            type: on_error
+            mode:
+              type: resume_next
+        - line: 14
+          kind:
+            type: on_error
+            mode:
+              type: go_to_zero
+        - line: 15
+          kind:
+            type: on_error
+            mode:
+              type: go_to_minus_one
+        - line: 16
+          kind:
+            type: on_branch
+            selector:
+              source: '2'
+              kind:
+                type: literal
+                literal: number
+                value: '2'
+            branch_kind: go_sub
+            targets:
+            - cleanup
+            - numbered
+        - line: 17
+          kind:
+            type: on_branch
+            selector:
+              source: '1'
+              kind:
+                type: literal
+                literal: number
+                value: '1'
+            branch_kind: go_to
+            targets:
+            - branch_hit
+            - branch_skip
+        - line: 18
+          kind:
+            type: label
+            name: branch_hit
+        - line: 19
+          kind:
+            type: assignment
+            target:
+              source: line
+              kind:
+                type: identifier
+                name: line
+            value:
+              source: line & "g"
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: line
+                  kind:
+                    type: identifier
+                    name: line
+                right:
+                  source: '"g"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: g
+            set: false
+            explicit_let: false
+        - line: 20
+          kind:
+            type: go_to
+            target: branch_done
+        - line: 21
+          kind:
+            type: label
+            name: branch_skip
+        - line: 22
+          kind:
+            type: assignment
+            target:
+              source: line
+              kind:
+                type: identifier
+                name: line
+            value:
+              source: line & "x"
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: line
+                  kind:
+                    type: identifier
+                    name: line
+                right:
+                  source: '"x"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: x
+            set: false
+            explicit_let: false
+        - line: 23
+          kind:
+            type: label
+            name: branch_done
+        - line: 24
+          kind:
+            type: string_assignment
+            direction: left
+            target:
+              source: line
+              kind:
+                type: identifier
+                name: line
+            value:
+              source: '"left"'
+              kind:
+                type: literal
+                literal: string
+                value: left
+        - line: 25
+          kind:
+            type: string_assignment
+            direction: right
+            target:
+              source: line
+              kind:
+                type: identifier
+                name: line
+            value:
+              source: '"right"'
+              kind:
+                type: literal
+                literal: string
+                value: right
+        - line: 26
+          kind:
+            type: for_block
+            control:
+              type: counter
+              variable: i
+              start:
+                source: '1'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '1'
+              end:
+                source: '3'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '3'
+              step:
+                source: '1'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '1'
+            body:
+            - line: 27
+              kind:
+                type: assignment
+                target:
+                  source: line
+                  kind:
+                    type: identifier
+                    name: line
+                value:
+                  source: CStr(i)
+                  kind:
+                    type: call
+                    callee:
+                      source: CStr
+                      kind:
+                        type: identifier
+                        name: CStr
+                    args:
+                    - name: null
+                      value:
+                        source: i
+                        kind:
+                          type: identifier
+                          name: i
+                set: false
+                explicit_let: false
+        - line: 29
+          kind:
+            type: for_block
+            control:
+              type: each
+              variable: item
+              collection:
+                source: values
+                kind:
+                  type: identifier
+                  name: values
+            body:
+            - line: 30
+              kind:
+                type: assignment
+                target:
+                  source: line
+                  kind:
+                    type: identifier
+                    name: line
+                value:
+                  source: CStr(item)
+                  kind:
+                    type: call
+                    callee:
+                      source: CStr
+                      kind:
+                        type: identifier
+                        name: CStr
+                    args:
+                    - name: null
+                      value:
+                        source: item
+                        kind:
+                          type: identifier
+                          name: item
+                set: false
+                explicit_let: false
+        - line: 32
+          kind:
+            type: for_block
+            control:
+              type: counter
+              variable: i
+              start:
+                source: '1'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '1'
+              end:
+                source: '2'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '2'
+              step: null
+            body:
+            - line: 33
+              kind:
+                type: for_block
+                control:
+                  type: counter
+                  variable: j
+                  start:
+                    source: '1'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '1'
+                  end:
+                    source: '2'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '2'
+                  step: null
+                body:
+                - line: 34
+                  kind:
+                    type: assignment
+                    target:
+                      source: line
+                      kind:
+                        type: identifier
+                        name: line
+                    value:
+                      source: line & CStr(j)
+                      kind:
+                        type: binary
+                        operator: '&'
+                        left:
+                          source: line
+                          kind:
+                            type: identifier
+                            name: line
+                        right:
+                          source: CStr(j)
+                          kind:
+                            type: call
+                            callee:
+                              source: CStr
+                              kind:
+                                type: identifier
+                                name: CStr
+                            args:
+                            - name: null
+                              value:
+                                source: j
+                                kind:
+                                  type: identifier
+                                  name: j
+                    set: false
+                    explicit_let: false
+        - line: 36
+          kind:
+            type: do_loop_block
+            start:
+              type: while
+              condition:
+                source: Len(line) < 10
+                kind:
+                  type: binary
+                  operator: <
+                  left:
+                    source: Len(line)
+                    kind:
+                      type: call
+                      callee:
+                        source: Len
+                        kind:
+                          type: identifier
+                          name: Len
+                      args:
+                      - name: null
+                        value:
+                          source: line
+                          kind:
+                            type: identifier
+                            name: line
+                  right:
+                    source: '10'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '10'
+            end: null
+            body:
+            - line: 37
+              kind:
+                type: assignment
+                target:
+                  source: line
+                  kind:
+                    type: identifier
+                    name: line
+                value:
+                  source: line & "."
+                  kind:
+                    type: binary
+                    operator: '&'
+                    left:
+                      source: line
+                      kind:
+                        type: identifier
+                        name: line
+                    right:
+                      source: '"."'
+                      kind:
+                        type: literal
+                        literal: string
+                        value: .
+                set: false
+                explicit_let: false
+        - line: 39
+          kind:
+            type: do_loop_block
+            start: null
+            end:
+              type: until
+              condition:
+                source: Len(line) > 12
+                kind:
+                  type: binary
+                  operator: '>'
+                  left:
+                    source: Len(line)
+                    kind:
+                      type: call
+                      callee:
+                        source: Len
+                        kind:
+                          type: identifier
+                          name: Len
+                      args:
+                      - name: null
+                        value:
+                          source: line
+                          kind:
+                            type: identifier
+                            name: line
+                  right:
+                    source: '12'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '12'
+            body:
+            - line: 40
+              kind:
+                type: assignment
+                target:
+                  source: line
+                  kind:
+                    type: identifier
+                    name: line
+                value:
+                  source: line & "!"
+                  kind:
+                    type: binary
+                    operator: '&'
+                    left:
+                      source: line
+                      kind:
+                        type: identifier
+                        name: line
+                    right:
+                      source: '"!"'
+                      kind:
+                        type: literal
+                        literal: string
+                        value: '!'
+                set: false
+                explicit_let: false
+        - line: 42
+          kind:
+            type: do_loop_block
+            start: null
+            end:
+              type: while
+              condition:
+                source: Len(line) < 15
+                kind:
+                  type: binary
+                  operator: <
+                  left:
+                    source: Len(line)
+                    kind:
+                      type: call
+                      callee:
+                        source: Len
+                        kind:
+                          type: identifier
+                          name: Len
+                      args:
+                      - name: null
+                        value:
+                          source: line
+                          kind:
+                            type: identifier
+                            name: line
+                  right:
+                    source: '15'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '15'
+            body:
+            - line: 43
+              kind:
+                type: assignment
+                target:
+                  source: line
+                  kind:
+                    type: identifier
+                    name: line
+                value:
+                  source: line & "?"
+                  kind:
+                    type: binary
+                    operator: '&'
+                    left:
+                      source: line
+                      kind:
+                        type: identifier
+                        name: line
+                    right:
+                      source: '"?"'
+                      kind:
+                        type: literal
+                        literal: string
+                        value: '?'
+                set: false
+                explicit_let: false
+        - line: 45
+          kind:
+            type: while_block
+            condition:
+              source: Len(line) < 18
+              kind:
+                type: binary
+                operator: <
+                left:
+                  source: Len(line)
+                  kind:
+                    type: call
+                    callee:
+                      source: Len
+                      kind:
+                        type: identifier
+                        name: Len
+                    args:
+                    - name: null
+                      value:
+                        source: line
+                        kind:
+                          type: identifier
+                          name: line
+                right:
+                  source: '18'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '18'
+            body:
+            - line: 46
+              kind:
+                type: assignment
+                target:
+                  source: line
+                  kind:
+                    type: identifier
+                    name: line
+                value:
+                  source: line & "#"
+                  kind:
+                    type: binary
+                    operator: '&'
+                    left:
+                      source: line
+                      kind:
+                        type: identifier
+                        name: line
+                    right:
+                      source: '"#"'
+                      kind:
+                        type: literal
+                        literal: string
+                        value: '#'
+                set: false
+                explicit_let: false
+        - line: 48
+          kind:
+            type: go_sub
+            target: cleanup
+        - line: 49
+          kind:
+            type: resume
+            target: null
+            next: true
+        - line: 50
+          kind:
+            type: simple
+            kind: stop
+        - line: 51
+          kind:
+            type: simple
+            kind: end
+        - line: 52
+          kind:
+            type: label
+            name: '100'
+        - line: 53
+          kind:
+            type: label
+            name: numbered
+        - line: 54
+          kind:
+            type: simple
+            kind: return
+        - line: 55
+          kind:
+            type: label
+            name: fail
+        - line: 56
+          kind:
+            type: resume
+            target: done
+            next: false
+        - line: 57
+          kind:
+            type: label
+            name: cleanup
+        - line: 58
+          kind:
+            type: simple
+            kind: return
+        - line: 59
+          kind:
+            type: label
+            name: done
+    - type: procedure
+      procedure:
+        line: 62
+        end_line: 107
+        name: CheckFlowFixture
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 63
+          kind:
+            type: on_error
+            mode:
+              type: go_to
+              target: fail
+        - line: 64
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: total
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Integer
+              value: null
+        - line: 65
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: i
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Integer
+              value: null
+        - line: 66
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: j
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Integer
+              value: null
+        - line: 67
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: paired
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Integer
+              value: null
+        - line: 68
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: exitedFor
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Integer
+              value: null
+        - line: 69
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: exitedDo
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Integer
+              value: null
+        - line: 70
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: branch
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 72
+          kind:
+            type: for_block
+            control:
+              type: counter
+              variable: i
+              start:
+                source: '1'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '1'
+              end:
+                source: '3'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '3'
+              step: null
+            body:
+            - line: 73
+              kind:
+                type: assignment
+                target:
+                  source: total
+                  kind:
+                    type: identifier
+                    name: total
+                value:
+                  source: total + i
+                  kind:
+                    type: binary
+                    operator: +
+                    left:
+                      source: total
+                      kind:
+                        type: identifier
+                        name: total
+                    right:
+                      source: i
+                      kind:
+                        type: identifier
+                        name: i
+                set: false
+                explicit_let: false
+        - line: 75
+          kind:
+            type: for_block
+            control:
+              type: counter
+              variable: i
+              start:
+                source: '1'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '1'
+              end:
+                source: '3'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '3'
+              step: null
+            body:
+            - line: 76
+              kind:
+                type: if_single_line
+                condition:
+                  source: i = 2
+                  kind:
+                    type: binary
+                    operator: =
+                    left:
+                      source: i
+                      kind:
+                        type: identifier
+                        name: i
+                    right:
+                      source: '2'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '2'
+                then_branch:
+                - line: 76
+                  kind:
+                    type: exit
+                    target: For
+                else_branch: []
+            - line: 77
+              kind:
+                type: assignment
+                target:
+                  source: exitedFor
+                  kind:
+                    type: identifier
+                    name: exitedFor
+                value:
+                  source: exitedFor + 1
+                  kind:
+                    type: binary
+                    operator: +
+                    left:
+                      source: exitedFor
+                      kind:
+                        type: identifier
+                        name: exitedFor
+                    right:
+                      source: '1'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '1'
+                set: false
+                explicit_let: false
+        - line: 79
+          kind:
+            type: for_block
+            control:
+              type: counter
+              variable: i
+              start:
+                source: '1'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '1'
+              end:
+                source: '2'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '2'
+              step: null
+            body:
+            - line: 80
+              kind:
+                type: for_block
+                control:
+                  type: counter
+                  variable: j
+                  start:
+                    source: '1'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '1'
+                  end:
+                    source: '2'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '2'
+                  step: null
+                body:
+                - line: 81
+                  kind:
+                    type: assignment
+                    target:
+                      source: paired
+                      kind:
+                        type: identifier
+                        name: paired
+                    value:
+                      source: paired + 1
+                      kind:
+                        type: binary
+                        operator: +
+                        left:
+                          source: paired
+                          kind:
+                            type: identifier
+                            name: paired
+                        right:
+                          source: '1'
+                          kind:
+                            type: literal
+                            literal: number
+                            value: '1'
+                    set: false
+                    explicit_let: false
+        - line: 83
+          kind:
+            type: do_loop_block
+            start:
+              type: while
+              condition:
+                source: total < 10
+                kind:
+                  type: binary
+                  operator: <
+                  left:
+                    source: total
+                    kind:
+                      type: identifier
+                      name: total
+                  right:
+                    source: '10'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '10'
+            end: null
+            body:
+            - line: 84
+              kind:
+                type: assignment
+                target:
+                  source: total
+                  kind:
+                    type: identifier
+                    name: total
+                value:
+                  source: total + 1
+                  kind:
+                    type: binary
+                    operator: +
+                    left:
+                      source: total
+                      kind:
+                        type: identifier
+                        name: total
+                    right:
+                      source: '1'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '1'
+                set: false
+                explicit_let: false
+        - line: 86
+          kind:
+            type: do_loop_block
+            start: null
+            end:
+              type: while
+              condition:
+                source: total < 11
+                kind:
+                  type: binary
+                  operator: <
+                  left:
+                    source: total
+                    kind:
+                      type: identifier
+                      name: total
+                  right:
+                    source: '11'
+                    kind:
+                      type: literal
+                      literal: number
+                      value: '11'
+            body:
+            - line: 87
+              kind:
+                type: assignment
+                target:
+                  source: total
+                  kind:
+                    type: identifier
+                    name: total
+                value:
+                  source: total + 1
+                  kind:
+                    type: binary
+                    operator: +
+                    left:
+                      source: total
+                      kind:
+                        type: identifier
+                        name: total
+                    right:
+                      source: '1'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '1'
+                set: false
+                explicit_let: false
+        - line: 89
+          kind:
+            type: do_loop_block
+            start: null
+            end: null
+            body:
+            - line: 90
+              kind:
+                type: assignment
+                target:
+                  source: exitedDo
+                  kind:
+                    type: identifier
+                    name: exitedDo
+                value:
+                  source: exitedDo + 1
+                  kind:
+                    type: binary
+                    operator: +
+                    left:
+                      source: exitedDo
+                      kind:
+                        type: identifier
+                        name: exitedDo
+                    right:
+                      source: '1'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '1'
+                set: false
+                explicit_let: false
+            - line: 91
+              kind:
+                type: exit
+                target: Do
+        - line: 93
+          kind:
+            type: while_block
+            condition:
+              source: total < 12
+              kind:
+                type: binary
+                operator: <
+                left:
+                  source: total
+                  kind:
+                    type: identifier
+                    name: total
+                right:
+                  source: '12'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '12'
+            body:
+            - line: 94
+              kind:
+                type: assignment
+                target:
+                  source: total
+                  kind:
+                    type: identifier
+                    name: total
+                value:
+                  source: total + 1
+                  kind:
+                    type: binary
+                    operator: +
+                    left:
+                      source: total
+                      kind:
+                        type: identifier
+                        name: total
+                    right:
+                      source: '1'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '1'
+                set: false
+                explicit_let: false
+        - line: 96
+          kind:
+            type: if_single_line
+            condition:
+              source: total = 12
+              kind:
+                type: binary
+                operator: =
+                left:
+                  source: total
+                  kind:
+                    type: identifier
+                    name: total
+                right:
+                  source: '12'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '12'
+            then_branch:
+            - line: 96
+              kind:
+                type: assignment
+                target:
+                  source: branch
+                  kind:
+                    type: identifier
+                    name: branch
+                value:
+                  source: '"ok"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: ok
+                set: false
+                explicit_let: false
+            - line: 96
+              kind:
+                type: assignment
+                target:
+                  source: branch
+                  kind:
+                    type: identifier
+                    name: branch
+                value:
+                  source: branch & "-tail"
+                  kind:
+                    type: binary
+                    operator: '&'
+                    left:
+                      source: branch
+                      kind:
+                        type: identifier
+                        name: branch
+                    right:
+                      source: '"-tail"'
+                      kind:
+                        type: literal
+                        literal: string
+                        value: -tail
+                set: false
+                explicit_let: false
+            else_branch:
+            - line: 96
+              kind:
+                type: assignment
+                target:
+                  source: branch
+                  kind:
+                    type: identifier
+                    name: branch
+                value:
+                  source: '"bad"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: bad
+                set: false
+                explicit_let: false
+        - line: 97
+          kind:
+            type: label
+            name: '110'
+        - line: 97
+          kind:
+            type: assignment
+            target:
+              source: branch
+              kind:
+                type: identifier
+                name: branch
+            value:
+              source: branch & "-line"
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: branch
+                  kind:
+                    type: identifier
+                    name: branch
+                right:
+                  source: '"-line"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: -line
+            set: false
+            explicit_let: false
+        - line: 98
+          kind:
+            type: assignment
+            target:
+              source: branch
+              kind:
+                type: identifier
+                name: branch
+            value:
+              source: branch & "-rem"
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: branch
+                  kind:
+                    type: identifier
+                    name: branch
+                right:
+                  source: '"-rem"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: -rem
+            set: false
+            explicit_let: false
+        - line: 98
+          kind:
+            type: comment
+            text: 'Rem this comment keeps : colon text inside the comment'
+        - line: 99
+          kind:
+            type: if_block
+            condition:
+              source: branch = "ok-tail-line-rem" And total = 12 And paired = 4 And exitedFor = 1 And exitedDo = 1
+              kind:
+                type: binary
+                operator: And
+                left:
+                  source: branch = "ok-tail-line-rem" And total = 12 And paired = 4 And exitedFor = 1
+                  kind:
+                    type: binary
+                    operator: And
+                    left:
+                      source: branch = "ok-tail-line-rem" And total = 12 And paired = 4
+                      kind:
+                        type: binary
+                        operator: And
+                        left:
+                          source: branch = "ok-tail-line-rem" And total = 12
+                          kind:
+                            type: binary
+                            operator: And
+                            left:
+                              source: branch = "ok-tail-line-rem"
+                              kind:
+                                type: binary
+                                operator: =
+                                left:
+                                  source: branch
+                                  kind:
+                                    type: identifier
+                                    name: branch
+                                right:
+                                  source: '"ok-tail-line-rem"'
+                                  kind:
+                                    type: literal
+                                    literal: string
+                                    value: ok-tail-line-rem
+                            right:
+                              source: total = 12
+                              kind:
+                                type: binary
+                                operator: =
+                                left:
+                                  source: total
+                                  kind:
+                                    type: identifier
+                                    name: total
+                                right:
+                                  source: '12'
+                                  kind:
+                                    type: literal
+                                    literal: number
+                                    value: '12'
+                        right:
+                          source: paired = 4
+                          kind:
+                            type: binary
+                            operator: =
+                            left:
+                              source: paired
+                              kind:
+                                type: identifier
+                                name: paired
+                            right:
+                              source: '4'
+                              kind:
+                                type: literal
+                                literal: number
+                                value: '4'
+                    right:
+                      source: exitedFor = 1
+                      kind:
+                        type: binary
+                        operator: =
+                        left:
+                          source: exitedFor
+                          kind:
+                            type: identifier
+                            name: exitedFor
+                        right:
+                          source: '1'
+                          kind:
+                            type: literal
+                            literal: number
+                            value: '1'
+                right:
+                  source: exitedDo = 1
+                  kind:
+                    type: binary
+                    operator: =
+                    left:
+                      source: exitedDo
+                      kind:
+                        type: identifier
+                        name: exitedDo
+                    right:
+                      source: '1'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '1'
+            then_branch:
+            - line: 100
+              kind:
+                type: call
+                callee:
+                  source: SetFixtureFlag
+                  kind:
+                    type: identifier
+                    name: SetFixtureFlag
+                args:
+                - source: '"__vbamacro_flow_control_pass"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: __vbamacro_flow_control_pass
+                - source: 'True'
+                  kind:
+                    type: literal
+                    literal: boolean
+                    value: 'True'
+                explicit_call: false
+            else_if_branches: []
+            else_branch:
+            - line: 102
+              kind:
+                type: call
+                callee:
+                  source: SetFixtureFlag
+                  kind:
+                    type: identifier
+                    name: SetFixtureFlag
+                args:
+                - source: '"__vbamacro_flow_control_fail"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: __vbamacro_flow_control_fail
+                - source: 'True'
+                  kind:
+                    type: literal
+                    literal: boolean
+                    value: 'True'
+                explicit_call: false
+        - line: 104
+          kind:
+            type: exit
+            target: Sub
+        - line: 105
+          kind:
+            type: label
+            name: fail
+        - line: 106
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_flow_control_fail"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_flow_control_fail
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+    - type: procedure
+      procedure:
+        line: 109
+        end_line: 114
+        name: SetFixtureFlag
+        kind: sub
+        visibility: private
+        is_static: false
+        parameters:
+        - name: flagName
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: flagValue
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: Boolean
+          default: null
+        return_type: null
+        body:
+        - line: 110
+          kind:
+            type: on_error
+            mode:
+              type: resume_next
+        - line: 111
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names(flagName).Delete
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names(flagName)
+                  kind:
+                    type: call
+                    callee:
+                      source: ThisWorkbook.Names
+                      kind:
+                        type: member
+                        target:
+                          source: ThisWorkbook
+                          kind:
+                            type: identifier
+                            name: ThisWorkbook
+                        member: Names
+                    args:
+                    - name: null
+                      value:
+                        source: flagName
+                        kind:
+                          type: identifier
+                          name: flagName
+                member: Delete
+            args: []
+            explicit_call: false
+        - line: 112
+          kind:
+            type: on_error
+            mode:
+              type: go_to_zero
+        - line: 113
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names.Add
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names
+                  kind:
+                    type: member
+                    target:
+                      source: ThisWorkbook
+                      kind:
+                        type: identifier
+                        name: ThisWorkbook
+                    member: Names
+                member: Add
+            args:
+            - source: flagName
+              kind:
+                type: identifier
+                name: flagName
+            - source: '"=" & UCase$(CStr(flagValue))'
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: '"="'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: =
+                right:
+                  source: UCase$(CStr(flagValue))
+                  kind:
+                    type: call
+                    callee:
+                      source: UCase$
+                      kind:
+                        type: identifier
+                        name: UCase$
+                    args:
+                    - name: null
+                      value:
+                        source: CStr(flagValue)
+                        kind:
+                          type: call
+                          callee:
+                            source: CStr
+                            kind:
+                              type: identifier
+                              name: CStr
+                          args:
+                          - name: null
+                            value:
+                              source: flagValue
+                              kind:
+                                type: identifier
+                                name: flagValue
+            explicit_call: false
+    diagnostics: []
+  expressions:
+  - line: 11
+    context: erase.target
+    expression:
+      source: values
+      kind:
+        type: identifier
+        name: values
+  - line: 16
+    context: on_branch.selector
+    expression:
+      source: '2'
+      kind:
+        type: literal
+        literal: number
+        value: '2'
+  - line: 17
+    context: on_branch.selector
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 19
+    context: assignment.target
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 19
+    context: assignment.value
+    expression:
+      source: line & "g"
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: line
+          kind:
+            type: identifier
+            name: line
+        right:
+          source: '"g"'
+          kind:
+            type: literal
+            literal: string
+            value: g
+  - line: 22
+    context: assignment.target
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 22
+    context: assignment.value
+    expression:
+      source: line & "x"
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: line
+          kind:
+            type: identifier
+            name: line
+        right:
+          source: '"x"'
+          kind:
+            type: literal
+            literal: string
+            value: x
+  - line: 24
+    context: string_assignment.target
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 24
+    context: string_assignment.value
+    expression:
+      source: '"left"'
+      kind:
+        type: literal
+        literal: string
+        value: left
+  - line: 25
+    context: string_assignment.target
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 25
+    context: string_assignment.value
+    expression:
+      source: '"right"'
+      kind:
+        type: literal
+        literal: string
+        value: right
+  - line: 26
+    context: for.start
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 26
+    context: for.end
+    expression:
+      source: '3'
+      kind:
+        type: literal
+        literal: number
+        value: '3'
+  - line: 26
+    context: for.step
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 27
+    context: assignment.target
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 27
+    context: assignment.value
+    expression:
+      source: CStr(i)
+      kind:
+        type: call
+        callee:
+          source: CStr
+          kind:
+            type: identifier
+            name: CStr
+        args:
+        - name: null
+          value:
+            source: i
+            kind:
+              type: identifier
+              name: i
+  - line: 29
+    context: for_each.collection
+    expression:
+      source: values
+      kind:
+        type: identifier
+        name: values
+  - line: 30
+    context: assignment.target
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 30
+    context: assignment.value
+    expression:
+      source: CStr(item)
+      kind:
+        type: call
+        callee:
+          source: CStr
+          kind:
+            type: identifier
+            name: CStr
+        args:
+        - name: null
+          value:
+            source: item
+            kind:
+              type: identifier
+              name: item
+  - line: 32
+    context: for.start
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 32
+    context: for.end
+    expression:
+      source: '2'
+      kind:
+        type: literal
+        literal: number
+        value: '2'
+  - line: 33
+    context: for.start
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 33
+    context: for.end
+    expression:
+      source: '2'
+      kind:
+        type: literal
+        literal: number
+        value: '2'
+  - line: 34
+    context: assignment.target
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 34
+    context: assignment.value
+    expression:
+      source: line & CStr(j)
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: line
+          kind:
+            type: identifier
+            name: line
+        right:
+          source: CStr(j)
+          kind:
+            type: call
+            callee:
+              source: CStr
+              kind:
+                type: identifier
+                name: CStr
+            args:
+            - name: null
+              value:
+                source: j
+                kind:
+                  type: identifier
+                  name: j
+  - line: 36
+    context: do.start
+    expression:
+      source: Len(line) < 10
+      kind:
+        type: binary
+        operator: <
+        left:
+          source: Len(line)
+          kind:
+            type: call
+            callee:
+              source: Len
+              kind:
+                type: identifier
+                name: Len
+            args:
+            - name: null
+              value:
+                source: line
+                kind:
+                  type: identifier
+                  name: line
+        right:
+          source: '10'
+          kind:
+            type: literal
+            literal: number
+            value: '10'
+  - line: 37
+    context: assignment.target
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 37
+    context: assignment.value
+    expression:
+      source: line & "."
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: line
+          kind:
+            type: identifier
+            name: line
+        right:
+          source: '"."'
+          kind:
+            type: literal
+            literal: string
+            value: .
+  - line: 39
+    context: do.end
+    expression:
+      source: Len(line) > 12
+      kind:
+        type: binary
+        operator: '>'
+        left:
+          source: Len(line)
+          kind:
+            type: call
+            callee:
+              source: Len
+              kind:
+                type: identifier
+                name: Len
+            args:
+            - name: null
+              value:
+                source: line
+                kind:
+                  type: identifier
+                  name: line
+        right:
+          source: '12'
+          kind:
+            type: literal
+            literal: number
+            value: '12'
+  - line: 40
+    context: assignment.target
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 40
+    context: assignment.value
+    expression:
+      source: line & "!"
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: line
+          kind:
+            type: identifier
+            name: line
+        right:
+          source: '"!"'
+          kind:
+            type: literal
+            literal: string
+            value: '!'
+  - line: 42
+    context: do.end
+    expression:
+      source: Len(line) < 15
+      kind:
+        type: binary
+        operator: <
+        left:
+          source: Len(line)
+          kind:
+            type: call
+            callee:
+              source: Len
+              kind:
+                type: identifier
+                name: Len
+            args:
+            - name: null
+              value:
+                source: line
+                kind:
+                  type: identifier
+                  name: line
+        right:
+          source: '15'
+          kind:
+            type: literal
+            literal: number
+            value: '15'
+  - line: 43
+    context: assignment.target
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 43
+    context: assignment.value
+    expression:
+      source: line & "?"
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: line
+          kind:
+            type: identifier
+            name: line
+        right:
+          source: '"?"'
+          kind:
+            type: literal
+            literal: string
+            value: '?'
+  - line: 45
+    context: while.condition
+    expression:
+      source: Len(line) < 18
+      kind:
+        type: binary
+        operator: <
+        left:
+          source: Len(line)
+          kind:
+            type: call
+            callee:
+              source: Len
+              kind:
+                type: identifier
+                name: Len
+            args:
+            - name: null
+              value:
+                source: line
+                kind:
+                  type: identifier
+                  name: line
+        right:
+          source: '18'
+          kind:
+            type: literal
+            literal: number
+            value: '18'
+  - line: 46
+    context: assignment.target
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 46
+    context: assignment.value
+    expression:
+      source: line & "#"
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: line
+          kind:
+            type: identifier
+            name: line
+        right:
+          source: '"#"'
+          kind:
+            type: literal
+            literal: string
+            value: '#'
+  - line: 72
+    context: for.start
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 72
+    context: for.end
+    expression:
+      source: '3'
+      kind:
+        type: literal
+        literal: number
+        value: '3'
+  - line: 73
+    context: assignment.target
+    expression:
+      source: total
+      kind:
+        type: identifier
+        name: total
+  - line: 73
+    context: assignment.value
+    expression:
+      source: total + i
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: total
+          kind:
+            type: identifier
+            name: total
+        right:
+          source: i
+          kind:
+            type: identifier
+            name: i
+  - line: 75
+    context: for.start
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 75
+    context: for.end
+    expression:
+      source: '3'
+      kind:
+        type: literal
+        literal: number
+        value: '3'
+  - line: 76
+    context: if_single.condition
+    expression:
+      source: i = 2
+      kind:
+        type: binary
+        operator: =
+        left:
+          source: i
+          kind:
+            type: identifier
+            name: i
+        right:
+          source: '2'
+          kind:
+            type: literal
+            literal: number
+            value: '2'
+  - line: 77
+    context: assignment.target
+    expression:
+      source: exitedFor
+      kind:
+        type: identifier
+        name: exitedFor
+  - line: 77
+    context: assignment.value
+    expression:
+      source: exitedFor + 1
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: exitedFor
+          kind:
+            type: identifier
+            name: exitedFor
+        right:
+          source: '1'
+          kind:
+            type: literal
+            literal: number
+            value: '1'
+  - line: 79
+    context: for.start
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 79
+    context: for.end
+    expression:
+      source: '2'
+      kind:
+        type: literal
+        literal: number
+        value: '2'
+  - line: 80
+    context: for.start
+    expression:
+      source: '1'
+      kind:
+        type: literal
+        literal: number
+        value: '1'
+  - line: 80
+    context: for.end
+    expression:
+      source: '2'
+      kind:
+        type: literal
+        literal: number
+        value: '2'
+  - line: 81
+    context: assignment.target
+    expression:
+      source: paired
+      kind:
+        type: identifier
+        name: paired
+  - line: 81
+    context: assignment.value
+    expression:
+      source: paired + 1
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: paired
+          kind:
+            type: identifier
+            name: paired
+        right:
+          source: '1'
+          kind:
+            type: literal
+            literal: number
+            value: '1'
+  - line: 83
+    context: do.start
+    expression:
+      source: total < 10
+      kind:
+        type: binary
+        operator: <
+        left:
+          source: total
+          kind:
+            type: identifier
+            name: total
+        right:
+          source: '10'
+          kind:
+            type: literal
+            literal: number
+            value: '10'
+  - line: 84
+    context: assignment.target
+    expression:
+      source: total
+      kind:
+        type: identifier
+        name: total
+  - line: 84
+    context: assignment.value
+    expression:
+      source: total + 1
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: total
+          kind:
+            type: identifier
+            name: total
+        right:
+          source: '1'
+          kind:
+            type: literal
+            literal: number
+            value: '1'
+  - line: 86
+    context: do.end
+    expression:
+      source: total < 11
+      kind:
+        type: binary
+        operator: <
+        left:
+          source: total
+          kind:
+            type: identifier
+            name: total
+        right:
+          source: '11'
+          kind:
+            type: literal
+            literal: number
+            value: '11'
+  - line: 87
+    context: assignment.target
+    expression:
+      source: total
+      kind:
+        type: identifier
+        name: total
+  - line: 87
+    context: assignment.value
+    expression:
+      source: total + 1
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: total
+          kind:
+            type: identifier
+            name: total
+        right:
+          source: '1'
+          kind:
+            type: literal
+            literal: number
+            value: '1'
+  - line: 90
+    context: assignment.target
+    expression:
+      source: exitedDo
+      kind:
+        type: identifier
+        name: exitedDo
+  - line: 90
+    context: assignment.value
+    expression:
+      source: exitedDo + 1
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: exitedDo
+          kind:
+            type: identifier
+            name: exitedDo
+        right:
+          source: '1'
+          kind:
+            type: literal
+            literal: number
+            value: '1'
+  - line: 93
+    context: while.condition
+    expression:
+      source: total < 12
+      kind:
+        type: binary
+        operator: <
+        left:
+          source: total
+          kind:
+            type: identifier
+            name: total
+        right:
+          source: '12'
+          kind:
+            type: literal
+            literal: number
+            value: '12'
+  - line: 94
+    context: assignment.target
+    expression:
+      source: total
+      kind:
+        type: identifier
+        name: total
+  - line: 94
+    context: assignment.value
+    expression:
+      source: total + 1
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: total
+          kind:
+            type: identifier
+            name: total
+        right:
+          source: '1'
+          kind:
+            type: literal
+            literal: number
+            value: '1'
+  - line: 96
+    context: if_single.condition
+    expression:
+      source: total = 12
+      kind:
+        type: binary
+        operator: =
+        left:
+          source: total
+          kind:
+            type: identifier
+            name: total
+        right:
+          source: '12'
+          kind:
+            type: literal
+            literal: number
+            value: '12'
+  - line: 96
+    context: assignment.target
+    expression:
+      source: branch
+      kind:
+        type: identifier
+        name: branch
+  - line: 96
+    context: assignment.value
+    expression:
+      source: '"ok"'
+      kind:
+        type: literal
+        literal: string
+        value: ok
+  - line: 96
+    context: assignment.target
+    expression:
+      source: branch
+      kind:
+        type: identifier
+        name: branch
+  - line: 96
+    context: assignment.value
+    expression:
+      source: branch & "-tail"
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: branch
+          kind:
+            type: identifier
+            name: branch
+        right:
+          source: '"-tail"'
+          kind:
+            type: literal
+            literal: string
+            value: -tail
+  - line: 96
+    context: assignment.target
+    expression:
+      source: branch
+      kind:
+        type: identifier
+        name: branch
+  - line: 96
+    context: assignment.value
+    expression:
+      source: '"bad"'
+      kind:
+        type: literal
+        literal: string
+        value: bad
+  - line: 97
+    context: assignment.target
+    expression:
+      source: branch
+      kind:
+        type: identifier
+        name: branch
+  - line: 97
+    context: assignment.value
+    expression:
+      source: branch & "-line"
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: branch
+          kind:
+            type: identifier
+            name: branch
+        right:
+          source: '"-line"'
+          kind:
+            type: literal
+            literal: string
+            value: -line
+  - line: 98
+    context: assignment.target
+    expression:
+      source: branch
+      kind:
+        type: identifier
+        name: branch
+  - line: 98
+    context: assignment.value
+    expression:
+      source: branch & "-rem"
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: branch
+          kind:
+            type: identifier
+            name: branch
+        right:
+          source: '"-rem"'
+          kind:
+            type: literal
+            literal: string
+            value: -rem
+  - line: 99
+    context: if.condition
+    expression:
+      source: branch = "ok-tail-line-rem" And total = 12 And paired = 4 And exitedFor = 1 And exitedDo = 1
+      kind:
+        type: binary
+        operator: And
+        left:
+          source: branch = "ok-tail-line-rem" And total = 12 And paired = 4 And exitedFor = 1
+          kind:
+            type: binary
+            operator: And
+            left:
+              source: branch = "ok-tail-line-rem" And total = 12 And paired = 4
+              kind:
+                type: binary
+                operator: And
+                left:
+                  source: branch = "ok-tail-line-rem" And total = 12
+                  kind:
+                    type: binary
+                    operator: And
+                    left:
+                      source: branch = "ok-tail-line-rem"
+                      kind:
+                        type: binary
+                        operator: =
+                        left:
+                          source: branch
+                          kind:
+                            type: identifier
+                            name: branch
+                        right:
+                          source: '"ok-tail-line-rem"'
+                          kind:
+                            type: literal
+                            literal: string
+                            value: ok-tail-line-rem
+                    right:
+                      source: total = 12
+                      kind:
+                        type: binary
+                        operator: =
+                        left:
+                          source: total
+                          kind:
+                            type: identifier
+                            name: total
+                        right:
+                          source: '12'
+                          kind:
+                            type: literal
+                            literal: number
+                            value: '12'
+                right:
+                  source: paired = 4
+                  kind:
+                    type: binary
+                    operator: =
+                    left:
+                      source: paired
+                      kind:
+                        type: identifier
+                        name: paired
+                    right:
+                      source: '4'
+                      kind:
+                        type: literal
+                        literal: number
+                        value: '4'
+            right:
+              source: exitedFor = 1
+              kind:
+                type: binary
+                operator: =
+                left:
+                  source: exitedFor
+                  kind:
+                    type: identifier
+                    name: exitedFor
+                right:
+                  source: '1'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '1'
+        right:
+          source: exitedDo = 1
+          kind:
+            type: binary
+            operator: =
+            left:
+              source: exitedDo
+              kind:
+                type: identifier
+                name: exitedDo
+            right:
+              source: '1'
+              kind:
+                type: literal
+                literal: number
+                value: '1'
+  - line: 100
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 100
+    context: call.arg
+    expression:
+      source: '"__vbamacro_flow_control_pass"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_flow_control_pass
+  - line: 100
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 102
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 102
+    context: call.arg
+    expression:
+      source: '"__vbamacro_flow_control_fail"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_flow_control_fail
+  - line: 102
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 106
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 106
+    context: call.arg
+    expression:
+      source: '"__vbamacro_flow_control_fail"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_flow_control_fail
+  - line: 106
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 111
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names(flagName).Delete
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names(flagName)
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook
+                  kind:
+                    type: identifier
+                    name: ThisWorkbook
+                member: Names
+            args:
+            - name: null
+              value:
+                source: flagName
+                kind:
+                  type: identifier
+                  name: flagName
+        member: Delete
+  - line: 113
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names.Add
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names
+          kind:
+            type: member
+            target:
+              source: ThisWorkbook
+              kind:
+                type: identifier
+                name: ThisWorkbook
+            member: Names
+        member: Add
+  - line: 113
+    context: call.arg
+    expression:
+      source: flagName
+      kind:
+        type: identifier
+        name: flagName
+  - line: 113
+    context: call.arg
+    expression:
+      source: '"=" & UCase$(CStr(flagValue))'
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: '"="'
+          kind:
+            type: literal
+            literal: string
+            value: =
+        right:
+          source: UCase$(CStr(flagValue))
+          kind:
+            type: call
+            callee:
+              source: UCase$
+              kind:
+                type: identifier
+                name: UCase$
+            args:
+            - name: null
+              value:
+                source: CStr(flagValue)
+                kind:
+                  type: call
+                  callee:
+                    source: CStr
+                    kind:
+                      type: identifier
+                      name: CStr
+                  args:
+                  - name: null
+                    value:
+                      source: flagValue
+                      kind:
+                        type: identifier
+                        name: flagValue

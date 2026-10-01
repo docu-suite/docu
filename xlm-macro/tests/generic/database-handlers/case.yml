@@ -1,0 +1,14 @@
+name: "database-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_database_count"
+  - "__xlmacro_database_sum_average"
+  - "__xlmacro_database_minmax_product"
+  - "__xlmacro_database_variance"
+  - "__xlmacro_database_get"
+  - "__xlmacro_database_handlers"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering database-function handlers with header fields and criteria rows."

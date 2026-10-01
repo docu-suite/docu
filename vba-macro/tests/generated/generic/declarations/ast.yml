@@ -1,0 +1,1227 @@
+case: declarations
+modules:
+- path: scripts/synthetic/DeclarationClass.cls
+  ast:
+    items:
+    - type: attribute
+      line: 1
+      name: VB_Name
+      value: '"DeclarationClass"'
+    - type: option
+      line: 2
+      kind:
+        type: explicit
+    - type: statement
+      line: 4
+      kind:
+        type: implements
+        interface: PersonalData
+    - type: statement
+      line: 6
+      kind:
+        type: declaration
+        visibility: private
+        keyword: dim
+        declarators:
+        - name: App
+          dimensions: null
+          with_events: true
+          new: false
+          typ: Application
+          value: null
+    - type: statement
+      line: 7
+      kind:
+        type: event
+        visibility: public
+        name: Changed
+        parameters:
+        - name: value
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: bytes
+          dimensions: ''
+          mode: by_ref
+          optional: false
+          param_array: false
+          typ: Byte
+          default: null
+    - type: procedure
+      procedure:
+        line: 9
+        end_line: 11
+        name: PersonalData_Changed
+        kind: sub
+        visibility: private
+        is_static: false
+        parameters:
+        - name: value
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: bytes
+          dimensions: ''
+          mode: by_ref
+          optional: false
+          param_array: false
+          typ: Byte
+          default: null
+        return_type: null
+        body:
+        - line: 10
+          kind:
+            type: raise_event
+            name: Changed
+            args:
+            - source: value
+              kind:
+                type: identifier
+                name: value
+            - source: bytes
+              kind:
+                type: identifier
+                name: bytes
+    diagnostics: []
+  expressions:
+  - line: 10
+    context: raise_event.arg
+    expression:
+      source: value
+      kind:
+        type: identifier
+        name: value
+  - line: 10
+    context: raise_event.arg
+    expression:
+      source: bytes
+      kind:
+        type: identifier
+        name: bytes
+- path: scripts/synthetic/DeclarationFixture.bas
+  ast:
+    items:
+    - type: option
+      line: 1
+      kind:
+        type: explicit
+    - type: statement
+      line: 3
+      kind:
+        type: def_type
+        keyword: DefInt
+        ranges:
+        - I-N
+    - type: statement
+      line: 5
+      kind:
+        type: conditional_const
+        name: UseConditionalValue
+        value:
+          source: 'True'
+          kind:
+            type: literal
+            literal: boolean
+            value: 'True'
+    - type: statement
+      line: 6
+      kind:
+        type: conditional_compilation_block
+        condition:
+          source: UseConditionalValue
+          kind:
+            type: identifier
+            name: UseConditionalValue
+        then_branch:
+        - line: 7
+          kind:
+            type: declaration
+            visibility: private
+            keyword: const
+            declarators:
+            - name: ConditionalValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value:
+                source: '"enabled"'
+                kind:
+                  type: literal
+                  literal: string
+                  value: enabled
+        else_if_branches: []
+        else_branch:
+        - line: 9
+          kind:
+            type: declaration
+            visibility: private
+            keyword: const
+            declarators:
+            - name: ConditionalValue
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value:
+                source: '"disabled"'
+                kind:
+                  type: literal
+                  literal: string
+                  value: disabled
+    - type: statement
+      line: 12
+      kind:
+        type: declare
+        visibility: private
+        ptr_safe: true
+        kind: function
+        name: MessageBeep
+        lib: User32
+        alias: MessageBeepA
+        parameters:
+        - name: kind
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: Long
+          default: null
+        return_type: Long
+    - type: statement
+      line: 14
+      kind:
+        type: declaration
+        visibility: default
+        keyword: dim
+        declarators:
+        - name: created
+          dimensions: null
+          with_events: false
+          new: true
+          typ: Collection
+          value: null
+        - name: values
+          dimensions: 1 To 10
+          with_events: false
+          new: false
+          typ: String
+          value: null
+    - type: procedure
+      procedure:
+        line: 16
+        end_line: 21
+        name: ExerciseOptionalParameter
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters:
+        - name: flag
+          dimensions: null
+          mode: by_val
+          optional: true
+          param_array: false
+          typ: Variant
+          default:
+            source: Empty
+            kind:
+              type: literal
+              literal: empty
+              value: Empty
+        return_type: null
+        attributes:
+        - line: 17
+          name: ExerciseOptionalParameter.VB_Description
+          value: '"optional parameter fixture"'
+        - line: 18
+          name: ExerciseOptionalParameter.VB_ProcData.VB_Invoke_Func
+          value: '" \n14"'
+        body:
+        - line: 19
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: line
+              dimensions: null
+              with_events: false
+              new: false
+              typ: String
+              value: null
+        - line: 20
+          kind:
+            type: assignment
+            target:
+              source: line
+              kind:
+                type: identifier
+                name: line
+            value:
+              source: CStr(flag)
+              kind:
+                type: call
+                callee:
+                  source: CStr
+                  kind:
+                    type: identifier
+                    name: CStr
+                args:
+                - name: null
+                  value:
+                    source: flag
+                    kind:
+                      type: identifier
+                      name: flag
+            set: false
+            explicit_let: false
+    - type: procedure
+      procedure:
+        line: 23
+        end_line: 26
+        name: ExerciseParamArray
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters:
+        - name: rest
+          dimensions: ''
+          mode: null
+          optional: false
+          param_array: true
+          typ: Variant
+          default: null
+        return_type: null
+        body:
+        - line: 24
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: count
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Long
+              value: null
+        - line: 25
+          kind:
+            type: assignment
+            target:
+              source: count
+              kind:
+                type: identifier
+                name: count
+            value:
+              source: UBound(rest) - LBound(rest) + 1
+              kind:
+                type: binary
+                operator: +
+                left:
+                  source: UBound(rest) - LBound(rest)
+                  kind:
+                    type: binary
+                    operator: '-'
+                    left:
+                      source: UBound(rest)
+                      kind:
+                        type: call
+                        callee:
+                          source: UBound
+                          kind:
+                            type: identifier
+                            name: UBound
+                        args:
+                        - name: null
+                          value:
+                            source: rest
+                            kind:
+                              type: identifier
+                              name: rest
+                    right:
+                      source: LBound(rest)
+                      kind:
+                        type: call
+                        callee:
+                          source: LBound
+                          kind:
+                            type: identifier
+                            name: LBound
+                        args:
+                        - name: null
+                          value:
+                            source: rest
+                            kind:
+                              type: identifier
+                              name: rest
+                right:
+                  source: '1'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '1'
+            set: false
+            explicit_let: false
+    - type: procedure
+      procedure:
+        line: 28
+        end_line: 30
+        name: EchoText$
+        kind: function
+        visibility: default
+        is_static: false
+        parameters:
+        - name: value$
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: null
+          default: null
+        return_type: null
+        body:
+        - line: 29
+          kind:
+            type: assignment
+            target:
+              source: EchoText$
+              kind:
+                type: identifier
+                name: EchoText$
+            value:
+              source: value$
+              kind:
+                type: identifier
+                name: value$
+            set: false
+            explicit_let: false
+    - type: procedure
+      procedure:
+        line: 32
+        end_line: 34
+        name: AddOne%
+        kind: function
+        visibility: default
+        is_static: false
+        parameters:
+        - name: value%
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: null
+          default: null
+        return_type: null
+        body:
+        - line: 33
+          kind:
+            type: assignment
+            target:
+              source: AddOne%
+              kind:
+                type: identifier
+                name: AddOne%
+            value:
+              source: value% + 1
+              kind:
+                type: binary
+                operator: +
+                left:
+                  source: value%
+                  kind:
+                    type: identifier
+                    name: value%
+                right:
+                  source: '1'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '1'
+            set: false
+            explicit_let: false
+    diagnostics: []
+  expressions:
+  - line: 20
+    context: assignment.target
+    expression:
+      source: line
+      kind:
+        type: identifier
+        name: line
+  - line: 20
+    context: assignment.value
+    expression:
+      source: CStr(flag)
+      kind:
+        type: call
+        callee:
+          source: CStr
+          kind:
+            type: identifier
+            name: CStr
+        args:
+        - name: null
+          value:
+            source: flag
+            kind:
+              type: identifier
+              name: flag
+  - line: 25
+    context: assignment.target
+    expression:
+      source: count
+      kind:
+        type: identifier
+        name: count
+  - line: 25
+    context: assignment.value
+    expression:
+      source: UBound(rest) - LBound(rest) + 1
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: UBound(rest) - LBound(rest)
+          kind:
+            type: binary
+            operator: '-'
+            left:
+              source: UBound(rest)
+              kind:
+                type: call
+                callee:
+                  source: UBound
+                  kind:
+                    type: identifier
+                    name: UBound
+                args:
+                - name: null
+                  value:
+                    source: rest
+                    kind:
+                      type: identifier
+                      name: rest
+            right:
+              source: LBound(rest)
+              kind:
+                type: call
+                callee:
+                  source: LBound
+                  kind:
+                    type: identifier
+                    name: LBound
+                args:
+                - name: null
+                  value:
+                    source: rest
+                    kind:
+                      type: identifier
+                      name: rest
+        right:
+          source: '1'
+          kind:
+            type: literal
+            literal: number
+            value: '1'
+  - line: 29
+    context: assignment.target
+    expression:
+      source: EchoText$
+      kind:
+        type: identifier
+        name: EchoText$
+  - line: 29
+    context: assignment.value
+    expression:
+      source: value$
+      kind:
+        type: identifier
+        name: value$
+  - line: 33
+    context: assignment.target
+    expression:
+      source: AddOne%
+      kind:
+        type: identifier
+        name: AddOne%
+  - line: 33
+    context: assignment.value
+    expression:
+      source: value% + 1
+      kind:
+        type: binary
+        operator: +
+        left:
+          source: value%
+          kind:
+            type: identifier
+            name: value%
+        right:
+          source: '1'
+          kind:
+            type: literal
+            literal: number
+            value: '1'
+- path: scripts/synthetic/DeclarationRunner.bas
+  ast:
+    items:
+    - type: option
+      line: 1
+      kind:
+        type: explicit
+    - type: procedure
+      procedure:
+        line: 3
+        end_line: 13
+        name: CheckDeclarationsFixture
+        kind: sub
+        visibility: default
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 4
+          kind:
+            type: on_error
+            mode:
+              type: go_to
+              target: fail
+        - line: 5
+          kind:
+            type: call
+            callee:
+              source: ExerciseOptionalParameter
+              kind:
+                type: identifier
+                name: ExerciseOptionalParameter
+            args:
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+        - line: 6
+          kind:
+            type: call
+            callee:
+              source: ExerciseParamArray
+              kind:
+                type: identifier
+                name: ExerciseParamArray
+            args:
+            - source: '"extra"'
+              kind:
+                type: literal
+                literal: string
+                value: extra
+            - source: '7'
+              kind:
+                type: literal
+                literal: number
+                value: '7'
+            explicit_call: false
+        - line: 7
+          kind:
+            type: if_single_line
+            condition:
+              source: EchoText$("suffix") <> "suffix"
+              kind:
+                type: binary
+                operator: <>
+                left:
+                  source: EchoText$("suffix")
+                  kind:
+                    type: call
+                    callee:
+                      source: EchoText$
+                      kind:
+                        type: identifier
+                        name: EchoText$
+                    args:
+                    - name: null
+                      value:
+                        source: '"suffix"'
+                        kind:
+                          type: literal
+                          literal: string
+                          value: suffix
+                right:
+                  source: '"suffix"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: suffix
+            then_branch:
+            - line: 7
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 8
+          kind:
+            type: if_single_line
+            condition:
+              source: AddOne%(4) <> 5
+              kind:
+                type: binary
+                operator: <>
+                left:
+                  source: AddOne%(4)
+                  kind:
+                    type: call
+                    callee:
+                      source: AddOne%
+                      kind:
+                        type: identifier
+                        name: AddOne%
+                    args:
+                    - name: null
+                      value:
+                        source: '4'
+                        kind:
+                          type: literal
+                          literal: number
+                          value: '4'
+                right:
+                  source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+            then_branch:
+            - line: 8
+              kind:
+                type: call
+                callee:
+                  source: Err.Raise
+                  kind:
+                    type: member
+                    target:
+                      source: Err
+                      kind:
+                        type: identifier
+                        name: Err
+                    member: Raise
+                args:
+                - source: '5'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '5'
+                explicit_call: false
+            else_branch: []
+        - line: 9
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_declarations_pass"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_declarations_pass
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+        - line: 10
+          kind:
+            type: exit
+            target: Sub
+        - line: 11
+          kind:
+            type: label
+            name: fail
+        - line: 12
+          kind:
+            type: call
+            callee:
+              source: SetFixtureFlag
+              kind:
+                type: identifier
+                name: SetFixtureFlag
+            args:
+            - source: '"__vbamacro_declarations_fail"'
+              kind:
+                type: literal
+                literal: string
+                value: __vbamacro_declarations_fail
+            - source: 'True'
+              kind:
+                type: literal
+                literal: boolean
+                value: 'True'
+            explicit_call: false
+    - type: procedure
+      procedure:
+        line: 15
+        end_line: 20
+        name: SetFixtureFlag
+        kind: sub
+        visibility: private
+        is_static: false
+        parameters:
+        - name: flagName
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: flagValue
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: Boolean
+          default: null
+        return_type: null
+        body:
+        - line: 16
+          kind:
+            type: on_error
+            mode:
+              type: resume_next
+        - line: 17
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names(flagName).Delete
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names(flagName)
+                  kind:
+                    type: call
+                    callee:
+                      source: ThisWorkbook.Names
+                      kind:
+                        type: member
+                        target:
+                          source: ThisWorkbook
+                          kind:
+                            type: identifier
+                            name: ThisWorkbook
+                        member: Names
+                    args:
+                    - name: null
+                      value:
+                        source: flagName
+                        kind:
+                          type: identifier
+                          name: flagName
+                member: Delete
+            args: []
+            explicit_call: false
+        - line: 18
+          kind:
+            type: on_error
+            mode:
+              type: go_to_zero
+        - line: 19
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names.Add
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook.Names
+                  kind:
+                    type: member
+                    target:
+                      source: ThisWorkbook
+                      kind:
+                        type: identifier
+                        name: ThisWorkbook
+                    member: Names
+                member: Add
+            args:
+            - source: flagName
+              kind:
+                type: identifier
+                name: flagName
+            - source: '"=" & UCase$(CStr(flagValue))'
+              kind:
+                type: binary
+                operator: '&'
+                left:
+                  source: '"="'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: =
+                right:
+                  source: UCase$(CStr(flagValue))
+                  kind:
+                    type: call
+                    callee:
+                      source: UCase$
+                      kind:
+                        type: identifier
+                        name: UCase$
+                    args:
+                    - name: null
+                      value:
+                        source: CStr(flagValue)
+                        kind:
+                          type: call
+                          callee:
+                            source: CStr
+                            kind:
+                              type: identifier
+                              name: CStr
+                          args:
+                          - name: null
+                            value:
+                              source: flagValue
+                              kind:
+                                type: identifier
+                                name: flagValue
+            explicit_call: false
+    diagnostics: []
+  expressions:
+  - line: 5
+    context: call.callee
+    expression:
+      source: ExerciseOptionalParameter
+      kind:
+        type: identifier
+        name: ExerciseOptionalParameter
+  - line: 5
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 6
+    context: call.callee
+    expression:
+      source: ExerciseParamArray
+      kind:
+        type: identifier
+        name: ExerciseParamArray
+  - line: 6
+    context: call.arg
+    expression:
+      source: '"extra"'
+      kind:
+        type: literal
+        literal: string
+        value: extra
+  - line: 6
+    context: call.arg
+    expression:
+      source: '7'
+      kind:
+        type: literal
+        literal: number
+        value: '7'
+  - line: 7
+    context: if_single.condition
+    expression:
+      source: EchoText$("suffix") <> "suffix"
+      kind:
+        type: binary
+        operator: <>
+        left:
+          source: EchoText$("suffix")
+          kind:
+            type: call
+            callee:
+              source: EchoText$
+              kind:
+                type: identifier
+                name: EchoText$
+            args:
+            - name: null
+              value:
+                source: '"suffix"'
+                kind:
+                  type: literal
+                  literal: string
+                  value: suffix
+        right:
+          source: '"suffix"'
+          kind:
+            type: literal
+            literal: string
+            value: suffix
+  - line: 7
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 7
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 8
+    context: if_single.condition
+    expression:
+      source: AddOne%(4) <> 5
+      kind:
+        type: binary
+        operator: <>
+        left:
+          source: AddOne%(4)
+          kind:
+            type: call
+            callee:
+              source: AddOne%
+              kind:
+                type: identifier
+                name: AddOne%
+            args:
+            - name: null
+              value:
+                source: '4'
+                kind:
+                  type: literal
+                  literal: number
+                  value: '4'
+        right:
+          source: '5'
+          kind:
+            type: literal
+            literal: number
+            value: '5'
+  - line: 8
+    context: call.callee
+    expression:
+      source: Err.Raise
+      kind:
+        type: member
+        target:
+          source: Err
+          kind:
+            type: identifier
+            name: Err
+        member: Raise
+  - line: 8
+    context: call.arg
+    expression:
+      source: '5'
+      kind:
+        type: literal
+        literal: number
+        value: '5'
+  - line: 9
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 9
+    context: call.arg
+    expression:
+      source: '"__vbamacro_declarations_pass"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_declarations_pass
+  - line: 9
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 12
+    context: call.callee
+    expression:
+      source: SetFixtureFlag
+      kind:
+        type: identifier
+        name: SetFixtureFlag
+  - line: 12
+    context: call.arg
+    expression:
+      source: '"__vbamacro_declarations_fail"'
+      kind:
+        type: literal
+        literal: string
+        value: __vbamacro_declarations_fail
+  - line: 12
+    context: call.arg
+    expression:
+      source: 'True'
+      kind:
+        type: literal
+        literal: boolean
+        value: 'True'
+  - line: 17
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names(flagName).Delete
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names(flagName)
+          kind:
+            type: call
+            callee:
+              source: ThisWorkbook.Names
+              kind:
+                type: member
+                target:
+                  source: ThisWorkbook
+                  kind:
+                    type: identifier
+                    name: ThisWorkbook
+                member: Names
+            args:
+            - name: null
+              value:
+                source: flagName
+                kind:
+                  type: identifier
+                  name: flagName
+        member: Delete
+  - line: 19
+    context: call.callee
+    expression:
+      source: ThisWorkbook.Names.Add
+      kind:
+        type: member
+        target:
+          source: ThisWorkbook.Names
+          kind:
+            type: member
+            target:
+              source: ThisWorkbook
+              kind:
+                type: identifier
+                name: ThisWorkbook
+            member: Names
+        member: Add
+  - line: 19
+    context: call.arg
+    expression:
+      source: flagName
+      kind:
+        type: identifier
+        name: flagName
+  - line: 19
+    context: call.arg
+    expression:
+      source: '"=" & UCase$(CStr(flagValue))'
+      kind:
+        type: binary
+        operator: '&'
+        left:
+          source: '"="'
+          kind:
+            type: literal
+            literal: string
+            value: =
+        right:
+          source: UCase$(CStr(flagValue))
+          kind:
+            type: call
+            callee:
+              source: UCase$
+              kind:
+                type: identifier
+                name: UCase$
+            args:
+            - name: null
+              value:
+                source: CStr(flagValue)
+                kind:
+                  type: call
+                  callee:
+                    source: CStr
+                    kind:
+                      type: identifier
+                      name: CStr
+                  args:
+                  - name: null
+                    value:
+                      source: flagValue
+                      kind:
+                        type: identifier
+                        name: flagValue
+- path: scripts/synthetic/PersonalData.cls
+  ast:
+    items:
+    - type: attribute
+      line: 1
+      name: VB_Name
+      value: '"PersonalData"'
+    - type: option
+      line: 2
+      kind:
+        type: explicit
+    - type: procedure
+      procedure:
+        line: 4
+        end_line: 5
+        name: Changed
+        kind: sub
+        visibility: public
+        is_static: false
+        parameters:
+        - name: value
+          dimensions: null
+          mode: by_val
+          optional: false
+          param_array: false
+          typ: String
+          default: null
+        - name: bytes
+          dimensions: ''
+          mode: by_ref
+          optional: false
+          param_array: false
+          typ: Byte
+          default: null
+        return_type: null
+        body: []
+    diagnostics: []
+  expressions: []

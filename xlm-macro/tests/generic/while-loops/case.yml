@@ -1,0 +1,13 @@
+name: "while-loops"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_while_false_after"
+  - "__xlmacro_while_reference"
+  - "__xlmacro_while_active_cell"
+  - "__xlmacro_while_active_blank"
+  - "__xlmacro_selection_reference"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering WHILE false-body skipping, progress through referenced or selected cells, and selection reference reads."

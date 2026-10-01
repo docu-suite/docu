@@ -1,0 +1,14 @@
+name: "file-line-read-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: emulator-only
+success_flags:
+  - "__xlmacro_freadln_first"
+  - "__xlmacro_freadln_second"
+  - "__xlmacro_freadln_tail"
+  - "__xlmacro_pass"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering lightweight simulated FWRITELN/FREADLN line-oriented file state; disabled for Excel because it depends on emulator-owned file contents."

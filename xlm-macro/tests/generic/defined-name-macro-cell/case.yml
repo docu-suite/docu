@@ -1,0 +1,8 @@
+name: "defined-name-macro-cell"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_helper"
+  - "__xlmacro_after"
+description: "Synthetic fixture covering defined names that point to macro cell entry points."

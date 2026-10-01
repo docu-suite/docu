@@ -1,0 +1,22 @@
+sheet XLM_ALIAS
+auto_open A1
+
+A1 =SET.NAME("alias_target",B1)
+A2 =alias_target()
+A3 =SET.NAME("tzdshgqzjltszp",C1)
+A4 =TZdSHgqZjLTSZP()
+A5 =IF(ISERROR(GET.NAME("Auto_Open")),GOTO(A20),GOTO(A8))
+A6 =HALT()
+A7 =HALT()
+A8 =DELETE.NAME("Auto_Open")
+A9 =IF(ISERROR(GET.NAME("Auto_Open")),GOTO(A11),GOTO(A20))
+A10 =HALT()
+A11 =SET.NAME("__xlmacro_delete_name",TRUE)
+A12 =SET.NAME("__xlmacro_pass",TRUE)
+A13 =HALT()
+A20 =SET.NAME("__xlmacro_fail","defined name alias/delete mismatch")
+A21 =HALT()
+B1 =SET.NAME("__xlmacro_alias_target",TRUE)
+B2 =RETURN()
+C1 =SET.NAME("__xlmacro_mixed_case_alias",TRUE)
+C2 =RETURN()

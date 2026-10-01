@@ -1,0 +1,9 @@
+VBA:synthetic/EmulatorSemanticsFixture.bas:3::AutoOpen , FullEvaluation    , AutoOpen()
+VBA:synthetic/EmulatorSemanticsFixture.bas:5::AutoOpen , EnvEmulation      , WidgetForm.Controls(1) -> FormControl(widgetform:1)
+VBA:synthetic/EmulatorSemanticsFixture.bas:5::AutoOpen , EnvEmulation      , GetObject("")
+VBA:synthetic/EmulatorSemanticsFixture.bas:5::AutoOpen , FullEvaluation    , Set target = Object()
+VBA:synthetic/EmulatorSemanticsFixture.bas:6::AutoOpen , EnvEmulation      , WidgetForm.Controls(2) -> FormControl(widgetform:2)
+VBA:synthetic/EmulatorSemanticsFixture.bas:6::AutoOpen , FullEvaluation    , path = ""
+VBA:synthetic/EmulatorSemanticsFixture.bas:7::AutoOpen , EnvEmulation      , WidgetForm.Controls(0) -> FormControl(widgetform:0)
+VBA:synthetic/EmulatorSemanticsFixture.bas:7::AutoOpen , FullEvaluation    , path = ""
+VBA:synthetic/EmulatorSemanticsFixture.bas:11::AutoOpen , HostAction        , Object().Run!("", 9861)

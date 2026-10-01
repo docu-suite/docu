@@ -1,0 +1,8 @@
+sheet XLM_USER
+auto_open A1
+
+A1 =User(C1)
+A2 =SET.NAME("__xlmacro_after",TRUE)
+A3 =HALT()
+C1 =SET.NAME("__xlmacro_payload",TRUE)
+C2 =RETURN()

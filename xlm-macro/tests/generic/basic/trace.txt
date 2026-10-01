@@ -1,0 +1,12 @@
+name: basic
+format: xls
+status: ok
+line_count: 7
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(greeting,hello)
+CELL:A2        , FullEvaluation      , SET.NAME(joined,hello-A)
+CELL:A3        , Branching           , IF(ISNUMBER(SEARCH("Windows",GET.WORKSPACE(1))),GOTO(A5),GOTO(A8))
+CELL:A3        , FullEvaluation      , [TRUE] GOTO(XLM_POC!A5)
+CELL:A5        , FullEvaluation      , SET.NAME(joined_seen,hello-A)
+CELL:A6        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A7        , End                 , HALT()

@@ -1,0 +1,39 @@
+name: while-stagnant-guard
+format: xls
+status: ok
+flags:
+  - anomaly
+  - loop-break
+warnings:
+  - 'anomaly: stopping stagnant WHILE loop at ''XLM_WHILE_GUARD''!A2'
+line_count: 29
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(flag,keep)
+CELL:A2        , FullEvaluation      , WHILE(flag<>"done") -> [true]
+CELL:A3        , FullEvaluation      , 	SET.NAME(other,same)
+CELL:A4        , FullEvaluation      , NEXT
+CELL:A2        , FullEvaluation      , WHILE(flag<>"done") -> [true]
+CELL:A3        , FullEvaluation      , 	SET.NAME(other,same)
+CELL:A4        , FullEvaluation      , NEXT
+CELL:A2        , FullEvaluation      , WHILE(flag<>"done") -> [true]
+CELL:A3        , FullEvaluation      , 	SET.NAME(other,same)
+CELL:A4        , FullEvaluation      , NEXT
+CELL:A2        , FullEvaluation      , WHILE(flag<>"done") -> [true]
+CELL:A3        , FullEvaluation      , 	SET.NAME(other,same)
+CELL:A4        , FullEvaluation      , NEXT
+CELL:A2        , FullEvaluation      , WHILE(flag<>"done") -> [true]
+CELL:A3        , FullEvaluation      , 	SET.NAME(other,same)
+CELL:A4        , FullEvaluation      , NEXT
+CELL:A2        , FullEvaluation      , WHILE(flag<>"done") -> [true]
+CELL:A3        , FullEvaluation      , 	SET.NAME(other,same)
+CELL:A4        , FullEvaluation      , NEXT
+CELL:A2        , FullEvaluation      , WHILE(flag<>"done") -> [true]
+CELL:A3        , FullEvaluation      , 	SET.NAME(other,same)
+CELL:A4        , FullEvaluation      , NEXT
+CELL:A2        , FullEvaluation      , WHILE(flag<>"done") -> [true]
+CELL:A3        , FullEvaluation      , 	SET.NAME(other,same)
+CELL:A4        , FullEvaluation      , NEXT
+CELL:A2        , FullEvaluation      , WHILE(flag<>"done") -> [true]
+CELL:A3        , FullEvaluation      , 	SET.NAME(other,same)
+CELL:A5        , FullEvaluation      , SET.NAME(__xlmacro_after_guard,true)
+CELL:A6        , End                 , HALT()

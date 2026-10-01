@@ -1,0 +1,16 @@
+name: "error-choice-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_iferror_error"
+  - "__xlmacro_iferror_value"
+  - "__xlmacro_isna_true"
+  - "__xlmacro_isna_false"
+  - "__xlmacro_choose_value"
+  - "__xlmacro_choose_error"
+  - "__xlmacro_last_error_default"
+  - "__xlmacro_na_error_value"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering error-test and value-choice handler variants."

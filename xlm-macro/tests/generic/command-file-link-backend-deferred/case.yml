@@ -1,0 +1,11 @@
+﻿name: "command-file-link-backend-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_file_link_backend_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred file, save, link, route, share, spell, directory, and external object backend command handlers; disabled for Excel because these commands use filesystem, link, or host backend integrations."

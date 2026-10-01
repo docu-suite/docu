@@ -1,0 +1,27 @@
+name: reference-name-lookup-emulator
+format: xls
+status: ok
+line_count: 22
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(alias_target,B1)
+CELL:A2        , Branching           , IF(EXACT(GET.DEF("alias_target"),"B1"),GOTO(A4),GOTO(A80))
+CELL:A2        , FullEvaluation      , [TRUE] GOTO(XLM_REF_NAME_LOOKUP!A4)
+CELL:A4        , FullEvaluation      , SET.NAME(__xlmacro_get_def,true)
+CELL:A5        , FullEvaluation      , DEFINE.NAME(present,A1)
+CELL:A6        , Branching           , IF(AND(EXACT(GET.NAME("present"),"=A1"),ISERROR(GET.NAME("Missing"))),GOTO(A8),GOTO(A80))
+CELL:A6        , FullEvaluation      , [TRUE] GOTO(XLM_REF_NAME_LOOKUP!A8)
+CELL:A8        , FullEvaluation      , SET.NAME(__xlmacro_get_name_lookup,true)
+CELL:A9        , FullEvaluation      , DEFINE.NAME(tbrf,{133;115;99})
+CELL:A10       , FullEvaluation      , DEFINE.NAME(tbrf2,{133;115})
+CELL:A11       , Branching           , IF(AND(INDEX(TbRF,2)=115,ROWS(TbRF)=3,INDEX(TbRF2,2)=115,ROWS(TbRF2)=2),GOTO(A13),GOTO(A80))
+CELL:A11       , FullEvaluation      , [TRUE] GOTO(XLM_REF_NAME_LOOKUP!A13)
+CELL:A13       , FullEvaluation      , SET.NAME(__xlmacro_formula_text_defined_names,true)
+CELL:A14       , FullEvaluation      , SET.NAME(direct_ref,B5)
+CELL:A15       , Branching           , IF(AND(ISREF(direct_ref),ISERROR(GET.NAME("__xlmacro_unexpected_target_eval"))),GOTO(A17),GOTO(A80))
+CELL:A15       , FullEvaluation      , [TRUE] GOTO(XLM_REF_NAME_LOOKUP!A17)
+CELL:A17       , FullEvaluation      , SET.NAME(__xlmacro_set_name_direct_reference,true)
+CELL:A18       , Branching           , IF(AND(ISREF(B2),ISREF(alias_target),NOT(ISREF("B2"))),GOTO(A20),GOTO(A80))
+CELL:A18       , FullEvaluation      , [TRUE] GOTO(XLM_REF_NAME_LOOKUP!A20)
+CELL:A20       , FullEvaluation      , SET.NAME(__xlmacro_isref_reference_identity,true)
+CELL:A21       , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A22       , End                 , HALT()

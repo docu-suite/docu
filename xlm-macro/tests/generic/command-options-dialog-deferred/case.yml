@@ -1,0 +1,11 @@
+﻿name: "command-options-dialog-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_options_dialog_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred options and macro-options dialog command handlers; disabled for Excel because these commands open host options/UI dialogs."

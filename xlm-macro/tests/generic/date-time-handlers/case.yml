@@ -1,0 +1,18 @@
+name: "date-time-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_year_month"
+  - "__xlmacro_time_parts"
+  - "__xlmacro_today"
+  - "__xlmacro_edate"
+  - "__xlmacro_ppmt"
+  - "__xlmacro_yearfrac"
+  - "__xlmacro_workday"
+  - "__xlmacro_networkdays"
+  - "__xlmacro_timevalue"
+  - "__xlmacro_date_time_cashflow"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering date serial and clock handler variants."

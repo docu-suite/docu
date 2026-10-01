@@ -1,0 +1,17 @@
+name: defined-name-macro-cell-args
+format: xls
+status: ok
+line_count: 12
+output:
+CELL:A1        , FullEvaluation      , SET.NAME(payload,C1)
+CELL:A2        , FullEvaluation      , helper(123,payload)
+CELL:A2        , FullEvaluation      , SET.NAME(answer,helper(123,payload))
+CELL:B1        , FullEvaluation      , ARGUMENT(n,123)
+CELL:B2        , FullEvaluation      , ARGUMENT(ref,C1)
+CELL:B3        , FullEvaluation      , SET.NAME(next,C2)
+CELL:B4        , FullEvaluation      , 123
+CELL:A3        , FullEvaluation      , SET.NAME(after,123)
+CELL:A4        , Branching           , IF(after=123,GOTO(A6),GOTO(A10))
+CELL:A4        , FullEvaluation      , [TRUE] GOTO(XLM_DEFINED_ARGS!A6)
+CELL:A6        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A7        , End                 , HALT()

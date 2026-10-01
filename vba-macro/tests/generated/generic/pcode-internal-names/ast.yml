@@ -1,0 +1,278 @@
+case: pcode-internal-names
+modules:
+- path: scripts/synthetic/PcodeInternalNamesClass.cls
+  ast:
+    items:
+    - type: attribute
+      line: 1
+      name: VB_Name
+      value: '"PcodeInternalNamesClass"'
+    - type: option
+      line: 2
+      kind:
+        type: explicit
+    - type: statement
+      line: 4
+      kind:
+        type: declaration
+        visibility: private
+        keyword: dim
+        declarators:
+        - name: App
+          dimensions: null
+          with_events: true
+          new: false
+          typ: Application
+          value: null
+    - type: procedure
+      procedure:
+        line: 6
+        end_line: 19
+        name: ExerciseInternalNames
+        kind: sub
+        visibility: public
+        is_static: false
+        parameters: []
+        return_type: null
+        body:
+        - line: 7
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: stream
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Object
+              value: null
+        - line: 8
+          kind:
+            type: declaration
+            visibility: default
+            keyword: dim
+            declarators:
+            - name: mask
+              dimensions: null
+              with_events: false
+              new: false
+              typ: Long
+              value: null
+        - line: 10
+          kind:
+            type: assignment
+            target:
+              source: App
+              kind:
+                type: identifier
+                name: App
+            value:
+              source: Application
+              kind:
+                type: identifier
+                name: Application
+            set: true
+            explicit_let: false
+        - line: 11
+          kind:
+            type: assignment
+            target:
+              source: stream
+              kind:
+                type: identifier
+                name: stream
+            value:
+              source: CreateObject("ADODB.Stream")
+              kind:
+                type: call
+                callee:
+                  source: CreateObject
+                  kind:
+                    type: identifier
+                    name: CreateObject
+                args:
+                - name: null
+                  value:
+                    source: '"ADODB.Stream"'
+                    kind:
+                      type: literal
+                      literal: string
+                      value: ADODB.Stream
+            set: true
+            explicit_let: false
+        - line: 12
+          kind:
+            type: assignment
+            target:
+              source: mask
+              kind:
+                type: identifier
+                name: mask
+            value:
+              source: 1 Xor 2
+              kind:
+                type: binary
+                operator: Xor
+                left:
+                  source: '1'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '1'
+                right:
+                  source: '2'
+                  kind:
+                    type: literal
+                    literal: number
+                    value: '2'
+            set: false
+            explicit_let: false
+        - line: 14
+          kind:
+            type: with_block
+            expression:
+              source: stream
+              kind:
+                type: identifier
+                name: stream
+            body:
+            - line: 15
+              kind:
+                type: call
+                callee:
+                  source: .Open
+                  kind:
+                    type: with_member
+                    member: Open
+                args: []
+                explicit_call: false
+            - line: 16
+              kind:
+                type: call
+                callee:
+                  source: .Write
+                  kind:
+                    type: with_member
+                    member: Write
+                args:
+                - source: '"abc"'
+                  kind:
+                    type: literal
+                    literal: string
+                    value: abc
+                explicit_call: false
+            - line: 17
+              kind:
+                type: call
+                callee:
+                  source: .Close
+                  kind:
+                    type: with_member
+                    member: Close
+                args: []
+                explicit_call: false
+    diagnostics: []
+  expressions:
+  - line: 10
+    context: assignment.target
+    expression:
+      source: App
+      kind:
+        type: identifier
+        name: App
+  - line: 10
+    context: assignment.value
+    expression:
+      source: Application
+      kind:
+        type: identifier
+        name: Application
+  - line: 11
+    context: assignment.target
+    expression:
+      source: stream
+      kind:
+        type: identifier
+        name: stream
+  - line: 11
+    context: assignment.value
+    expression:
+      source: CreateObject("ADODB.Stream")
+      kind:
+        type: call
+        callee:
+          source: CreateObject
+          kind:
+            type: identifier
+            name: CreateObject
+        args:
+        - name: null
+          value:
+            source: '"ADODB.Stream"'
+            kind:
+              type: literal
+              literal: string
+              value: ADODB.Stream
+  - line: 12
+    context: assignment.target
+    expression:
+      source: mask
+      kind:
+        type: identifier
+        name: mask
+  - line: 12
+    context: assignment.value
+    expression:
+      source: 1 Xor 2
+      kind:
+        type: binary
+        operator: Xor
+        left:
+          source: '1'
+          kind:
+            type: literal
+            literal: number
+            value: '1'
+        right:
+          source: '2'
+          kind:
+            type: literal
+            literal: number
+            value: '2'
+  - line: 14
+    context: with.expression
+    expression:
+      source: stream
+      kind:
+        type: identifier
+        name: stream
+  - line: 15
+    context: call.callee
+    expression:
+      source: .Open
+      kind:
+        type: with_member
+        member: Open
+  - line: 16
+    context: call.callee
+    expression:
+      source: .Write
+      kind:
+        type: with_member
+        member: Write
+  - line: 16
+    context: call.arg
+    expression:
+      source: '"abc"'
+      kind:
+        type: literal
+        literal: string
+        value: abc
+  - line: 17
+    context: call.callee
+    expression:
+      source: .Close
+      kind:
+        type: with_member
+        member: Close

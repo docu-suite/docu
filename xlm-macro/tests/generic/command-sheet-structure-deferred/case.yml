@@ -1,0 +1,11 @@
+﻿name: "command-sheet-structure-deferred"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+excel_check: false
+excel_check_category: host-effect
+success_flags:
+  - "__xlmacro_command_sheet_structure_deferred"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering deferred sheet structure, page-break, outline, style, and table command handlers; disabled for Excel because these commands mutate workbook sheet structure."

@@ -1,0 +1,16 @@
+name: nested-macro-call-argument
+format: xls
+status: ok
+line_count: 11
+output:
+CELL:A1        , FullEvaluation      , helper("x")
+CELL:A1        , FullEvaluation      , SET.NAME(result,pre0)
+CELL:B1        , FullEvaluation      , ARGUMENT(text,x)
+CELL:B2        , Branching           , IF(text="x",GOTO(B4),GOTO(B7))
+CELL:B2        , FullEvaluation      , [TRUE] GOTO(XLM_NESTED_ARG!B4)
+CELL:B4        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:B5        , FullEvaluation      , x
+CELL:A2        , Branching           , IF(charfn(61)&charfn(65)="=A",GOTO(A4),GOTO(B7))
+CELL:A2        , FullEvaluation      , [TRUE] GOTO(XLM_NESTED_ARG!A4)
+CELL:A4        , FullEvaluation      , SET.NAME(__xlmacro_nested_macro_arg_text_builder,true)
+CELL:A5        , End                 , HALT()

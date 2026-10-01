@@ -1,0 +1,9 @@
+name: "conditional-aggregate-handlers"
+format: "xls"
+fixture: "fixture.xlmfix"
+workbook: "generated.xls"
+success_flags:
+  - "__xlmacro_conditional_aggregates"
+fail_flags:
+  - "__xlmacro_fail"
+description: "Synthetic fixture covering conditional aggregate handlers and criteria operators."

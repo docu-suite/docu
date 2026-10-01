@@ -1,0 +1,22 @@
+﻿sheet XLM_APP_INPUT_DEFERRED
+auto_open A1
+
+A1 =ACTIVATE.PREV()
+A2 =APP.MINIMIZE()
+A3 =APP.RESTORE()
+A4 =APP.MOVE(1,1)
+A5 =APP.SIZE(600,400)
+A6 =RESTART(1)
+A7 =SEND.KEYS("%{F4}",TRUE)
+A8 =ACTIVATE.NOTES()
+A9 =APP.MAXIMIZE()
+A10 =APP.TITLE("xlmacro")
+A11 =CANCEL.KEY()
+A12 =DISABLE.INPUT(FALSE)
+A13 =ECHO(TRUE)
+A14 =APP.ACTIVATE("Microsoft Excel",FALSE)
+A15 =APP.ACTIVATE.MICROSOFT()
+A16 =SET.NAME("__xlmacro_command_app_input_deferred",TRUE)
+A17 =HALT()
+A80 =SET.NAME("__xlmacro_fail","deferred command handler mismatch")
+A81 =HALT()

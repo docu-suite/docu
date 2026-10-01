@@ -1,0 +1,16 @@
+description: "Synthetic VBA parser fixture covering declarations, conditional compilation constants, events, exported procedure attributes, class-only declarations, procedure parameters, and type-declaration suffixes in signatures."
+vba_check: true
+run_macros:
+  - "DeclarationRunner.CheckDeclarationsFixture"
+success_flags:
+  - "__vbamacro_declarations_pass"
+fail_flags:
+  - "__vbamacro_declarations_fail"
+references:
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/event-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/implements-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/deftype-statements-must-precede-declarations"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/declare-statement"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/ptrsafe-keyword"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/const-directive"
+  - "https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/type-declaration-character"

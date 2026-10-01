@@ -1,0 +1,11 @@
+name: top-level-formula-write
+format: xls
+status: ok
+line_count: 6
+output:
+CELL:A1        , FullEvaluation      , FORMULA("SET.NAME(""__xlmacro_top_level_write"",TRUE)",B1)
+CELL:A2        , FullEvaluation      , B1()
+CELL:B1        , FullEvaluation      , SET.NAME(__xlmacro_top_level_write,true)
+CELL:B2        , FullEvaluation      , RETURN()
+CELL:A3        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A4        , End                 , HALT()

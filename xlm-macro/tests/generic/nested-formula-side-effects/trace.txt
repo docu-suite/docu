@@ -1,0 +1,26 @@
+name: nested-formula-side-effects
+format: xls
+status: ok
+line_count: 21
+output:
+CELL:A1        , FullEvaluation      , FORMULA("SET.NAME(""__xlmacro_nested_one"",TRUE)",B1)
+CELL:A1        , FullEvaluation      , true
+CELL:A2        , FullEvaluation      , FORMULA("SET.NAME(""__xlmacro_nested_two"",TRUE)",C1)
+CELL:A2        , FullEvaluation      , false
+CELL:A3        , FullEvaluation      , B1()
+CELL:B1        , FullEvaluation      , SET.NAME(__xlmacro_nested_one,true)
+CELL:B2        , FullEvaluation      , RETURN()
+CELL:A4        , FullEvaluation      , C1()
+CELL:C1        , FullEvaluation      , SET.NAME(__xlmacro_nested_two,true)
+CELL:C2        , FullEvaluation      , RETURN()
+CELL:A5        , FullEvaluation      , RUN(XLM_SIDE_EFFECTS!D1)
+CELL:A5        , FullEvaluation      , false
+CELL:D1        , FullEvaluation      , SET.NAME(__xlmacro_nested_run,true)
+CELL:D2        , FullEvaluation      , RETURN()
+CELL:A6        , FullEvaluation      , FORMULA.FILL("SET.NAME(""__xlmacro_nested_count_fill"",TRUE)",E1)
+CELL:A6        , FullEvaluation      , 1
+CELL:A7        , FullEvaluation      , E1()
+CELL:E1        , FullEvaluation      , SET.NAME(__xlmacro_nested_count_fill,true)
+CELL:E2        , FullEvaluation      , RETURN()
+CELL:A8        , FullEvaluation      , SET.NAME(__xlmacro_pass,true)
+CELL:A9        , End                 , HALT()

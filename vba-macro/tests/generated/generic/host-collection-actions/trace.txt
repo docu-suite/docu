@@ -1,0 +1,5 @@
+VBA:synthetic/HostCollectionActionsFixture.bas:3::AutoOpen , FullEvaluation    , AutoOpen()
+VBA:synthetic/HostCollectionActionsFixture.bas:5::AutoOpen , EnvEmulation      , Environ("TEMP") -> "C:\\Users\\Public\\Temp"
+VBA:synthetic/HostCollectionActionsFixture.bas:5::AutoOpen , FullEvaluation    , payload = "C:\\Users\\Public\\Temp\\docvardump.txt"
+VBA:synthetic/HostCollectionActionsFixture.bas:6::AutoOpen , HostAction        , Object(Documents).Open("C:\\Users\\Public\\Temp\\docvardump.txt")
+VBA:synthetic/HostCollectionActionsFixture.bas:7::AutoOpen , HostAction        , Object(Workbooks).Open("C:\\Users\\Public\\Temp\\docvardump.txt")

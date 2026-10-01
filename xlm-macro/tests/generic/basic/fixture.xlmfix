@@ -1,0 +1,13 @@
+# compact XLM fixture: one cell and one formula per line
+sheet XLM_POC
+auto_open A1
+
+A1 =SET.NAME("greeting","hello")
+A2 =SET.NAME("joined",CONCATENATE(greeting,"-",CHAR(65)))
+A3 =IF(ISNUMBER(SEARCH("Windows",GET.WORKSPACE(1))),GOTO(R5C1),GOTO(R8C1))
+A4 =HALT()
+A5 =SET.NAME("joined_seen",joined)
+A6 =SET.NAME("__xlmacro_pass",TRUE)
+A7 =HALT()
+A8 =SET.NAME("__xlmacro_fail","not-windows branch")
+A9 =HALT()

@@ -1,0 +1,26 @@
+name: command-workbook-structure-deferred
+format: xls
+status: ok
+line_count: 21
+output:
+CELL:A1        , PartialEvaluation   , WORKGROUP(1)
+CELL:A2        , PartialEvaluation   , HIDE()
+CELL:A3        , PartialEvaluation   , UNHIDE()
+CELL:A4        , PartialEvaluation   , WORKBOOK.ADD()
+CELL:A5        , PartialEvaluation   , WORKBOOK.COPY()
+CELL:A6        , PartialEvaluation   , WORKBOOK.INSERT(1)
+CELL:A7        , PartialEvaluation   , WORKBOOK.MOVE(1)
+CELL:A8        , PartialEvaluation   , WORKBOOK.NAME("xlmacro")
+CELL:A9        , PartialEvaluation   , WORKBOOK.NEW()
+CELL:A10       , PartialEvaluation   , WORKBOOK.NEXT()
+CELL:A11       , PartialEvaluation   , WORKBOOK.OPTIONS()
+CELL:A12       , PartialEvaluation   , WORKBOOK.PREV()
+CELL:A13       , PartialEvaluation   , WORKBOOK.PROTECT(false,false,"")
+CELL:A14       , PartialEvaluation   , WORKBOOK.SCROLL(1)
+CELL:A15       , PartialEvaluation   , WORKBOOK.TAB.SPLIT(1)
+CELL:A16       , PartialEvaluation   , WORKGROUP.OPTIONS()
+CELL:A17       , PartialEvaluation   , WORKSPACE()
+CELL:A18       , PartialEvaluation   , WORKBOOK.HIDE("Book1")
+CELL:A19       , PartialEvaluation   , HIDE.DIALOG()
+CELL:A20       , FullEvaluation      , SET.NAME(__xlmacro_command_workbook_structure_deferred,true)
+CELL:A21       , End                 , HALT()
