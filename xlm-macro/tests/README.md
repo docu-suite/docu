@@ -1,4 +1,4 @@
-# XLM Generated Fixtures
+# XLM generated fixtures
 
 `xlm-macro/tests` contains the XLM crate's synthetic fixture suite. Public malware/article-backed samples live in the ignored companion checkout under `docu-set/tests/public`; this directory is only for generated Excel workbooks and the Rust harness that checks their XLM traces.
 
@@ -31,7 +31,7 @@ xlm-macro/tests/
 
 `corpus.rs` is an opt-in XLM smoke check for public samples. It does not own public sample metadata or snapshots; see the [docu-set test guide](https://github.com/docu-suite/docu-set/blob/master/tests/README.md).
 
-## Fixture Types
+## Fixture types
 
 Generic fixtures are compact one-sheet XLM workbooks generated from `fixture.xlmfix` by Excel COM automation. Special fixtures carry case-specific generators when they need multiple source files, custom workbook state, encryption, or non-generic setup. Reusable special helpers live under `xlm-macro/tests/special/scripts/`.
 
@@ -46,7 +46,7 @@ Keep fixtures compact. Prefer grouping related functions, argument forms, contro
 
 Add or extend generated fixtures when a workbook construction exposes a parser, loader, evaluator, control-flow, or output bug, or when implementing a handler whose behavior can be represented as real XLM cells. Use Rust-only unit tests for internal invariants that cannot naturally live in a workbook fixture.
 
-## Compact Fixture Format
+## Compact fixture format
 
 The generic fixture format is one cell or directive per line:
 
@@ -72,7 +72,7 @@ Use `value <cell> <text>` for literal cached cell values and `name <name> <cell>
 
 ## Commands
 
-### Rust Harness
+### Rust harness
 
 These commands run on any platform supported by Rust. They read existing generated workbook artifacts and compare Rust output with checked-in snapshots.
 
@@ -87,7 +87,7 @@ Generated workbook binaries are ignored build artifacts. The default Rust test r
 Refresh generated fixture snapshots after intentional behavior changes:
 
 ```sh
-cargo test -p xlm-macro --test generated generate_generated_reference_outputs -- --ignored --nocapture
+cargo test -p xlm-macro --test generated generate_generated_reference_outputs -- --ignored --exact --nocapture
 ```
 
 ### Windows Excel/PowerShell
@@ -126,7 +126,7 @@ powershell -ExecutionPolicy Bypass -File xlm-macro/tests/CheckExcel.ps1 -List
 
 By default the Excel checker runs non-interactive cases first and skips cases with `interactive: true`. Pass `-Interactive` to run those after the default set; the checker shows a warning because manual Excel macro-debugger interaction may be required.
 
-## Excel Check Metadata
+## Excel check metadata
 
 Generated fixtures used by the default Excel checker should avoid host interaction: dialogs, shell execution, network/file I/O, and deliberate infinite loops make COM automation modal or non-terminating.
 
@@ -146,50 +146,8 @@ Generated cases can use verdict names such as `SET.NAME("__xlmacro_pass",TRUE)` 
 
 `case.yml` may also include the same `environment:` mapping as public cases, which is useful for deterministic `EnvEmulation` and dialog fixtures that should not run in Excel.
 
-## Reviewing Generated Trace Output
+## Reviewing generated traces
 
-Generated `trace.txt` files are current-state snapshots for the Rust XLM emulator. After refreshing snapshots, review every changed file mechanically and visually before accepting it.
+Strict semantics is on by default. A fixture may set `strict_semantics: false` only when its description explains the malformed or unsupported behavior it exercises. Check the trace diff even when the tests pass: a missing host action, a new warning, or an unexpectedly empty or much longer trace can change what the fixture proves.
 
-Generated fixtures run strict macro semantics by default. This makes `SemanticViolation` diagnostics, including partial-string fallbacks produced by known handlers, fail the Rust harness instead of becoming accepted trace text. Use `strict_semantics: false` in `case.yml` only for a fixture that deliberately captures malformed or not-yet-implemented Excel behavior, and explain that in the case description.
-
-Useful mechanical scans:
-
-```sh
-rg -n "error: deobfuscation emitted [0-9]+ error marker\(s\)" xlm-macro/tests --glob trace.txt
-rg -n "status: error|PARSE.ERROR" xlm-macro/tests --glob trace.txt
-rg -n "SemanticViolation|ExternalFunction|partial-string-fallback" xlm-macro/tests --glob trace.txt
-rg -n "line_count: (0|[5-9][0-9]{3}|[1-9][0-9]{4,})" xlm-macro/tests --glob trace.txt
-```
-
-Review rules:
-
-- Treat `error: deobfuscation emitted ...`, `status: error`, `PARSE.ERROR`, and strict semantic failures as bugs in generated fixtures unless the case is explicitly loader-only or has a documented `strict_semantics: false` exception.
-- New or removed `flags` and `warnings` are behavior changes.
-- `line_count: 0` usually means the fixture did not execute; keep it only for a documented loader/control fixture.
-- Very large outputs should be inspected for missed loop detection, duplicate branch exploration, or formatting-only entrypoints.
-- `SemanticViolation` records should not appear in strict generated snapshots. If one is intentionally preserved, the case should opt out of strict semantics and describe the malformed trick, unsupported Excel behavior, or known follow-up bug.
-- `ExternalFunction` records are workbook-declared external callbacks or add-in functions. They are acceptable when metadata really declares the function and argument-list evaluation still preserves analyst-visible inputs.
-- `partial-string-fallback` means a known handler returned the original formula text because typed evaluation could not reach a concrete value. Review whether the unresolved name/reference/value is expected or points to missing evaluator/environment behavior.
-
-Visual checklist:
-
-- Look for payload actions trapped only inside `PartialEvaluation` noise: `CALL`, `EXEC`, `REGISTER`, generated `FORMULA(...)`, `DllRegisterServer`, `URLDownloadToFile`, `ShellExecute`, `CreateThread`, and memory/process APIs.
-- If a partial parent contains a payload call, check whether the same cell or a following generated cell also has a separate side-effect record.
-- Simple padding should usually evaluate away, especially stable scalar arithmetic/string wrappers used only to hide a macro call.
-- Check control flow around `RUN`, `GOTO`, named functions, sheet-qualified references, and generated formulas. Missing sheet prefixes, early stops, or a final line before an obvious target often mean a jump/resume bug.
-- Inspect long `WHILE`/`NEXT` regions. A valid row-walking loop should advance a condition cell/name and eventually reach a sentinel or payload.
-- Suspicious unresolved strings inside final API arguments may be a deobfuscation miss unless the case description explains why they are expected.
-- Ordinary spaces and tabs should stay visible as-is; embedded newlines may be escaped as `\n`.
-- `BYTES[n](HH HH ...)` is expected for byte-oriented payload strings built from `CHAR` chains or passed to memory-copy APIs. It should improve clarity for shellcode-like data, not replace readable command/script strings.
-
-## Comparing With Other Tools
-
-Another XLM deobfuscator can be useful when deciding whether Rust missed behavior, but it should not be treated as a perfect oracle. Use comparisons mainly to answer whether another implementation reached a useful payload line that Rust missed.
-
-When comparing:
-
-- Prefer fileless/manual-safe workflows. If a tool requires a real file path, extract into an isolated throwaway directory and remove it after the run.
-- Use equivalent options: workbook password, day override, indentation, and output format.
-- Prefer bounded runs or wrapper timeouts for suspicious loop cases.
-- Compare high-signal records first: `CALL`, `EXEC`, `REGISTER`, `FORMULA`, `RUN`, `GOTO`, branch lines, and the last executed cell.
-- If Rust emits extra records, verify they are plausible side effects or staged formulas rather than duplicate execution.
+When comparing traces, use the same start cell, password, and environment. Check whether both traces reach the same host action before comparing their formatting.

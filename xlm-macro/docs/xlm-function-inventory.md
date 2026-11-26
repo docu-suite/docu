@@ -1,8 +1,8 @@
-# XLM Function Inventory
+# XLM function inventory
 
-Generated from the encoded BIFF FTAB/CETAB metadata, semantic registry, evaluator handler inventory, generated fixture formulas, and handler review metadata.
+This manually maintained inventory records support for the reviewed argument forms of BIFF FTAB/CETAB functions. The totals also include the worksheet and runtime handlers listed separately below. A handler or fixture alone does not establish full Excel compatibility.
 
-## Support Status
+## Support status
 
 `supported` means the handler is intended to match documented deterministic Excel/XLM behavior for the implemented argument forms. `partial` means the function has an explicit handler, but it intentionally uses lightweight emulation, deterministic defaults, approximations, or no-backend behavior. `unsupported` means the function is known and inspected enough to explain why no handler exists yet. `unknown` means the function remains an inventory item for future research.
 
@@ -13,7 +13,7 @@ Generated from the encoded BIFF FTAB/CETAB metadata, semantic registry, evaluato
 |unsupported|0|Known function remains unimplemented for a documented reason.|
 |unknown|0|Not inspected enough to classify beyond missing handler.|
 
-## Partial Support Categories
+## Partial support categories
 
 | count | fixtures | category |
 | --- | --- | --- |
@@ -49,14 +49,14 @@ Generated from the encoded BIFF FTAB/CETAB metadata, semantic registry, evaluato
 |1|1|Specialized depreciation logic is fixture-checked against Excel for coefficient and terminal-period behavior; broader edge-case parity needs more oracle coverage.|
 |1|1|VBA project metadata lookup returns a deterministic no-backend error; VBA source/project inspection is not modeled here.|
 
-## Native Worksheet Handlers Outside Encoded FTAB/CETAB Tables
+## Native worksheet handlers outside encoded FTAB/CETAB tables
 
 | function | table | spec | handler | fixtures | support | notes |
 | --- | --- | --- | --- | --- | --- | --- |
 |ARABIC||+|+||supported||
 |UNICODE||+|+|+|supported||
 
-## Runtime Or Pseudo Handlers Outside XLM Function Tables
+## Runtime or pseudo handlers outside XLM function tables
 
 These names are evaluator hooks, not encoded FTAB/CETAB XLM functions.
 
@@ -66,7 +66,7 @@ These names are evaluator hooks, not encoded FTAB/CETAB XLM functions.
 |KERNEL32.VIRTUALALLOC||+|+|+|partial|Selected API behavior is simulated for common payload staging; this is not a general Windows API emulator.|
 |KERNEL32.WRITEPROCESSMEMORY||+|+|+|partial|Selected API behavior is simulated for common payload staging; this is not a general Windows API emulator.|
 
-## Full Inventory
+## Full inventory
 
 | function | table | spec | handler | fixtures | support | notes |
 | --- | --- | --- | --- | --- | --- | --- |

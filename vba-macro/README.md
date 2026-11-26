@@ -1,8 +1,6 @@
 # vba-macro
 
-`vba-macro` is the source-VBA parser and deobfuscation runtime used by the `docu` workspace. It owns VBA source text handling: module parsing, syntax diagnostics, source-preserving AST output, and focused emulation for common malware deobfuscation patterns.
-
-Source VBA and compiled VBA P-code are separate frontends in this suite. `vba-macro` handles source text; `vba-pcode` handles compiled bytecode; `docu` adapts both into the unified document trace model. Shared document/container helpers live in `docu-core`, and shared Windows API/runtime behavior lives in `docu-win-rt`. See `../docs/ARCHITECTURE.md` for the suite architecture.
+`vba-macro` parses VBA source modules and emulates them against a simulated Office host. For compiled bytecode, see [vba-pcode](../vba-pcode/README.md).
 
 ## Capabilities
 
@@ -14,21 +12,8 @@ Source VBA and compiled VBA P-code are separate frontends in this suite. `vba-ma
 
 ## Tests
 
-Run crate tests:
-
 ```sh
-cargo test -p vba-macro
+cargo test -p vba-macro --locked
 ```
 
-Run public parser/emulation snapshot tests:
-
-```sh
-cargo test -p vba-macro --test public
-```
-
-Regenerate snapshots after intentional parser or trace changes:
-
-```sh
-cargo test -p vba-macro --test public generate_public_parser_snapshots -- --ignored --nocapture
-cargo test -p vba-macro --test generated generate_generated_parser_snapshots -- --ignored --nocapture
-```
+The default tests use synthetic fixtures. See the [fixture guide](tests/README.md) for optional corpus checks, snapshot regeneration, and Excel validation.

@@ -14,26 +14,33 @@ use vba_macro::{EmulationOptions, emulate};
 #[derive(Debug, Parser)]
 #[command(name = "docu-vba")]
 #[command(version)]
-#[command(about = "Extract and print VBA source modules from Office documents")]
+#[command(about = "Extract VBA modules or emulate source VBA and compiled P-code")]
 struct Args {
+    /// Office document or VBA project to inspect.
     #[arg(value_name = "FILE_PATH")]
     file: PathBuf,
 
+    /// Write the extracted source modules to this directory.
     #[arg(short = 'o', long = "output-dir", value_name = "DIR")]
     output_dir: Option<PathBuf>,
 
+    /// Omit module source text from the console output.
     #[arg(long = "no-print")]
     no_print: bool,
 
+    /// Emulate the VBA source and print its trace.
     #[arg(long = "macro", conflicts_with = "pcode_emulation")]
     macro_emulation: bool,
 
+    /// Emulate compiled VBA P-code and print its trace.
     #[arg(long = "pcode", conflicts_with = "macro_emulation")]
     pcode_emulation: bool,
 
+    /// Write compiled bytes, disassembly, and other P-code artifacts to this directory.
     #[arg(long = "pcode-output-dir", value_name = "DIR")]
     pcode_output_dir: Option<PathBuf>,
 
+    /// Start source emulation (--macro) at this procedure; repeat for multiple entrypoints.
     #[arg(long = "entry", value_name = "PROCEDURE")]
     entrypoints: Vec<String>,
 }

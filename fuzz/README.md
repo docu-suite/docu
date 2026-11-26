@@ -1,6 +1,6 @@
 # Fuzzing
 
-This directory is a cargo-fuzz package kept outside the normal workspace so regular `cargo test --workspace` runs do not pull in libFuzzer. Targets depend on local crates through path dependencies, which is the same boundary an OSS-Fuzz build can use later.
+This directory is a cargo-fuzz package kept outside the normal workspace so regular `cargo test --workspace` runs do not pull in libFuzzer. Run the commands below from the repository root.
 
 Install the runner once:
 
@@ -16,7 +16,7 @@ $env:LIB = "$clangRuntime;$env:LIB"
 $env:PATH = "$clangRuntime;$env:PATH"
 ```
 
-Seed local corpora from the public corpus and generated trace artifacts:
+Optional: the seeder extracts raw malware from the companion corpus. Read the [corpus safety warning](https://github.com/docu-suite/docu-set#readme) before using it in an isolated environment:
 
 ```sh
 cargo run --manifest-path fuzz/Cargo.toml --bin seed_corpus -- --public docu-set/tests/public

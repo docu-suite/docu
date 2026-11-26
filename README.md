@@ -1,42 +1,52 @@
 # docu
 
-`docu` is a Rust suite for fast, deep analysis of Microsoft Office documents. It combines recursive static inspection, macro deobfuscation, deterministic emulation, Office crypto handling, and detector-oriented outputs in one set of focused CLI tools.
+`docu` is a suite of Rust tools for investigating suspicious Microsoft Office documents without opening Office or executing a payload.
 
-The project is built for malware research and triage: inspect document structure, recover macro behavior, surface payload strings and host-facing actions, and keep parser/runtime uncertainty visible instead of hiding it.
+- Identify the document format and inspect its streams, parts, and relationships.
+- Unpack embedded files and extract VBA source for separate analysis.
+- Emulate and trace text VBA scripts, compiled VBA P-code, and Excel 4.0 macros (XLM) in a partially simulated Windows environment.
+- Find DDE links and structural evidence of specific Office exploits.
+- Identify encryption schemes, recover weak passwords, export hashes for hashcat, and decrypt supported files.
 
-[Website and demo cases](https://docu-suite.github.io/) | [Contributing](CONTRIBUTING.md)
+[Quick file analysis](https://docu-suite.github.io/analysis/) (in browser, no upload)
+
+> [!NOTE]
+> `docu` is under active development. Before 1.0, Rust APIs, CLI output, and protobuf field numbers and enum values can change. Pin a revision if another tool depends on them.
 
 ## Highlights
 
-- Recursive static analysis for classic Office CFB files, OOXML packages, RTF, embedded OLE objects, OneNote sections, and related Office containers.
-- Side-effect-free emulation for Excel 4.0/XLM, source VBA, and compiled VBA P-code, with a unified document trace when behavior crosses subsystems.
-- Focused macro tools for isolated XLM and VBA/P-code review when a full document trace is too broad.
-- Office crypto helpers for password verification, selected decryption flows, and hashcat-ready exports.
-- Structured analyst outputs backed by protobuf models: [file_info.proto](docu/proto/docu/file_info.proto) and [trace.proto](docu/proto/docu/trace.proto).
+[Explore demo cases](https://docu-suite.github.io/examples/) for a guided look at selected documents. The [docu-set corpus](https://github.com/docu-suite/docu-set#readme) covers many more cases.
 
-## CLI Tools
+### One document, two versions of a macro
 
-Every tool has `--help`; the examples below are the common starting points.
+In this [VBA stomping case](https://docu-suite.github.io/examples/#case-stomping), the same Word document contains two versions of `AutoOpen`. Compare the visible VBA source with the compiled P-code (location and status columns omitted):
 
-| Tool | Role | Example |
-| --- | --- | --- |
-| `docu` | quick document summary and next-step hints | `docu sample.docm` |
-| `docu-file` | recursive static file information | `docu-file sample.docm` |
-| `docu-emul` | unified whole-document emulation | `docu-emul sample.xlsm` |
-| `docu-xlm` | focused Excel 4.0/XLM tracing | `docu-xlm trace sample.xls` |
-| `docu-vba` | VBA extraction and focused VBA/P-code emulation | `docu-vba sample.docm --macro` |
-| `docu-crypto` | Office password and crypto workflows | `docu-crypto brute-pass sample.xls --word infected` |
+```console
+$ docu-vba sample.docm --macro
+MsgBox("Fake, fake, so fake!") -> 1
 
-Useful focused commands:
-
-```sh
-docu-file sample.docm --full
-docu-vba sample.docm --output-dir out-vba --no-print
-docu-vba sample.docm --pcode
-docu-crypto decrypt sample.xlsx --password infected --output sample.decrypted.xlsx
+$ docu-emul sample.docm
+DownloadAndExecute()
+oStream[ADODB.Stream].SaveToFile("C:\\Users\\Public\\Temp\\test222.exe", 2)
 ```
 
-Install from source with Rust 1.99 or newer and your platform's Rust linker/build tools:
+The source trace stops at the message box. Whole-document emulation selects P-code and shows where the macro would write an executable. No file is written by the emulated macro.
+
+### An Equation Editor exploit inside an Excel workbook
+
+In this [XLSX case](https://docu-suite.github.io/examples/#case-equation-structure), `docu-file sample.xlsx` follows the workbook's embedded object at `xl/embeddings/oleObject1.bin`. Its static report identifies the exploit inside that object:
+
+```yaml
+exploits:
+- cve: CVE-2018-0798
+  location: cfb/EqUaTiON natiVE
+```
+
+The workbook inherits the exploit flag. The CVE and stream location tell the analyst which object to inspect.
+
+## Quick start
+
+Install the six CLI tools from source with Rust 1.99 or newer and your platform's [build tools](CONTRIBUTING.md#setup):
 
 ```sh
 git clone https://github.com/docu-suite/docu.git
@@ -44,38 +54,55 @@ cd docu
 cargo install --path docu --locked
 ```
 
-This installs the six analysis CLIs. Cargo installs executables into its `bin` directory, which must be on `PATH`. For local development, use `cargo build --workspace --locked` and run tools from `target/debug/` instead. See [development setup](CONTRIBUTING.md) for prerequisites and test profiles.
+With Cargo's `bin` directory on your `PATH`, start with a document you already have:
 
-## Supported Formats
+```sh
+docu path/to/document.docm
+```
 
-Coverage is intentionally driven by public and malware corpora:
+The summary identifies the format and suggests what to inspect next. You do not need the sample corpus to use the tools.
 
-- CFB containers and classic Office files: `.doc`, `.xls`, `.ppt`, `.pub`, `.msg`, `.oft`, `.tpl`, plus embedded MS-OLEDS OLE object wrappers.
-- OOXML ZIP packages: `.docx`, `.docm`, `.xlsx`, `.xlsm`, `.xlsb`, `.pptx`, `.pptm`, and embedded OPC packages.
-- Macro surfaces: Excel 4.0/XLM macros, source VBA, and compiled VBA P-code.
-- Embedded and related formats: RTF, SYLK/SLK, MIME/EML, OneNote `.one` sections, OLE Package streams, CLSID metadata, OOXML relationships, DDE evidence, and selected Office crypto schemes.
+## CLI tools
 
-## Design Notes
+| Tool | What you get | Example |
+| --- | --- | --- |
+| `docu` | A document summary and suggested next steps | `docu sample.docm` |
+| `docu-file` | The container structure, embedded objects, and findings for each object | `docu-file sample.docm` |
+| `docu-emul` | One behavior trace across the document's supported macro runtimes | `docu-emul sample.xlsm` |
+| `docu-xlm` | A trace of Excel 4.0 (XLM) macro execution | `docu-xlm trace sample.xls` |
+| `docu-vba` | Extracted VBA source, or a trace of source VBA (`--macro`) or compiled P-code (`--pcode`) | `docu-vba sample.docm --pcode` |
+| `docu-crypto` | Password checks, decryption for supported Office formats, and hashcat exports | `docu-crypto decrypt sample.xlsx --password example --output plain.xlsx` |
 
-`docu` does not execute Office, shell commands, OLE actions, downloaded payloads, or native code. Emulators are deterministic translators/runtimes that try to recover analyst-useful behavior while preserving unresolved values, recovery warnings, and semantic uncertainty in the output.
+Each tool has `--help`. For password checks, decryption, and hashcat examples, see the [Office crypto guide](docs/crypto-guide.md).
 
-Whole-document emulation coordinates supported macro subsystems. Focused tools remain available for narrow review: `docu-xlm` for XLM, `docu-vba --macro` for source VBA, and `docu-vba --pcode` for compiled VBA P-code.
+## Supported formats
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for crate ownership, runtime design, unified traces, and refactoring rules. Office crypto and hashcat workflows live in [docs/crypto-guide.md](docs/crypto-guide.md).
+- **Office binary files:** Word, Excel, PowerPoint, Publisher, and Outlook files in CFB containers, including `.doc`, `.xls`, `.ppt`, `.pub`, `.msg`, `.oft`, and `.tpl`.
+- **Office packages:** Word, Excel, and PowerPoint OOXML packages, including macro-enabled documents and `.xlsb` workbooks.
+- **Other inputs:** RTF, SYLK (`.slk`), CSV, MIME email (`.eml`), OneNote sections (`.one`), and Windows shortcuts (`.lnk` and `.url`).
 
-Public corpus samples and generated review artifacts live in the companion repository [docu-set](https://github.com/docu-suite/docu-set). For corpus tests or regeneration, clone it manually into the repository root as `docu-set/`. The main repository intentionally ignores that directory. The corpus contains malware; read its handling warning before cloning.
+Static inspection follows embedded OLE objects and nested Office packages. Depending on the format, it can expose DDE fields, class identifiers, relationships, and encryption details. Deterministic emulation covers XLM, source VBA, and compiled VBA P-code. Warnings and unresolved values remain visible in the results.
 
-## Scope
+Use `docu` for research and triage, not as a primary malware detector. An empty trace does not establish that a document is safe.
 
-The suite is useful for research, triage, and parser/runtime investigation, but it is not intended to be a proactive or bypass-resistant primary detection engine.
+## Development
 
-The project is pre-1.0: Rust APIs, CLI output, and protobuf field numbers and enum values may change. Pin a revision when integrating with the suite.
+The [architecture guide](docs/ARCHITECTURE.md) describes the crates and how the macro runtimes share a trace. The protobuf schemas define the [static findings](docu/proto/docu/file_info.proto) and [emulation trace](docu/proto/docu/trace.proto). See [Contributing](CONTRIBUTING.md) to build the workspace and run its tests.
 
-The project is built with help from AI tools, especially for automation and runtime-behavior research. The development policy avoids copying or inspecting copyleft-protected implementation code from similar projects. The main inputs are public specifications, public infosec writeups, corpus research, and black-box comparisons with Microsoft Office and other tools. The project is licensed under Apache-2.0.
+> [!CAUTION]
+> The optional [docu-set corpus](https://github.com/docu-suite/docu-set#readme) contains real malware. Read its handling warning before cloning it. Corpus tests and snapshot regeneration expect the checkout at `docu-set/` inside this repository.
+
+### Use of AI
+
+We use AI tools for tasks such as writing code, investigating Office behavior, and building regression tests. Contributors are responsible for understanding their changes, checking their sources, and validating the results.
+
+## License
+
+`docu` is licensed under [Apache-2.0](LICENSE). We base our implementations on public specifications, published research, and black-box comparisons with Microsoft Office and other tools. Our [research policy](CONTRIBUTING.md#research-and-contribution-policy) rules out copying or inspecting competing copyleft implementations and decompiling or disassembling proprietary software.
 
 ## Acknowledgements
 
-This project stands on work and test material from:
+These projects contributed research tools or test material:
 
 - [oletools](https://github.com/decalage2/oletools)
 - [pcodedmp](https://github.com/bontchev/pcodedmp)

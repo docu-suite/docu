@@ -21,11 +21,11 @@ struct CryptoArgs {
 #[derive(Debug, Subcommand)]
 enum CryptoCommand {
     #[command(name = "brute-pass")]
-    #[command(about = "Brute-force simple Office document passwords")]
+    #[command(about = "Check password candidates and print hashcat input for supported schemes")]
     BrutePass(BrutePassArgs),
 
     #[command(name = "decrypt")]
-    #[command(about = "Decrypt an encrypted Office document into a separate file")]
+    #[command(about = "Decrypt a supported Office document with a known password")]
     Decrypt(DecryptArgs),
 }
 

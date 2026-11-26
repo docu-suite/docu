@@ -1,8 +1,6 @@
 # xlm-macro
 
-`xlm-macro` is the Excel 4.0/XLM parser and deobfuscation runtime used by the `docu` workspace. It owns XLM-capable workbook loading, formula parsing, workbook/macro-sheet analysis, deterministic XLM emulation, and trace output.
-
-XLM-specific parsing, workbook loading, analysis, extraction, and runtime logic live in this crate. Whole-document orchestration and user-facing CLI entry points live in `docu`. Shared document/container helpers and generic Excel primitives live in `docu-core`, and shared Windows API/runtime behavior lives in `docu-win-rt`. See `../docs/ARCHITECTURE.md` for the suite architecture.
+`xlm-macro` parses and emulates Excel 4.0 (XLM) macros. It loads macro sheets, evaluates formulas, and records changes to workbook state without running Excel.
 
 ## Capabilities
 
@@ -14,22 +12,8 @@ XLM-specific parsing, workbook loading, analysis, extraction, and runtime logic 
 
 ## Tests
 
-Run crate tests:
-
 ```sh
-cargo test -p xlm-macro
+cargo test -p xlm-macro --locked
 ```
 
-Check public API examples while changing crate boundaries:
-
-```sh
-cargo check -p xlm-macro --examples
-```
-
-Regenerate generated fixture traces after intentional behavior changes:
-
-```sh
-cargo test -p xlm-macro --test generated generate_generated_reference_outputs -- --ignored --nocapture
-```
-
-Review generated output changes with `xlm-macro/tests/README.md`.
+See the [function inventory](docs/xlm-function-inventory.md) for support by function and the [fixture guide](tests/README.md) for workbook-backed checks and snapshot regeneration.

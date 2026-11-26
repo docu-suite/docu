@@ -1,8 +1,6 @@
 # vba-pcode
 
-`vba-pcode` is the compiled VBA P-code decoder and conservative runtime frontend used by the `docu` workspace. It handles the bytecode side of VBA projects: stream decoding, operation lifting, procedure/control-flow recovery, source/P-code comparison, and trace extraction from compiled code.
-
-Source VBA and compiled VBA P-code are separate frontends in this suite. `vba-macro` handles source text; `vba-pcode` handles compiled bytecode; `docu` adapts both into the unified document trace model. Shared document/container helpers live in `docu-core`, and shared Windows API/runtime behavior lives in `docu-win-rt`. See `../docs/ARCHITECTURE.md` for the suite architecture.
+`vba-pcode` decodes compiled VBA modules and recovers control flow and runtime operations from their bytecode. For VBA source text, see [vba-macro](../vba-macro/README.md).
 
 ## Capabilities
 
@@ -15,8 +13,8 @@ Source VBA and compiled VBA P-code are separate frontends in this suite. `vba-ma
 
 ## Tests
 
-Run crate tests:
-
 ```sh
-cargo test -p vba-pcode
+cargo test -p vba-pcode --locked
 ```
+
+The [VBA fixture guide](../vba-macro/tests/README.md#windows-and-excel) describes the optional Excel-based P-code checks.

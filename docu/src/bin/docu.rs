@@ -8,6 +8,7 @@ use docu_core::report::render_document_summary;
 #[command(version)]
 #[command(about = "Summarize Microsoft Office documents and suggest deeper docu tools")]
 struct Args {
+    /// Document to summarize.
     #[arg(value_name = "FILE_PATH")]
     file: PathBuf,
 }

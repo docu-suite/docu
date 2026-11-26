@@ -8,21 +8,27 @@ use docu::{FILE_INFO_PROTO, FileInfoOptions, render_file_info};
 #[command(version)]
 #[command(about = "Print recursive static file information for Office documents")]
 struct Args {
+    /// Document to inspect (omit when printing the schema).
     #[arg(value_name = "FILE_PATH", required_unless_present = "file_info_schema")]
     file: Option<PathBuf>,
 
+    /// Print file_info.proto instead of analyzing a file.
     #[arg(long = "file-info-schema")]
     file_info_schema: bool,
 
+    /// Password to try when reading encrypted content.
     #[arg(short = 'p', long = "password")]
     password: Option<String>,
 
+    /// Reject recoverable errors that normally produce warnings.
     #[arg(long = "strict")]
     strict: bool,
 
+    /// Include byte offsets where available.
     #[arg(long = "offsets")]
     offsets: bool,
 
+    /// Include false, null, and empty fields in the YAML report.
     #[arg(long = "full")]
     full: bool,
 }
