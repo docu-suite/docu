@@ -15,7 +15,7 @@ If a local Cargo configuration injects nightly-only flags, clear them for the st
 
 ## Self-contained checks
 
-The [CI workflow](.github/workflows/ci.yml) runs on pull requests, pushes to `master`, and manual dispatch. Linux, Windows, and macOS run the workspace tests and build all six release CLIs with the pinned Rust toolchain. Download the archive for your OS and architecture from the workflow run's **Artifacts** section (retained for seven days). Linux also checks formatting, examples, Clippy, rustdoc, and the `wasm32-unknown-unknown` build of `docu-wasm`. CI does not clone the malware corpus or run Office.
+The [CI workflow](.github/workflows/ci.yml) runs on pull requests, pushes to `master` or `v*` tags, and manual dispatch. Linux, Windows, and macOS run the workspace tests and build all six release CLIs with the pinned Rust toolchain. Download the archive for your OS and architecture from the workflow run's **Artifacts** section (retained for seven days). Linux also checks formatting, examples, Clippy, rustdoc, and the `wasm32-unknown-unknown` build of `docu-wasm`. CI does not clone the malware corpus or run Office.
 
 Run from the main repository root:
 
@@ -52,6 +52,10 @@ cargo test -p xlm-macro --test generated generated_outputs_match_expected --lock
 ```
 
 Never run a blanket `--ignored` command: ignored tests also include snapshot writers and Office automation. Regeneration commands belong to the relevant test guide, and must be followed by diff review. Strict static processing and dynamic semantic checks are enabled by default; do not relax them to approve unexplained output.
+
+## Releases
+
+Tag the release commit (for example, `git tag v0.1.1`) and push that tag (`git push <remote> v0.1.1`). Once all CI checks pass, the tag run creates a draft with generated release notes and the three CLI archives. Review the notes and assets under **Releases**, then select **Publish release**. CI never publishes a release or overwrites an existing draft. If an upload fails partway through, inspect the draft and attach any missing archives from that run before publishing.
 
 ## Research and contribution policy
 
