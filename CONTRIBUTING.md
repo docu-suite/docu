@@ -55,6 +55,8 @@ Never run a blanket `--ignored` command: ignored tests also include snapshot wri
 
 ## Releases
 
+CI names each CLI archive `docu-v<version>-<rust-target>`, using the version reported by `docu --version`. Linux and macOS use `.tar.gz`; Windows uses `.zip`. For example: `docu-v0.1.0-aarch64-apple-darwin.tar.gz` and `docu-v0.1.0-x86_64-pc-windows-msvc.zip`. A release tag must match the CLI version in `docu/Cargo.toml`.
+
 Tag the release commit (for example, `git tag v0.1.1`) and push that tag (`git push <remote> v0.1.1`). Once all CI checks pass, the tag run creates a draft with generated release notes and the three CLI archives. Review the notes and assets under **Releases**, then select **Publish release**. CI never publishes a release or overwrites an existing draft. If an upload fails partway through, inspect the draft and attach any missing archives from that run before publishing.
 
 ## Research and contribution policy
