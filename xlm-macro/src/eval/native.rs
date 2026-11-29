@@ -3,7 +3,7 @@ use docu_win_rt::{
     WindowsOutcome, WindowsRenderedArgument, WindowsStatus, WindowsValue, WindowsWarningKind,
 };
 
-use crate::parser::Expr;
+use crate::parser::{Expr, ExprKind};
 
 use super::byte_string::{
     display_call_arg, excel_bytes_from_result, format_bytes_literal, format_call_text,
@@ -136,11 +136,6 @@ impl Interpreter {
             );
         }
 
-        // special case: shellcode loaders may decode Base64 chunks directly into an allocated buffer.
-        // sha256: 52d4dd633bc5e7ccf1f15922352099cb942ae62b14997b5f040641285adcc765
-        // sha256: b7d6632325cddcdf3bd08753fdfd95c3605b104c17de40bfaa30014f3b24cff2
-        // sha256: bc90de5dd943aefd735309ee780df1c25b25204749a0a34dd50041e87d3439c4
-        // sha256: cab2347dd605b54ad6b2c913e6251eb0b795718dd7b8bc5d8ff0170572fb165c
         let outcome = self
             .windows_runtime
             .crypt_string_to_binary(&native_values(&evaluated));
@@ -267,9 +262,6 @@ impl Interpreter {
                 format_native_call_text(name, args, None, None),
             ));
         }
-        // special case: shellcode loaders may stage decoded bytes through native memory APIs.
-        // sha256: 029f0061ac3fb82a63d4a0887b79a8654f110156dd45df066b1bf32c75c22c54
-        // sha256: a5ed5b6a208be1397880f5e7922a6b5f58afe0ae38eeb65d344c6e1e50ed5867
         let outcome = self
             .windows_runtime
             .call(&module, &procedure, &native_values(&args[3..]))?;
@@ -291,7 +283,7 @@ impl Interpreter {
         original_text: &str,
     ) -> EvalResult {
         let required = if id_mode { 3 } else { 4 };
-        if args.len() < required {
+        if args.len() < (if id_mode { 2 } else { required }) {
             return EvalResult::new(
                 EvalStatus::PartialEvaluation,
                 Value::Number(0.0),
@@ -307,10 +299,31 @@ impl Interpreter {
                     .text_unwrapped()
             })
             .collect::<Vec<_>>();
-        let function_name = format!("{}.{}", values[0], values[1]);
-        let signature = values[2].clone();
-        let prototype = NativePrototype::parse(&signature);
+        // REGISTER.ID(module, procedure) looks up an existing registration.
+        // https://support.microsoft.com/en-au/excel/functions/register-id-function
+        let key = (
+            values[0].to_ascii_lowercase(),
+            values[1].to_ascii_lowercase(),
+        );
+        let lookup_only = id_mode
+            && args
+                .get(2)
+                .is_none_or(|arg| matches!(arg.kind, ExprKind::Empty));
+        let function_name = if lookup_only {
+            let Some(id) = self.registered_ids.get(&key) else {
+                // No matching registration in the simulated host; it does not load
+                // an XLL to invoke xlAutoRegister and discover its prototype.
+                return super::result_utils::excel_value_error();
+            };
+            id.clone()
+        } else {
+            self.registered_ids
+                .entry(key)
+                .or_insert_with(|| format!("{}.{}", values[0], values[1]))
+                .clone()
+        };
         if !id_mode {
+            let prototype = NativePrototype::parse(&values[2]);
             let alias = values[3].clone();
             self.registered_functions.insert(
                 alias,

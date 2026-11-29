@@ -67,7 +67,6 @@ fn should_tolerate_document_text_extraction_error(summary: &DocumentSummary) -> 
     // useful container metadata. Keep strict mode focused on the visible
     // recovery warning instead of aborting on unavailable document body text.
     // sha256: d6b8ce8397d06d649bca003ded54e751fb35fa1b531c95cc603a8d8f22ffe845
-    // sha256: 1a6346752bc8a41be47541193dad405c1c68cf1ddd56a0d8c05bdc60dcead901
     summary
         .warnings
         .iter()

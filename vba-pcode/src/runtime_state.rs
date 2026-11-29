@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::array_state::PcodeArrayStates;
 use crate::model::{PcodeLiftedExpr, PcodeLiftedStatement};
@@ -31,6 +31,7 @@ pub(crate) fn pcode_array_reset_targets(statement: &PcodeLiftedStatement) -> Opt
 
 #[derive(Clone, Default)]
 pub(crate) struct PcodeRuntimeState {
+    pub(crate) replay_values: BTreeSet<u16>,
     pub(crate) string_states: BTreeMap<u16, PcodeStringState>,
     pub(crate) scalar_states: BTreeMap<u16, PcodeRuntimeScalar>,
     pub(crate) array_states: PcodeArrayStates,
@@ -47,6 +48,7 @@ pub(crate) struct PcodeRuntimeState {
 
 impl PcodeRuntimeState {
     pub(crate) fn clear_procedure(&mut self) {
+        self.replay_values.clear();
         self.string_states.clear();
         self.scalar_states.clear();
         self.array_states.clear();
@@ -72,6 +74,48 @@ impl PcodeRuntimeState {
         self.emitted_scalar_values.remove(&id);
         self.emitted_unresolved_values.remove(&id);
         self.pending_unresolved_values.remove(&id);
+    }
+
+    pub(crate) fn join_branch(&mut self, other: &Self) {
+        self.replay_values.extend(&other.replay_values);
+        for id in self
+            .scalar_states
+            .keys()
+            .chain(other.scalar_states.keys())
+            .chain(self.string_states.keys())
+            .chain(other.string_states.keys())
+        {
+            if self.scalar_states.get(id) != other.scalar_states.get(id)
+                || self.string_states.get(id).map(|s| &s.value)
+                    != other.string_states.get(id).map(|s| &s.value)
+            {
+                self.replay_values.insert(*id);
+            }
+        }
+        self.string_states.retain(|k, v| {
+            other
+                .string_states
+                .get(k)
+                .is_some_and(|s| s.value == v.value)
+        });
+        self.scalar_states
+            .retain(|k, v| other.scalar_states.get(k) == Some(v));
+        self.array_states
+            .retain(|k, v| other.array_states.get(k) == Some(v));
+        self.object_states
+            .retain(|k, v| other.object_states.get(k) == Some(v));
+        self.indexed_object_states
+            .retain(|k, v| other.indexed_object_states.get(k) == Some(v));
+        self.pending_unresolved_values
+            .retain(|k, v| other.pending_unresolved_values.get(k) == Some(v));
+        self.emitted_scalar_values
+            .retain(|k, v| other.emitted_scalar_values.get(k) == Some(v));
+        self.emitted_string_values
+            .retain(|k, v| other.emitted_string_values.get(k) == Some(v));
+        self.emitted_byte_values
+            .retain(|k, v| other.emitted_byte_values.get(k) == Some(v));
+        self.emitted_unresolved_values
+            .retain(|k, v| other.emitted_unresolved_values.get(k) == Some(v));
     }
 
     pub(crate) fn erase_array(&mut self, id: u16) {

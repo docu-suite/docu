@@ -18,7 +18,10 @@ use crate::{
 
 impl PcodeModule {
     pub fn lift_lines(&self) -> Vec<PcodeLiftedLine> {
-        self.lines.iter().map(lift_line).collect()
+        self.lines
+            .iter()
+            .map(|line| lift_line(line, self.vba_version))
+            .collect()
     }
 
     pub(crate) fn with_module_constructor_types(&self, names: &PcodeNameMap) -> PcodeNameMap {

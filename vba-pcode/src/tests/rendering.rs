@@ -1572,3 +1572,15 @@ fn project_identifier_table_resolves_wmi_call_and_member_at_boundary() {
         "GetObject(\"WinMgmts:\").InstancesOf(\"Win32_Process\")"
     );
 }
+#[test]
+fn a_known_table_base_takes_precedence_over_platform_bias() {
+    let identifiers = vec!["First".into(), "Second".into()];
+    let table =
+        PcodeNameMap::from_project_identifier_table(&identifiers, Some(0x107), Some(7), false);
+    let fallback = PcodeNameMap::from_project_identifiers(&identifiers, Some(7), false);
+    assert_eq!(table.explicit_identifier(0x20e), Some("First"));
+    assert_eq!(table.explicit_identifier(0x210), Some("Second"));
+    assert_eq!(fallback.explicit_identifier(0x208), Some("First"));
+    assert!(table.project_identifier_bias_alternates.is_empty());
+    assert!(!fallback.project_identifier_bias_alternates.is_empty());
+}

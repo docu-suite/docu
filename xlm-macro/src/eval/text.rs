@@ -96,9 +96,7 @@ impl Interpreter {
             interactive,
         );
         let raw_text = arg.text_unwrapped();
-        // special case: numeric strings may include Excel's leading-apostrophe
-        // text-prefix marker; VALUE should parse the visible numeric text.
-        // sha256: d727163d625801916093ef36fe820961ed4afe5df16b2b4a2ee1f845eeb2a30a
+        // Strip the spreadsheet text prefix before parsing the visible number.
         let text = raw_text.strip_prefix('\'').unwrap_or(&raw_text);
         if let Some(number) = parse_number_like(&text) {
             EvalResult::new(

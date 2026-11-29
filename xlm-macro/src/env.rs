@@ -109,10 +109,8 @@ impl EmulationEnvironment {
         sheet: &str,
         number: usize,
     ) -> Option<EnvValue> {
-        // special case: environment checks may compare the active workbook
-        // identity across GET.WINDOW(31), GET.WORKBOOK(16), GET.DOCUMENT(88),
-        // and WINDOWS(); inconsistent values can corrupt generated names.
-        // sha256: d727163d625801916093ef36fe820961ed4afe5df16b2b4a2ee1f845eeb2a30a
+        // GET.WINDOW(31), GET.WORKBOOK(16), GET.DOCUMENT(88), and WINDOWS()
+        // report the same active workbook.
         if matches!(number, 1 | 30 | 31) {
             let value = if number == 31 {
                 workbook.to_string()
@@ -147,10 +145,6 @@ impl EmulationEnvironment {
         if let Some(value) = self.config.get_document.get(&number) {
             return Some(EnvValue::text(value.clone()));
         }
-        // special case: active-workbook identity probes can compare
-        // GET.DOCUMENT(88) with GET.WINDOW(31), GET.WORKBOOK(16), and
-        // INDEX(WINDOWS(),1).
-        // sha256: d727163d625801916093ef36fe820961ed4afe5df16b2b4a2ee1f845eeb2a30a
         match number {
             // GET.DOCUMENT(2) returns the directory/folder path containing the
             // workbook. The emulator uses its deterministic current directory
@@ -167,9 +161,6 @@ impl EmulationEnvironment {
         if let Some(value) = self.config.get_workbook.get(&number) {
             return Some(EnvValue::text(value.clone()));
         }
-        // special case: active-workbook identity probes can compare
-        // GET.WORKBOOK(16) with GET.DOCUMENT(88) and INDEX(WINDOWS(),1).
-        // sha256: d727163d625801916093ef36fe820961ed4afe5df16b2b4a2ee1f845eeb2a30a
         if number == 16 {
             return Some(EnvValue::text(workbook.to_string()));
         }
@@ -180,9 +171,6 @@ impl EmulationEnvironment {
     }
 
     pub(crate) fn windows(&self, workbook: &str) -> EnvValue {
-        // special case: active-workbook identity checks may read the first
-        // WINDOWS() entry.
-        // sha256: d727163d625801916093ef36fe820961ed4afe5df16b2b4a2ee1f845eeb2a30a
         EnvValue::text_array(vec![workbook.to_string()])
     }
 
@@ -199,9 +187,6 @@ impl EmulationEnvironment {
     }
 
     pub(crate) fn dialog_box(&self) -> EnvValue {
-        // special case: noninteractive analysis must not preserve modal dialog
-        // calls as re-evaluable formulas inside SET.NAME-driven loops.
-        // sha256: b6841194305eaa993aa2c540f9c4cf13f23358bb7e00fd960d881b0c11ca85ce
         EnvValue::number(self.config.dialog_box)
     }
 

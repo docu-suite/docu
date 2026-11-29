@@ -9,8 +9,7 @@ use crate::pcode_bridge::{decode_module_pcode, name_map_for_pcode, pcode_decode_
 use crate::pcode_code_model::inferred_code_model_call_target_names;
 use crate::pcode_runtime::pcode_operations_to_standalone_trace_text;
 use crate::pcode_source::{
-    PcodeSourceProcedureName, compiled_procedure_context_names, matched_procedure_contexts,
-    source_procedure_names,
+    PcodeSourceProcedureName, matched_procedure_contexts, source_procedure_names,
 };
 use crate::pcode_stomping::compare_source_with_pcode;
 use crate::runtime::DocumentRuntime;
@@ -36,8 +35,7 @@ pub fn prepare_module_pcode_artifacts(
         pcode,
         runtime,
         &module.source,
-        source_procedures,
-        None,
+        &source_procedures,
     )
 }
 
@@ -47,8 +45,7 @@ pub(crate) fn prepare_module_pcode_artifacts_with_source_scope(
     pcode: &VbaPcodeInspection,
     runtime: Option<&DocumentRuntime>,
     source_for_stomping_check: &str,
-    source_procedures: Vec<PcodeSourceProcedureName>,
-    trusted_call_targets: Option<&[PcodeSourceProcedureName]>,
+    source_procedures: &[PcodeSourceProcedureName],
 ) -> Result<PreparedPcodeModule, Box<dyn std::error::Error>> {
     let decoded = decode_module_pcode(module, pcode, project.codepage)?;
     let name_map = match runtime {
@@ -60,37 +57,44 @@ pub(crate) fn prepare_module_pcode_artifacts_with_source_scope(
         !compare_source_with_pcode(&decoded, source_for_stomping_check, &name_map)
             .possible_stomping;
 
-    let matched_contexts =
-        matched_procedure_contexts(&decoded, &source_procedures, source_labels_trusted);
-    let (procedure_contexts, compiled_procedures) = if !matched_contexts.is_empty() {
-        (
-            matched_contexts
-                .into_iter()
-                .map(owned_procedure_context)
-                .collect(),
-            Vec::new(),
-        )
-    } else if !source_labels_trusted {
-        let compiled = compiled_procedure_context_names(&decoded, &name_map);
-        let contexts = compiled
-            .iter()
-            .cloned()
-            .map(owned_source_procedure)
-            .collect();
-        (contexts, compiled)
-    } else {
-        (Vec::new(), Vec::new())
-    };
-
-    let mut call_targets = if source_labels_trusted {
-        trusted_call_targets.unwrap_or(&source_procedures).to_vec()
-    } else if !compiled_procedures.is_empty() {
-        compiled_procedures
+    let compiled = if pcode.vba_version == Some(5) || !source_labels_trusted {
+        decoded.compiled_procedure_contexts(&name_map)
     } else {
         Vec::new()
     };
+    // A complete compiled directory fixes the procedure order, even when the
+    // source has the same number of headers and passes the token comparison.
+    let source_labels_trusted = source_labels_trusted
+        && (compiled.is_empty()
+            || (compiled.len() == source_procedures.len()
+                && compiled
+                    .iter()
+                    .zip(source_procedures)
+                    .all(|(a, b)| a.kind == b.kind && a.name.eq_ignore_ascii_case(&b.name))));
+    let procedure_contexts = if compiled.is_empty() {
+        matched_procedure_contexts(&decoded, source_procedures, source_labels_trusted)
+            .into_iter()
+            .map(owned_procedure_context)
+            .collect()
+    } else {
+        compiled
+    };
+
+    let mut call_targets = if source_labels_trusted {
+        source_procedures
+            .iter()
+            .cloned()
+            .map(owned_source_procedure)
+            .collect()
+    } else {
+        procedure_contexts.clone()
+    };
     if call_targets.is_empty() {
-        call_targets.extend(inferred_code_model_call_target_names(&decoded, &name_map));
+        call_targets.extend(
+            inferred_code_model_call_target_names(&decoded, &name_map)
+                .into_iter()
+                .map(owned_source_procedure),
+        );
     }
 
     Ok(PreparedPcodeModule {
@@ -98,14 +102,26 @@ pub(crate) fn prepare_module_pcode_artifacts_with_source_scope(
         name_map,
         source_labels_trusted,
         procedure_contexts,
-        call_targets: call_targets
-            .into_iter()
-            .map(owned_source_procedure)
-            .collect(),
+        call_targets,
     })
 }
 
 impl PreparedPcodeModule {
+    pub(crate) fn exported_procedures<'a>(
+        &'a self,
+        source: &'a [PcodeSourceProcedureName],
+    ) -> impl Iterator<Item = &'a PcodeOwnedProcedureContext> {
+        self.procedure_contexts
+            .iter()
+            .zip(source)
+            .filter_map(|(context, header)| {
+                (self.source_labels_trusted
+                    && header.project_visible
+                    && matches!(context.kind, "sub" | "function"))
+                .then_some(context)
+            })
+    }
+
     pub fn validate_decoding(&self) -> vba_pcode::Result<()> {
         self.decoded.validate_decoding()
     }
@@ -180,17 +196,39 @@ impl PreparedPcodeModule {
         procedures
     }
 
-    pub(crate) fn runtime_operations(&self) -> Vec<PcodeRuntimeOperation> {
-        self.decoded
-            .runtime_operations_with_procedure_contexts_and_call_targets(
-                &self.procedure_contexts(),
-                &self.call_target_names(),
-                &self.name_map,
-            )
+    pub(crate) fn runtime_operations(
+        &self,
+        project_functions: &[&str],
+    ) -> Vec<PcodeRuntimeOperation> {
+        self.runtime_operations_in_scope(project_functions, &Default::default())
+    }
+
+    pub(crate) fn matches_procedure(&self, name: &str) -> bool {
+        self.procedure_contexts
+            .iter()
+            .any(|p| p.name.eq_ignore_ascii_case(name))
+    }
+
+    pub(crate) fn runtime_operations_in_scope(
+        &self,
+        project_functions: &[&str],
+        scope: &vba_pcode::PcodeProjectScope,
+    ) -> Vec<PcodeRuntimeOperation> {
+        self.decoded.runtime_operations_for_project(
+            &self.procedure_contexts(),
+            &self.call_target_names(),
+            if self.source_labels_trusted {
+                project_functions
+            } else {
+                &[]
+            },
+            &self.name_map,
+            scope,
+        )
     }
 
     pub fn standalone_runtime_trace_text(&self) -> String {
-        pcode_operations_to_standalone_trace_text(&self.runtime_operations())
+        pcode_operations_to_standalone_trace_text(&self.runtime_operations(&[]))
     }
 }
 

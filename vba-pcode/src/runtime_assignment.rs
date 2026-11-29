@@ -167,27 +167,39 @@ pub(crate) fn try_pcode_assigned_native_call(
     let preview_scalar_states = context.state.scalar_states.clone();
     let preview_array_states = context.state.array_states.clone();
 
-    if let Some(updates) = apply_pcode_known_native_assignment(
-        &rendered_callee,
-        context.line_index,
-        &target,
-        value,
-        &mut context.state.string_states,
-        &mut context.state.scalar_states,
-        &mut context.state.array_states,
-        &mut context.state.emitted_string_values,
-        &mut context.state.emitted_byte_values,
-        &mut context.state.emitted_scalar_values,
-        &mut context.state.emitted_unresolved_values,
-        &mut context.state.pending_unresolved_values,
-        context.names,
-    ) {
+    let args = pcode_runtime_call_expr_args(value).unwrap_or(&[]);
+    let needs_host_address = matches!(
+        (
+            crate::host_api::normalize_pcode_native_procedure_name(&rendered_callee).as_str(),
+            args.len()
+        ),
+        ("virtualalloc", 4) | ("virtualallocex", 5)
+    );
+    let updates = if needs_host_address {
+        // Allocation addresses belong to the replay path, not the module preview.
+        context.state.clear_value(target);
+        Some(Vec::new())
+    } else {
+        apply_pcode_known_native_assignment(
+            &rendered_callee,
+            context.line_index,
+            &target,
+            value,
+            &mut context.state.string_states,
+            &mut context.state.scalar_states,
+            &mut context.state.array_states,
+            &mut context.state.emitted_string_values,
+            &mut context.state.emitted_byte_values,
+            &mut context.state.emitted_scalar_values,
+            &mut context.state.emitted_unresolved_values,
+            &mut context.state.pending_unresolved_values,
+            context.names,
+        )
+    };
+    if let Some(updates) = updates {
         context.state.object_states.remove(&target);
         context.state.indexed_object_states.remove(&target);
-        let arg_refs = pcode_runtime_call_expr_args(value)
-            .unwrap_or(&[])
-            .iter()
-            .collect::<Vec<_>>();
+        let arg_refs = args.iter().collect::<Vec<_>>();
         push_pcode_preview_argument_values(
             context.operations,
             context.module_name,
@@ -205,6 +217,18 @@ pub(crate) fn try_pcode_assigned_native_call(
             &mut context.state.emitted_unresolved_values,
             context.names,
         );
+        if needs_host_address {
+            push_pcode_runtime_operation(
+                context.operations,
+                context.module_name,
+                context.line_index,
+                context.active_procedure,
+                PcodeRuntimeOperationKind::UnresolvedValue {
+                    name: render_identifier(target, context.names),
+                    expression: rendered_call.clone(),
+                },
+            );
+        }
         push_pcode_runtime_operation(
             context.operations,
             context.module_name,
@@ -408,6 +432,7 @@ pub(crate) fn process_pcode_value_assignment(
             context.state.scalar_states.remove(&target);
             context.state.object_states.remove(&target);
             context.state.emitted_scalar_values.remove(&target);
+            let silent_assignment = unresolved_expression.is_none();
             if handle_unresolved_assignment(
                 context,
                 native_bindings,
@@ -415,6 +440,24 @@ pub(crate) fn process_pcode_value_assignment(
                 value,
                 unresolved_expression,
             ) {
+                return;
+            }
+            if silent_assignment
+                || context
+                    .state
+                    .pending_unresolved_values
+                    .contains_key(&target)
+            {
+                push_assignment_expression_host_actions(context, native_bindings, value);
+                push_pcode_runtime_operation(
+                    context.operations,
+                    context.module_name,
+                    context.line_index,
+                    context.active_procedure,
+                    PcodeRuntimeOperationKind::InvalidateValue {
+                        name: render_identifier(target, context.names),
+                    },
+                );
                 return;
             }
         }

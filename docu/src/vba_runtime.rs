@@ -149,7 +149,6 @@ pub(crate) fn emulate_vba_document(
                 project_index,
                 doc_label,
                 runtime,
-                &mut inline_xlm,
                 PcodeProjectTraceOptions {
                     entrypoints: options.entrypoints,
                     strict: options.strict,

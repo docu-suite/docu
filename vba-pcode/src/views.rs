@@ -113,6 +113,7 @@ impl PcodeModule {
     ) -> String {
         let names = self.with_module_constructor_types(names);
         let mut output = self.render_trace();
+        let compiled = self.excel97_procedures(&names).unwrap_or_default();
         let mut procedure_index = 0usize;
         let mut active_procedure = None::<PcodeProcedureName<'_>>;
         let mut suppress_uncorrelated_procedure_end = false;
@@ -138,18 +139,30 @@ impl PcodeModule {
                 let mut context_procedure = active_procedure;
                 let rendered = match statement {
                     PcodeLiftedStatement::ProcedureStart { operand: _ } => {
-                        let source = procedure_names.get(procedure_index).copied();
+                        let declaration = compiled.get(procedure_index);
+                        let source = declaration
+                            .map(|proc| PcodeProcedureName {
+                                name: &proc.context.name,
+                                kind: proc.context.kind,
+                            })
+                            .or_else(|| procedure_names.get(procedure_index).copied());
                         procedure_index += 1;
                         active_procedure = source;
                         context_procedure = active_procedure;
                         match source {
                             Some(source) => {
                                 suppress_uncorrelated_procedure_end = false;
-                                Some(format!(
-                                    "{} {}",
-                                    render_procedure_kind(source.kind),
-                                    source.name
-                                ))
+                                Some(
+                                    declaration
+                                        .map(|proc| proc.signature.clone())
+                                        .unwrap_or_else(|| {
+                                            format!(
+                                                "{} {}",
+                                                render_procedure_kind(source.kind),
+                                                source.name
+                                            )
+                                        }),
+                                )
                             }
                             None => {
                                 suppress_uncorrelated_procedure_end = true;
@@ -244,6 +257,14 @@ impl PcodeModule {
         names: &PcodeNameMap,
     ) -> Vec<PcodeOwnedProcedureContext> {
         let names = self.with_module_constructor_types(names);
+        if self.vba_version == Some(5) {
+            return self
+                .excel97_procedures(&names)
+                .unwrap_or_default()
+                .into_iter()
+                .map(|procedure| procedure.context)
+                .collect();
+        }
         let procedure_operands = self
             .lift_lines()
             .into_iter()

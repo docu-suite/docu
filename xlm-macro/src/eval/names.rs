@@ -108,8 +108,8 @@ impl Interpreter {
                         .get(1)
                         .is_some_and(|expr| expr_references_name(expr, &label)) =>
                 {
-                    // special case: partial SET.NAME assignments that reference
-                    // their own label must not become re-evaluable name formulas.
+                    // special case: retain the partial value, not a formula that would evaluate
+                    // the same name recursively.
                     // sha256: b6841194305eaa993aa2c540f9c4cf13f23358bb7e00fd960d881b0c11ca85ce
                     DefinedNameValue::Value(value.value.clone())
                 }
@@ -265,9 +265,7 @@ impl Interpreter {
         };
         if let Ok(expr) = parse_formula(&formula) {
             if let Some(cell_ref) = self.reference_from_expr(current, &expr) {
-                // special case: evaluated text can produce a callable macro-cell
-                // reference instead of the target cell's current value.
-                // sha256: 183c5aea9df8593655fd87a3d3b1a0492f9e0402e25cfac92c2fbe717ea60dab
+                // Keep the cell reference callable instead of evaluating its current value.
                 return EvalResult::new(
                     EvalStatus::FullEvaluation,
                     Value::Cell(cell_ref.clone()),

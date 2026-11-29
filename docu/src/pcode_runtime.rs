@@ -1,8 +1,7 @@
 use docu_core::vba::VbaProject;
 use vba_macro::TraceRecord;
 use vba_pcode::{
-    PcodeEmulationFlow, PcodeEmulationFlowKind, PcodeRuntimeOperation,
-    select_pcode_runtime_operations_for_flow,
+    PcodeEmulationFlow, PcodeEmulationFlowKind, PcodeRuntimeOperation, plan_pcode_runtime_in_scope,
 };
 
 use crate::emulation_flow::{render_pcode_emulation_flow, render_pcode_flow_warning};
@@ -59,7 +58,6 @@ pub(crate) fn push_vba_pcode_project_trace(
     project_index: usize,
     doc_label: &str,
     runtime: &DocumentRuntime,
-    inline_xlm: &mut InlineXlmEvaluator,
     options: PcodeProjectTraceOptions<'_>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let project_operations = collect_pcode_project_operations(project, runtime, options.strict)?;
@@ -73,11 +71,12 @@ pub(crate) fn push_vba_pcode_project_trace(
         output.push_document_event_at(doc_label, DocTraceStatus::RuntimeWarning, warning);
     }
 
-    let selection = select_pcode_runtime_operations_for_flow(
+    let selection = plan_pcode_runtime_in_scope(
         &project_operations.operations,
         options.entrypoints,
+        &project_operations.scope,
     );
-    if !selection.operations.is_empty()
+    if !selection.paths.is_empty()
         || matches!(selection.flow.kind, PcodeEmulationFlowKind::NoEntryPoint)
     {
         output.push_document_event_at(
@@ -99,8 +98,16 @@ pub(crate) fn push_vba_pcode_project_trace(
         }
     }
 
-    let records = pcode_operations_to_vba_trace_records(&selection.operations);
-    if records.is_empty() && !matches!(selection.flow.kind, PcodeEmulationFlowKind::NoEntryPoint) {
+    let mut saw_records = false;
+    for path in &selection.paths {
+        let mut inline_xlm = InlineXlmEvaluator::new();
+        let records = pcode_trace_adapter::replay_path(path);
+        saw_records |= !records.is_empty();
+        for record in records {
+            push_vba_pcode_record(output, &record, &mut inline_xlm, options.strict)?;
+        }
+    }
+    if !saw_records && !matches!(selection.flow.kind, PcodeEmulationFlowKind::NoEntryPoint) {
         output.push_document_event_at(
             doc_label,
             DocTraceStatus::EmulationFlow,
@@ -111,9 +118,6 @@ pub(crate) fn push_vba_pcode_project_trace(
             DocTraceStatus::RuntimeWarning,
             render_pcode_flow_warning(project_index, &PcodeEmulationFlow::default()),
         );
-    }
-    for record in records {
-        push_vba_pcode_record(output, &record, inline_xlm, options.strict)?;
     }
     Ok(())
 }

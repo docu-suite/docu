@@ -18,9 +18,8 @@ impl PcodeModule {
         state: &PcodeRuntimeState,
         names: &PcodeNameMap,
     ) -> Option<PcodeArrayBounds> {
-        // special case: Option Base 1 is an Option record with op_type 1;
-        // OptionBase in an array declaration pushes that module's lower bound.
-        // sha256: b1118a8b5f1c40e9455a209b445c37761b2759833ec8ee57bb691ace90bc9ebb
+        // Option Base 1 is encoded by an Option record with op_type 1. OptionBase
+        // in an array declaration refers to that module setting.
         let option_base = i32::from(self.lines.iter().flat_map(|line| &line.instructions).any(
             |instruction| {
                 matches!(

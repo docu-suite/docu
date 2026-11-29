@@ -1,6 +1,16 @@
 use super::*;
 
 #[test]
+fn rendered_bindings_require_a_single_string_literal() {
+    use crate::runtime_selection::unquote_pcode_rendered_string as literal;
+    assert_eq!(literal(r#""a" + "b""#), None);
+    assert_eq!(
+        literal(r#""C:\\test\u{e1}\"x\"""#).as_deref(),
+        Some("C:\\test\u{e1}\"x\"")
+    );
+}
+
+#[test]
 fn new_expression_does_not_use_internal_builtin_names() {
     let names = PcodeNameMap::from_project_identifiers(&[], Some(7), false);
 
@@ -489,6 +499,36 @@ fn execution_preview_marks_generic_calls_as_partial_evaluation() {
 }
 
 #[test]
+fn exact_local_auto_macro_names_win_in_either_declaration_order() {
+    for names in [["AutoOpen", "Auto_Open"], ["Auto_Open", "AutoOpen"]] {
+        let declarations = names.map(|name| PcodeProcedureContext {
+            name,
+            kind: "sub",
+            parameters: Vec::new(),
+        });
+        for callee in names {
+            let operations = annotate_pcode_local_procedure_calls(
+                "Module1",
+                vec![PcodeRuntimeOperation {
+                    module: "Module1".into(),
+                    line: 1,
+                    procedure: Some("Entry".into()),
+                    kind: PcodeRuntimeOperationKind::CallEvaluation {
+                        text: format!("{callee}()"),
+                    },
+                }],
+                &declarations,
+            );
+            assert!(matches!(
+                &operations[0].kind,
+                PcodeRuntimeOperationKind::LocalProcedureCall { target_procedure, .. }
+                    if target_procedure == callee
+            ));
+        }
+    }
+}
+
+#[test]
 fn execution_preview_marks_bound_local_procedure_calls() {
     let operations = annotate_pcode_local_procedure_calls(
         "Module1",
@@ -523,6 +563,7 @@ fn execution_preview_marks_bound_local_procedure_calls() {
             target_module: "Module1".to_string(),
             target_procedure: "Helper".to_string(),
             arguments: Vec::new(),
+            references: Vec::new(),
             target_parameters: vec!["cmd".to_string(), "style".to_string()],
         }
     );
@@ -553,6 +594,7 @@ fn execution_preview_marks_bound_local_procedure_calls() {
             target_module: "ThisDocument".to_string(),
             target_procedure: "AutoOpen".to_string(),
             arguments: Vec::new(),
+            references: Vec::new(),
             target_parameters: Vec::new(),
         }
     );
@@ -591,6 +633,7 @@ fn entrypoint_selection_expands_local_procedure_calls() {
                 target_module: "Module1".to_string(),
                 target_procedure: "Helper".to_string(),
                 arguments: vec!["\"calc\"".to_string(), "7".to_string()],
+                references: Vec::new(),
                 target_parameters: vec!["cmd".to_string(), "style".to_string()],
             },
         },
@@ -651,6 +694,7 @@ fn flow_selection_infers_outer_callgraph_entrypoints() {
                 target_module: "Module1".to_string(),
                 target_procedure: "Payload".to_string(),
                 arguments: Vec::new(),
+                references: Vec::new(),
                 target_parameters: Vec::new(),
             },
         },
@@ -679,17 +723,17 @@ fn flow_selection_infers_outer_callgraph_entrypoints() {
         selection.flow.entrypoints,
         vec!["Module1::Stage".to_string()]
     );
+    let selected = selection.operations;
     assert!(
-        selection.operations.iter().any(|operation| matches!(
+        selected.iter().any(|operation| matches!(
             operation.kind,
             PcodeRuntimeOperationKind::HostAction { .. }
         )),
         "{:?}",
-        selection.operations
+        selected
     );
     assert!(
-        !selection
-            .operations
+        !selected
             .iter()
             .any(|operation| operation.procedure.as_deref() == Some("Unrelated"))
     );
@@ -723,11 +767,9 @@ fn flow_selection_prefers_standard_auto_entrypoints_before_preview() {
         selection.flow.entrypoints,
         vec!["NewMacros::Auto_Open".to_string()]
     );
-    assert_eq!(selection.operations.len(), 1);
-    assert_eq!(
-        selection.operations[0].procedure.as_deref(),
-        Some("Auto_Open")
-    );
+    let selected = selection.operations;
+    assert_eq!(selected.len(), 1);
+    assert_eq!(selected[0].procedure.as_deref(), Some("Auto_Open"));
 }
 
 #[test]
@@ -792,6 +834,7 @@ fn entrypoint_selection_binds_local_procedure_arguments_from_proven_state() {
                     "buf".to_string(),
                     "payload & \"x\"".to_string(),
                 ],
+                references: Vec::new(),
                 target_parameters: vec![
                     "cmd".to_string(),
                     "style".to_string(),
@@ -844,6 +887,21 @@ fn entrypoint_selection_binds_local_procedure_arguments_from_proven_state() {
 
 #[test]
 fn entrypoint_selection_expands_deferred_function_return_dependencies() {
+    let read_function = |module: &str, procedure: &str, line, target_module: &str, name: &str| {
+        PcodeRuntimeOperation {
+            module: module.into(),
+            procedure: Some(procedure.into()),
+            line,
+            kind: PcodeRuntimeOperationKind::FunctionValue {
+                text: name.into(),
+                target_module: target_module.into(),
+                target_procedure: name.into(),
+                arguments: vec![],
+                references: Vec::new(),
+                target_parameters: vec![],
+            },
+        }
+    };
     let operations = vec![
         PcodeRuntimeOperation {
             module: "Main".to_string(),
@@ -853,6 +911,7 @@ fn entrypoint_selection_expands_deferred_function_return_dependencies() {
                 text: "RunPayload()".to_string(),
             },
         },
+        read_function("Stage", "RunPayload", 2, "Payload", "Payload"),
         PcodeRuntimeOperation {
             module: "Stage".to_string(),
             line: 2,
@@ -861,6 +920,8 @@ fn entrypoint_selection_expands_deferred_function_return_dependencies() {
                 text: "Shell((Payload))".to_string(),
             },
         },
+        read_function("Payload", "Payload", 3, "Parts", "Prefix"),
+        read_function("Payload", "Payload", 3, "Parts", "Tail"),
         PcodeRuntimeOperation {
             module: "Payload".to_string(),
             line: 3,
@@ -1334,12 +1395,12 @@ fn runtime_operations_emit_assigned_native_call_before_symbolic_return_use() {
             .map(|operation| &operation.kind)
             .collect::<Vec<_>>(),
         vec![
+            &PcodeRuntimeOperationKind::UnresolvedValue {
+                name: "ptr".to_string(),
+                expression: "VirtualAlloc(0, 32, 4096, 64)".to_string(),
+            },
             &PcodeRuntimeOperationKind::HostAction {
                 text: "VirtualAlloc(0, 32, 4096, 64)".to_string(),
-            },
-            &PcodeRuntimeOperationKind::SetScalar {
-                name: "ptr".to_string(),
-                value: PcodeRuntimeScalar::Number(4096.0),
             },
         ]
     );

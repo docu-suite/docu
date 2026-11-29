@@ -19,6 +19,7 @@ pub(crate) fn inferred_code_model_call_target_names(
         .map(|name| PcodeSourceProcedureName {
             name,
             kind: "sub",
+            project_visible: false,
             parameters: Vec::new(),
         })
         .collect()

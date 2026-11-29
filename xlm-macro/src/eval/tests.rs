@@ -951,6 +951,53 @@ fn malformed_control_and_name_calls_stay_on_partial_paths() {
 }
 
 #[test]
+fn register_id_accepts_an_omitted_type_only_for_known_registrations() {
+    let mut interpreter = Interpreter::new(Workbook::new("register-id"), 0);
+    let current = CellRef::new(Some("Macro1".into()), "A", 1);
+    let lookup = parse_formula(r#"=REGISTER.ID("example","counter")"#).unwrap();
+    let before = interpreter.evaluate(&current, &lookup, false);
+    assert!(matches!(before.value, Value::Error(ref error) if error == "#VALUE!"));
+    let register = parse_formula(r#"=REGISTER.ID("Example","Counter","J")"#).unwrap();
+    let registered = interpreter.evaluate(&current, &register, false);
+    let after = interpreter.evaluate(&current, &lookup, false);
+    assert_eq!(after.status, EvalStatus::FullEvaluation);
+    assert_eq!(after.text, registered.text);
+    let again = parse_formula(r#"=REGISTER.ID("EXAMPLE","counter","J")"#).unwrap();
+    assert_eq!(
+        interpreter.evaluate(&current, &again, false).text,
+        registered.text
+    );
+    let alias = parse_formula(r#"=REGISTER("Example","Total","J","CountItems")"#).unwrap();
+    interpreter.evaluate(&current, &alias, false);
+    let lookup = parse_formula(r#"=REGISTER.ID("example","total")"#).unwrap();
+    assert!(
+        matches!(interpreter.evaluate(&current, &lookup, false).value,
+        Value::Text(id) if id == "Example.Total")
+    );
+    let spec = function_spec("REGISTER.ID").unwrap();
+    for (argc, valid) in [(1, false), (2, true), (3, true), (4, false)] {
+        assert_eq!(spec.signature_for_arity(argc).is_some(), valid);
+    }
+}
+
+#[test]
+fn register_id_with_an_empty_type_looks_up_without_registering() {
+    let mut interpreter = Interpreter::new(Workbook::new("register-id"), 0);
+    let current = CellRef::new(Some("Macro1".into()), "A", 1);
+    let empty_type = parse_formula(r#"=REGISTER.ID("example","counter",)"#).unwrap();
+    let lookup = parse_formula(r#"=REGISTER.ID("example","counter")"#).unwrap();
+    for formula in [&empty_type, &lookup] {
+        let result = interpreter.evaluate(&current, formula, false);
+        assert!(matches!(result.value, Value::Error(error) if error == "#VALUE!"));
+    }
+
+    let register = parse_formula(r#"=REGISTER.ID("Example","Counter","J")"#).unwrap();
+    interpreter.evaluate(&current, &register, false);
+    let result = interpreter.evaluate(&current, &empty_type, false);
+    assert!(matches!(result.value, Value::Text(id) if id == "Example.Counter"));
+}
+
+#[test]
 fn binder_helpers_preserve_semantic_roles_diagnostics_and_native_prototypes() {
     let spec = function_spec("CALL").unwrap();
     let binding = binder::bind_function_call("CALL", "CALL", &[], Some(spec), 1);

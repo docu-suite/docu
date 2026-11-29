@@ -19,6 +19,7 @@ use crate::runtime_selection::*;
 
 mod control_decode;
 mod declaration;
+mod excel97;
 mod indexed_set;
 mod rendering;
 mod runtime;

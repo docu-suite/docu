@@ -1815,7 +1815,7 @@ pub(crate) const FUNCTION_SPECS: &[FunctionSpec] = &[
     },
     FunctionSpec {
         name: "REGISTER.ID",
-        min_args: 3,
+        min_args: 2,
         max_args: Some(3),
     },
     FunctionSpec {

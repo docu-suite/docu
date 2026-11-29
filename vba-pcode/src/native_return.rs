@@ -74,7 +74,7 @@ pub(crate) fn pcode_known_native_return_value(
     // pointer, handle, and success-flag dependent macro logic, not full OS
     // emulation.
     let value = match normalized {
-        "virtualalloc" | "virtualallocex" | "getprocaddress" => 4096.0,
+        "getprocaddress" => 4096.0,
         "loadlibrarya" | "loadlibraryw" | "createthread" | "createremotethread" => 1.0,
         "virtualprotect" | "virtualprotectex" | "writeprocessmemory" | "createprocess"
         | "createprocessa" | "createprocessw" | "createdirectorya" | "createdirectoryw"

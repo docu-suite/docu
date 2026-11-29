@@ -86,14 +86,10 @@ impl Interpreter {
                 self.collect_condition_signature_parts(current, right, parts);
             }
             ExprKind::FunctionCall { name, args } => {
-                // special case: loop-progress detection must include simulated
-                // file sizes when WHILE(FSIZE(...)) advances through FWRITE.
-                // sha256: d727163d625801916093ef36fe820961ed4afe5df16b2b4a2ee1f845eeb2a30a
+                // Include host state read by the condition, not just the referenced cells.
                 if name.text.eq_ignore_ascii_case("FSIZE") {
                     parts.push(format!("files:{}", self.file_state_signature()));
                 }
-                // special case: loop-progress detection must include moving active selection in ACTIVE.CELL conditions.
-                // sha256: cf501b08f49205fb2ccecf801c87e13deecb2dd80be8729357a496ff74b5adbe
                 if name.text.eq_ignore_ascii_case("ACTIVE.CELL") {
                     let active = self.active_cell.as_ref().unwrap_or(current);
                     parts.push(format!(

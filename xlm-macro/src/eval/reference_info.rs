@@ -147,8 +147,6 @@ impl Interpreter {
         if info_type != "contents" && info_type != "contenuto" {
             return EvalResult::new(EvalStatus::NotImplemented, Value::Blank, original_text);
         }
-        // special case: localized workbooks may store the CELL info_type text in the authoring UI language.
-        // sha256: 1c7e069b92805296b607b1a1fb8f3312266e03c700870f304e1d3fde40ca561f
         let Some(cell_ref) = self.eval_bound_reference_arg(current, args, binding, 1, interactive)
         else {
             return partial_text_result(original_text);

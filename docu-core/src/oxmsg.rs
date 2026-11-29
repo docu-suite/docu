@@ -388,11 +388,8 @@ fn extract_attachment_description_strings(data: &[u8]) -> Vec<String> {
 }
 
 fn counted_ascii_description_strings(data: &[u8]) -> Vec<String> {
-    // special case: Outlook.FileAttach `AttachDesc` stores repeated counted
-    // display-name fields before timestamp and UTF-16 copies. [MS-OXMSG]
-    // documents custom attachment storages as application-controlled, so keep
-    // this parser scoped to the Outlook.FileAttach CLSID and sampled streams.
-    // sha256: 8ec04d2ff3ae20dda650d951f517c194791d98f1403adc83e7b2f39ac86bb794
+    // Outlook.FileAttach uses counted display names before the timestamp and UTF-16 copies.
+    // [MS-OXMSG] leaves the layout of custom attachment storages to the application.
     let mut strings = Vec::new();
     let mut offset = 4usize;
     while let Some(&length) = data.get(offset) {

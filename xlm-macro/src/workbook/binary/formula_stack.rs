@@ -40,11 +40,9 @@ pub(super) fn parse_biff_attr(
             let space = match rgce[0] {
                 0x00 | 0x02 | 0x04 | 0x06 => ' ',
                 0x01 | 0x03 | 0x05 => '\r',
-                // special case: legacy BIFF formulas can use an undocumented
-                // display-space placement marker while the remaining token
-                // stream is valid.
+                // special case: accept display-space type 0x10 as a space; unknown types
+                // still fail parsing.
                 // sha256: 01761b06c24baa818b0a75059e745871246a5e9c6ce0243ad96e8632342cbb59
-                // sha256: 961a06016808892b0f7098974b4eda79afd949c85468bd2397b1c9c7659a2f81
                 0x10 => ' ',
                 other => {
                     return Err(XlmError::InvalidInput(format!(

@@ -1,6 +1,87 @@
 use super::*;
 
 #[test]
+fn vba5_func_defn_consumes_a_dword_and_respects_line_bounds() {
+    let compiled = [0x8f, 0x14, 0x78, 0x56, 0x34, 0x12, 0x6c, 0x00];
+    let decode = |length| {
+        PcodeModule::decode(PcodeModuleInput {
+            module_name: "Example",
+            module_kind: "procedural",
+            stream_name: "Example",
+            codepage: Some(1252),
+            version: Some(0x5e),
+            vba_version: Some(5),
+            big_endian: false,
+            is_64bit: false,
+            line_count: Some(1),
+            pcode_start: Some(0),
+            lines: &[PcodeLineInput {
+                index: 4,
+                flags: 0,
+                length,
+                offset: Some(0),
+            }],
+            compiled: &compiled,
+        })
+        .unwrap()
+    };
+    let module = decode(compiled.len());
+    module.validate_decoding().unwrap();
+    assert!(matches!(
+        module.lines[0].instructions.as_slice(),
+        [
+            PcodeInstruction {
+                offset: 0,
+                kind: PcodeInstructionKind::FuncDefn {
+                    operand: 0x12345678
+                }
+            },
+            PcodeInstruction {
+                offset: 6,
+                kind: PcodeInstructionKind::EndSub
+            }
+        ]
+    ));
+    for length in 2..6 {
+        assert!(matches!(
+            decode(length).validate_decoding(),
+            Err(PcodeError::UnsupportedInstruction {
+                line: 4,
+                offset: 0,
+                ..
+            })
+        ));
+    }
+}
+
+#[test]
+fn func_defn_dispatch_uses_the_full_translated_opcode() {
+    for (generation, big_endian, bytes) in [
+        (5, false, [0x8f, 0x08, 4, 3, 2, 1]),
+        (6, false, [0x96, 0x04, 4, 3, 2, 1]),
+        (7, true, [0x04, 0x96, 1, 2, 3, 4]),
+    ] {
+        assert!(matches!(
+            decode_known_instruction(&bytes, None, big_endian, Some(generation), false),
+            Some((
+                PcodeInstructionKind::FuncDefn {
+                    operand: 0x01020304
+                },
+                6
+            ))
+        ));
+    }
+    let bytes = [0x96, 0, 4, 3, 2, 1];
+    assert!(matches!(
+        decode_known_instruction(&bytes, None, false, Some(5), false),
+        Some((PcodeInstructionKind::DwordArg { name: "TypeOf", .. }, 6))
+    ));
+    assert!(
+        decode_known_instruction(&[0x96, 1, 4, 3, 2, 1], None, false, Some(7), false).is_none()
+    );
+}
+
+#[test]
 fn decodes_source_confirmed_signed_integer_literals() {
     let compiled = [
         0xac, 0x00, 0xff, 0xff, 0x27, 0x00, 0x78, 0x02, 0xac, 0x00, 0x01, 0x00, 0x27, 0x00, 0x7a,
@@ -329,10 +410,10 @@ fn extended_variable_definition_consumes_trailing_word_and_keeps_initializer() {
         }
     ));
     assert!(decode_known_instruction(&bytes[..7], Some(1252), false, Some(7), false).is_none());
-    let line = crate::lifter::lift_line(&test_pcode_line(
-        46,
-        vec![PcodeInstructionKind::LitHI2 { value: 1 }, kind],
-    ));
+    let line = crate::lifter::lift_line(
+        &test_pcode_line(46, vec![PcodeInstructionKind::LitHI2 { value: 1 }, kind]),
+        Some(7),
+    );
     assert_eq!(
         line.statements,
         vec![PcodeLiftedStatement::VariableDefinition {

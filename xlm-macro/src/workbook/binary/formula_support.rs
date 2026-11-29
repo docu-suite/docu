@@ -19,9 +19,6 @@ pub(super) fn push_pre_biff8_3d_ref(row_zero: u16, col: u16, target: &mut String
     // MS-XLS pre-BIFF8 `PtgRef3d` stores the column as a byte and the
     // absolute/relative flags in the high bits of the row word, matching the
     // non-3D `PtgRef` shape.
-    // special case: generated formula fragments can target high columns; using
-    // the real byte value keeps those destinations aligned.
-    // sha256: 1df68d55968bb9d2db4d0d18155188a03a442850ff543c8595166ac6987df820
     let row = (row_zero & 0x3FFF) + 1;
     if row_zero & 0x4000 == 0 {
         target.push('$');

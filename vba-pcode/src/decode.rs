@@ -29,6 +29,15 @@ impl PcodeModule {
     }
 
     pub fn decode(input: PcodeModuleInput<'_>) -> Result<Self> {
+        // [MS-OVBA] 1.6: a cache with this version is not executable Office bytecode
+        // of a known generation. Keep the extracted bytes, not guessed instructions.
+        if input.version == Some(u16::MAX) {
+            return Err(PcodeError::IncompleteDecoding {
+                module: input.module_name.to_string(),
+                message: "_VBA_PROJECT version 0xffff does not identify a P-code instruction set"
+                    .into(),
+            });
+        }
         let start = input.pcode_start.unwrap_or(0);
         if start > input.compiled.len() {
             return Err(PcodeError::InvalidStart {
@@ -93,11 +102,11 @@ impl PcodeModule {
             });
         }
 
-        let declaration_context = PcodeDeclarationContext::from_compiled(
-            input.compiled,
-            input.big_endian,
-            input.is_64bit,
-        );
+        let declaration_context = if input.vba_version == Some(5) {
+            PcodeDeclarationContext::from_excel97(&input).unwrap_or_default()
+        } else {
+            PcodeDeclarationContext::from_compiled(input.compiled, input.big_endian, input.is_64bit)
+        };
 
         Ok(Self {
             module_name: input.module_name.to_string(),

@@ -22,11 +22,8 @@ pub(super) fn decrypt(word: &[u8], password: &str) -> Result<Vec<u8>> {
         .find(|p| create_password_verifier_method2_bytes(p) == Some(verifier))
         .ok_or(DocuCoreError::InvalidInput("incorrect password".into()))?;
 
-    // special case: the nFib=0x0068 file has a clear header through cbMac (offset 32),
-    // zero reserved bytes at 36..52, and obfuscated ccpText at 52. Accept only
-    // this Word 95 layout; the Word 97-2003 68-byte prefix would leave ccpText
-    // encrypted. Other FIB versions need their own layout validation.
-    // sha256: 794075626eb600f4febf6ef5b920dca537c99c4eb145803302b631d647729007
+    // In the supported Word 95 FIB (nFib 0x0068), bytes 36..52 are reserved
+    // and ccpText at offset 52 is obfuscated.
     read_u32_at(word, 52)?;
     let reserved = &word[36..52];
     if reserved.iter().any(|&b| b != 0) {

@@ -184,11 +184,8 @@ fn decrypt_xor_workbook_stream(
         let data_start = position + 4;
         let data_end = checked_record_end(stream, record_type, data_start, record_len)?;
 
-        // special case: BIFF4W XOR positions restart at each embedded sheet's
-        // SHEETHDR, including its body, unlike BIFF5/8 BoundSheet8 offsets.
-        // Format structure: https://www.openoffice.org/sc/excelfileformat.pdf sections 4.19.1, 10.1.1.
-        // Verified against all 16 sheet boundaries and names.
-        // sha256: 13d7a509463aa86ec67e509d4a01ccfe5a93731d324338d688d6775780d9b25c
+        // BIFF4W restarts the XOR position at the SHEETHDR record, not at a BIFF8 sheet offset.
+        // https://www.openoffice.org/sc/excelfileformat.pdf sections 4.19.1, 10.1.1.
         if biff4_workbook && record_type == crate::biff::RECORD_SHEET_HDR {
             section_start = position;
         }

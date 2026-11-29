@@ -1,10 +1,11 @@
 use vba_macro::{ModuleItem, ParseOptions, ProcedureKind};
-use vba_pcode::{PcodeModule, PcodeNameMap, PcodeProcedureContext, PcodeProcedureParameter};
+use vba_pcode::{PcodeModule, PcodeProcedureContext, PcodeProcedureParameter};
 
 #[derive(Clone, Debug)]
 pub(crate) struct PcodeSourceProcedureName {
     pub(crate) name: String,
     pub(crate) kind: &'static str,
+    pub(crate) project_visible: bool,
     pub(crate) parameters: Vec<PcodeSourceProcedureParameter>,
 }
 
@@ -19,13 +20,17 @@ pub(crate) fn source_procedure_names(source: &str) -> Vec<PcodeSourceProcedureNa
         return Vec::new();
     }
     let parsed = vba_macro::parse_module(source, &ParseOptions::default());
+    parsed_procedure_names(&parsed)
+}
+
+pub(crate) fn parsed_procedure_names(parsed: &vba_macro::Module) -> Vec<PcodeSourceProcedureName> {
     // P-code labels are only advisory for trace locations. Protected or older
     // VBA modules can produce parser diagnostics after the procedure headers
     // were already recovered, so keep the parsed procedure list and let the
     // caller decide whether the source text is trustworthy for labels.
     parsed
         .items
-        .into_iter()
+        .iter()
         .filter_map(|item| {
             let ModuleItem::Procedure { procedure } = item else {
                 return None;
@@ -33,14 +38,18 @@ pub(crate) fn source_procedure_names(source: &str) -> Vec<PcodeSourceProcedureNa
             Some(PcodeSourceProcedureName {
                 parameters: procedure
                     .parameters
-                    .into_iter()
+                    .iter()
                     .map(|parameter| PcodeSourceProcedureParameter {
-                        name: parameter.name,
-                        typ: parameter.typ,
+                        name: parameter.name.clone(),
+                        typ: parameter.typ.clone(),
                     })
                     .collect(),
-                name: procedure.name,
+                name: procedure.name.clone(),
                 kind: source_procedure_kind(procedure.kind),
+                project_visible: matches!(
+                    procedure.visibility,
+                    vba_macro::Visibility::Public | vba_macro::Visibility::Default
+                ),
             })
         })
         .collect()
@@ -85,28 +94,6 @@ pub(crate) fn pcode_procedure_contexts_from_source_names<'a>(
                 .map(|parameter| PcodeProcedureParameter {
                     name: parameter.name.as_str(),
                     typ: parameter.typ.as_deref(),
-                })
-                .collect(),
-        })
-        .collect()
-}
-
-pub(crate) fn compiled_procedure_context_names(
-    decoded: &PcodeModule,
-    names: &PcodeNameMap,
-) -> Vec<PcodeSourceProcedureName> {
-    decoded
-        .compiled_procedure_contexts(names)
-        .into_iter()
-        .map(|procedure| PcodeSourceProcedureName {
-            name: procedure.name,
-            kind: procedure.kind,
-            parameters: procedure
-                .parameters
-                .into_iter()
-                .map(|parameter| PcodeSourceProcedureParameter {
-                    name: parameter.name,
-                    typ: parameter.typ,
                 })
                 .collect(),
         })

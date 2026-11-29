@@ -2759,8 +2759,8 @@ impl<'a> Runtime<'a> {
             && normalize_name(member) == "backstyle"
             && self.document_controls.contains(&normalize_name(object))
         {
-            // special case: raw non-ASCII VBA identifiers can still refer to
-            // controls declared by `Attribute VB_Control`.
+            // special case: when expression parsing leaves a raw member access, resolve
+            // BackStyle only for a control declared by the module.
             // sha256: 68d232aa98730e131a35bedfb8c01f478372498439a135959cfbe295f40339e4
             return Value::Number(0.0);
         }
@@ -2913,10 +2913,6 @@ impl<'a> Runtime<'a> {
                 .unwrap_or_else(|| Value::Unknown(source.to_string())),
             (Value::String(value), "text" | "value") => Value::String(value.clone()),
             (Value::Object(object), "backstyle") if is_document_control_object(object) => {
-                // special case: MSForms controls declared through module
-                // `Attribute VB_Control` can gate event-handler payloads on
-                // default visual properties before any user interaction.
-                // sha256: 68d232aa98730e131a35bedfb8c01f478372498439a135959cfbe295f40339e4
                 Value::Number(0.0)
             }
             (Value::Object(object), "text" | "value")

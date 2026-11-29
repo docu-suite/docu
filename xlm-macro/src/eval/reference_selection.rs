@@ -28,9 +28,6 @@ impl Interpreter {
             .and_then(|cell| cell.value.as_ref());
         let text = match (self.active_cell.is_some(), cell_value) {
             (_, Some(value)) => wrap_str_literal(value, true),
-            // special case: active-selection string tests must see selected blank cells as empty text so row-walking loops can terminate.
-            // sha256: 029f0061ac3fb82a63d4a0887b79a8654f110156dd45df066b1bf32c75c22c54
-            // sha256: a5ed5b6a208be1397880f5e7922a6b5f58afe0ae38eeb65d344c6e1e50ed5867
             (true, None) => r#""""#.to_string(),
             (false, None) => format_cell_ref(&cell_ref),
         };

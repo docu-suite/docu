@@ -19,7 +19,8 @@ pub use emulator::{
 pub use env::{VbaEnvironment, VbaEnvironmentConfig};
 pub use expr::{Expression, ExpressionArgument, ExpressionKind, LiteralKind, parse_expression};
 pub use host_action::{
-    HostActionBridge, HostActionOutcome, parse_host_number, render_host_bytes_literal,
+    HostActionBridge, HostActionCheckpoint, HostActionLocals, HostActionOutcome, HostActionValue,
+    parse_host_number, render_host_bytes_literal,
 };
 pub use identifiers::{IdentifierInventory, identifier_inventory};
 pub use lexer::{Keyword, Lexer, Token, TokenKind, lex};

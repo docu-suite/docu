@@ -45,7 +45,12 @@ pub(crate) fn decode_module_pcode(
 }
 
 pub(crate) fn name_map_for_pcode(pcode: &VbaPcodeInspection) -> PcodeNameMap {
-    PcodeNameMap::from_project_identifiers(&pcode.identifiers, pcode.vba_version, pcode.is_64bit)
+    PcodeNameMap::from_project_identifier_table(
+        &pcode.identifiers,
+        pcode.identifier_base,
+        pcode.vba_version,
+        pcode.is_64bit,
+    )
 }
 
 #[cfg(test)]
@@ -54,17 +59,49 @@ pub(crate) mod tests {
     use docu_core::vba::{VbaModuleKind, VbaPcodeLine};
 
     pub(crate) fn module_with_unknown_pcode() -> VbaModule {
-        let bytes = vec![0xff, 0x03];
+        let mut module = module_with_pcode("Example", "", &[], &[&[0xff, 0x03]]);
+        module
+            .pcode
+            .as_mut()
+            .unwrap()
+            .warnings
+            .push("example layout warning".into());
+        module
+    }
+
+    pub(crate) fn module_with_pcode(
+        name: &str,
+        source: &str,
+        identifiers: &[&str],
+        body: &[&[u8]],
+    ) -> VbaModule {
+        let mut bytes = Vec::new();
+        let lines = body
+            .iter()
+            .enumerate()
+            .map(|(index, line)| {
+                let offset = Some(bytes.len());
+                bytes.extend_from_slice(line);
+                VbaPcodeLine {
+                    index,
+                    flags: 0,
+                    length: line.len(),
+                    extra: 0,
+                    relative_offset: offset,
+                    offset,
+                }
+            })
+            .collect();
         VbaModule {
-            name: "Example".into(),
-            stream_name: "Example".into(),
+            name: name.into(),
+            stream_name: name.into(),
             doc_string: None,
             kind: VbaModuleKind::Procedural,
             stream_size: bytes.len(),
             stream_sha256: String::new(),
             source_offset: bytes.len(),
-            source: String::new(),
-            source_bytes: Vec::new(),
+            source: source.into(),
+            source_bytes: source.as_bytes().to_vec(),
             warnings: Vec::new(),
             pcode: Some(VbaPcodeInspection {
                 stream_size: bytes.len(),
@@ -77,21 +114,31 @@ pub(crate) mod tests {
                 vba_version: Some(6),
                 big_endian: false,
                 is_64bit: false,
-                line_count: Some(1),
+                line_count: Some(body.len()),
                 line_table_offset: None,
                 pcode_start: Some(0),
-                lines: vec![VbaPcodeLine {
-                    index: 0,
-                    flags: 0,
-                    length: 2,
-                    extra: 0,
-                    relative_offset: Some(0),
-                    offset: Some(0),
-                }],
-                identifiers: Vec::new(),
-                warnings: vec!["example layout warning".into()],
+                lines,
+                identifier_base: None,
+                identifiers: identifiers.iter().map(|name| name.to_string()).collect(),
+                warnings: Vec::new(),
             }),
         }
+    }
+
+    #[test]
+    fn project_table_base_reaches_the_suite_name_map() {
+        let mut cache = module_with_unknown_pcode().pcode.unwrap();
+        cache.identifiers = vec!["ExampleName".into()];
+        cache.identifier_base = Some(0x107);
+        assert_eq!(
+            name_map_for_pcode(&cache).render_identifier_name(0x20e),
+            "ExampleName"
+        );
+        cache.identifier_base = None;
+        assert_eq!(
+            name_map_for_pcode(&cache).render_identifier_name(0x200),
+            "ExampleName"
+        );
     }
 
     #[test]

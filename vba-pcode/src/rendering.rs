@@ -66,10 +66,14 @@ pub(crate) fn render_lifted_statement_with_names(
             *flags,
             render_statement_targeted_member_with_names(*flags, *id, target, args, names),
         ),
-        PcodeLiftedStatement::WithMemberCall { flags, id, args } => render_statement_member_call(
-            *flags,
-            render_statement_member_call_with_names(*flags, *id, args, names),
-        ),
+        PcodeLiftedStatement::WithMemberCall { flags, id, args } => {
+            let call = render_statement_member_call_with_names(*flags, *id, args, names);
+            if names.vba_version == Some(5) {
+                render_statement_member_call(*flags, format!(".{call}"))
+            } else {
+                render_statement_member_call(*flags, call)
+            }
+        }
         PcodeLiftedStatement::RaiseEvent { id, args } => {
             format!(
                 "RaiseEvent {}({})",
@@ -301,12 +305,7 @@ pub(crate) fn render_special_fixed_and_stack_operands(
                 .join(", ");
             Some(format!("On {selector} {keyword} {targets}"))
         }
-        // special case: compiled p-code `Redim` and `RedimAs` records carry the
-        // target variable id and dimension count in fixed operands, while the
-        // concrete bounds are emitted as stack operands.
-        // sha256: 1c7e069b92805296b607b1a1fb8f3312266e03c700870f304e1d3fde40ca561f
-        // sha256: 78c255a98003a101fa5ba3f49c50c6922b52ede601edac5db036ab72efc57629
-        // sha256: b6841194305eaa993aa2c540f9c4cf13f23358bb7e00fd960d881b0c11ca85ce
+        // The target and dimension count are encoded inline; the bounds come from the stack.
         "Redim" | "RedimAs" if fixed_operands.len() >= 2 => Some(render_redim_statement(
             name,
             op_type,

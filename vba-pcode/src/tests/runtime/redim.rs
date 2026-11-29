@@ -603,9 +603,7 @@ fn redim_without_as_keeps_proven_element_type_for_later_preserve() {
 
 #[test]
 fn redim_preserve_fixture_bytes_keep_flags_and_implicit_bounds_in_rendering() {
-    // special case: byte slices from our compile-only ResizeZero fixture:
-    // ReDim Preserve values(5), matrix(-2 To 1, 3 To 8), typed(0 To 5) As String.
-    // sha256: b1118a8b5f1c40e9455a209b445c37761b2759833ec8ee57bb691ace90bc9ebb
+    // Instruction bytes from the compile-only ResizeZero fixture.
     let cases: &[(&[u8], &str)] = &[
         (
             &[

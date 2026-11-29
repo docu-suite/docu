@@ -209,9 +209,6 @@ fn insert_document_metadata(
     // `Workbook.BuiltinDocumentProperties(...)` and the matching Word object
     // model property. The backing storage comes from [MS-OLEPS]
     // SummaryInformation/DocumentSummaryInformation or OOXML core/app props.
-    // special case: macros can store launcher commands in metadata properties
-    // and retrieve them at runtime instead of keeping payload text in modules.
-    // sha256: 40c414fd75de6def664b3e953313125fc5e05628b6a2e07ded7634dc4f884666
     if let Some(value) = &metadata.title {
         host_data.insert_document_property("Title", value.clone());
     }

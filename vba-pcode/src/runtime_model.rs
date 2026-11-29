@@ -59,11 +59,24 @@ impl PcodeRuntimeOperation {
                 PcodeExecutionTraceStatus::Value,
                 format!("{name}[{}] -> {source}", escape_text(object_type)),
             ),
+            PcodeRuntimeOperationKind::Branch { condition, .. } => (
+                PcodeExecutionTraceStatus::PartialEvaluation,
+                condition.clone(),
+            ),
+            PcodeRuntimeOperationKind::BindObjectReference { name } => {
+                (PcodeExecutionTraceStatus::PartialEvaluation, name.clone())
+            }
+            PcodeRuntimeOperationKind::InvalidateValue { name } => (
+                PcodeExecutionTraceStatus::UnresolvedValue,
+                format!("{name} no longer has a known value"),
+            ),
             PcodeRuntimeOperationKind::UnresolvedValue { name, expression } => (
                 PcodeExecutionTraceStatus::UnresolvedValue,
                 format!("{name} <- {expression}; using symbolic name"),
             ),
-            PcodeRuntimeOperationKind::CallEvaluation { text } => {
+            PcodeRuntimeOperationKind::FunctionValue { text, .. }
+            | PcodeRuntimeOperationKind::CallEvaluation { text }
+            | PcodeRuntimeOperationKind::UnresolvedProcedureCall { text } => {
                 (PcodeExecutionTraceStatus::PartialEvaluation, text.clone())
             }
             PcodeRuntimeOperationKind::LocalProcedureCall {
@@ -71,7 +84,7 @@ impl PcodeRuntimeOperation {
                 target_module: _,
                 target_procedure: _,
                 arguments: _,
-                target_parameters: _,
+                ..
             } => (PcodeExecutionTraceStatus::CallEvaluation, text.clone()),
             PcodeRuntimeOperationKind::HostAction { text } => (
                 PcodeExecutionTraceStatus::HostAction,
@@ -123,7 +136,32 @@ pub enum PcodeRuntimeOperationKind {
         name: String,
         expression: String,
     },
+    /// An unmodelled write discards a replay binding without producing a trace record.
+    InvalidateValue {
+        name: String,
+    },
+    BindObjectReference {
+        name: String,
+    },
+    Branch {
+        condition: String,
+        alternate: usize,
+        end: usize,
+    },
+    /// A value-producing call resolved from a lifted expression.
+    FunctionValue {
+        text: String,
+        target_module: String,
+        target_procedure: String,
+        arguments: Vec<String>,
+        target_parameters: Vec<String>,
+        references: Vec<(String, String)>,
+    },
     CallEvaluation {
+        text: String,
+    },
+    /// A project lookup found no unique visible target; do not infer one from the text.
+    UnresolvedProcedureCall {
         text: String,
     },
     LocalProcedureCall {
@@ -132,6 +170,7 @@ pub enum PcodeRuntimeOperationKind {
         target_procedure: String,
         arguments: Vec<String>,
         target_parameters: Vec<String>,
+        references: Vec<(String, String)>,
     },
     HostAction {
         text: String,
@@ -234,4 +273,48 @@ impl PcodeEmulationFlow {
 pub struct PcodeRuntimeSelection {
     pub operations: Vec<PcodeRuntimeOperation>,
     pub flow: PcodeEmulationFlow,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum PcodeReplayStep {
+    Globals(Vec<(String, String)>),
+    Operation(PcodeRuntimeOperation),
+    Call {
+        line: usize,
+        steps: Vec<PcodeReplayStep>,
+        /// Caller variable and callee parameter when the value is known only at replay.
+        inputs: Vec<(String, String)>,
+        references: Vec<(String, String)>,
+        result: Option<(String, String)>,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct PcodeReplayPlan {
+    /// Independent entrypoints, or independent procedure bodies for a preview.
+    pub paths: Vec<Vec<PcodeReplayStep>>,
+    pub flow: PcodeEmulationFlow,
+}
+
+impl PcodeReplayPlan {
+    /// Flat instruction order for consumers that do not replay variable or host state.
+    pub fn into_selection(self) -> PcodeRuntimeSelection {
+        fn append(out: &mut Vec<PcodeRuntimeOperation>, steps: Vec<PcodeReplayStep>) {
+            for step in steps {
+                match step {
+                    PcodeReplayStep::Globals(_) => {}
+                    PcodeReplayStep::Operation(op) => out.push(op),
+                    PcodeReplayStep::Call { steps, .. } => append(out, steps),
+                }
+            }
+        }
+        let mut out = Vec::new();
+        for path in self.paths {
+            append(&mut out, path);
+        }
+        PcodeRuntimeSelection {
+            operations: out,
+            flow: self.flow,
+        }
+    }
 }

@@ -17,9 +17,7 @@ pub(crate) fn render_statement_call(flags: u8, rendered: String) -> String {
 
 pub(crate) fn render_statement_member_call(flags: u8, rendered: String) -> String {
     match flags {
-        // special case: source-backed p-code uses ArgsMemCall flag 0x50 for
-        // VBA bang member-call syntax, for example `object.Run! arg`.
-        // sha256: c1a4878cbd32046e2fd73bbd910c62354c22ba5e53f10451420fd2f7e778a90c
+        // Flag 0x50 denotes a bang member call, such as `object.Run! arg`.
         0x50 => rendered,
         _ => render_statement_call(flags, rendered),
     }
@@ -32,6 +30,9 @@ pub(crate) fn render_lifted_expr_with_names(
     match expr {
         PcodeLiftedExpr::Id { id } => render_identifier(*id, names),
         PcodeLiftedExpr::Member { id } => render_member(*id, names),
+        PcodeLiftedExpr::WithMember { id } if names.vba_version == Some(5) => {
+            format!(".{}", render_member(*id, names))
+        }
         PcodeLiftedExpr::WithMember { id } => render_member(*id, names),
         PcodeLiftedExpr::MemberAccess { id, target } => {
             render_targeted_member_with_names(*id, target, &[], names)
@@ -83,6 +84,9 @@ pub(crate) fn render_lifted_expr_with_names(
         }
         PcodeLiftedExpr::Array { args } => {
             format!("array({})", render_lifted_args_with_names(args, names))
+        }
+        PcodeLiftedExpr::MemberCall { id, args } if names.vba_version == Some(5) => {
+            format!(".{}", render_member_call_with_names(*id, args, names))
         }
         PcodeLiftedExpr::MemberCall { id, args } => render_member_call_with_names(*id, args, names),
         PcodeLiftedExpr::TargetedMemberCall { id, target, args } => {
@@ -306,9 +310,8 @@ pub(crate) fn contextual_named_argument(member: &str, id: u16) -> Option<&'stati
     let member = member
         .trim_end_matches('!')
         .trim_end_matches(['$', '%', '&', '!', '#', '@']);
-    // special case: p-code named-argument ids are not globally unique names.
-    // Source-backed samples show the same id rendered as different argument
-    // labels depending on the target Office/VBA member call.
+    // special case: when the argument ID alone is ambiguous, recover the label
+    // only for these observed member/ID pairs.
     // sha256: b6841194305eaa993aa2c540f9c4cf13f23358bb7e00fd960d881b0c11ca85ce
     // sha256: 63bacd873beeca6692142df432520614a1641ea395adaabc705152c55ab8c1d7
     // sha256: 254a6bb528a75351ff897f626f95aa1f2e10427c586422525622fe2406e4da61

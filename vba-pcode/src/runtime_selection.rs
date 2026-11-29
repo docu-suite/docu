@@ -1,10 +1,11 @@
+use crate::PcodeProjectScope;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::host_api::{normalize_pcode_runtime_call_name, rendered_pcode_call_callee};
-use crate::input::PcodeProcedureContext;
+use crate::input::{PcodeOwnedProcedureContext, PcodeProcedureContext};
 use crate::runtime_model::{
-    PcodeEmulationFlow, PcodeRuntimeOperation, PcodeRuntimeOperationKind, PcodeRuntimeScalar,
-    PcodeRuntimeSelection,
+    PcodeEmulationFlow, PcodeReplayPlan, PcodeReplayStep, PcodeRuntimeOperation,
+    PcodeRuntimeOperationKind, PcodeRuntimeScalar, PcodeRuntimeSelection,
 };
 pub fn select_pcode_runtime_operations_for_entrypoints(
     operations: &[PcodeRuntimeOperation],
@@ -13,56 +14,39 @@ pub fn select_pcode_runtime_operations_for_entrypoints(
     if entrypoints.is_empty() {
         return operations.to_vec();
     }
-    let mut operations_by_procedure =
-        BTreeMap::<(String, String), Vec<PcodeRuntimeOperation>>::new();
-    for operation in operations {
-        let Some(procedure) = operation.procedure.as_deref() else {
-            continue;
-        };
-        operations_by_procedure
-            .entry((
-                normalize_pcode_runtime_call_name(&operation.module),
-                normalize_pcode_runtime_call_name(procedure),
-            ))
-            .or_default()
-            .push(operation.clone());
-    }
-
-    let mut selected = Vec::new();
-    let entrypoint_keys = pcode_runtime_entrypoint_keys(entrypoints, &operations_by_procedure);
-    let mut active_stack = Vec::<(String, String)>::new();
-    let initial_state = BTreeMap::new();
-    for key in entrypoint_keys {
-        append_pcode_runtime_procedure_operations(
-            &key,
-            &operations_by_procedure,
-            &mut selected,
-            &mut active_stack,
-            &initial_state,
-            0,
-        );
-    }
-    selected
+    select_pcode_runtime_operations_for_flow(operations, entrypoints).operations
 }
 
 pub fn select_pcode_runtime_operations_for_flow(
     operations: &[PcodeRuntimeOperation],
     entrypoints: &[String],
 ) -> PcodeRuntimeSelection {
+    plan_pcode_runtime_for_flow(operations, entrypoints).into_selection()
+}
+
+pub fn plan_pcode_runtime_for_flow(
+    operations: &[PcodeRuntimeOperation],
+    entrypoints: &[String],
+) -> PcodeReplayPlan {
+    plan_pcode_runtime_in_scope(operations, entrypoints, &PcodeProjectScope::default())
+}
+
+pub fn plan_pcode_runtime_in_scope(
+    operations: &[PcodeRuntimeOperation],
+    entrypoints: &[String],
+    scope: &PcodeProjectScope,
+) -> PcodeReplayPlan {
     let operations_by_procedure = pcode_operations_by_procedure(operations);
     if !entrypoints.is_empty() {
         let entrypoint_keys = pcode_runtime_entrypoint_keys(entrypoints, &operations_by_procedure);
         if entrypoint_keys.is_empty() {
-            return PcodeRuntimeSelection {
-                operations: Vec::new(),
+            return PcodeReplayPlan {
+                paths: Vec::new(),
                 flow: PcodeEmulationFlow::no_entrypoint(),
             };
         }
-        return PcodeRuntimeSelection {
-            operations: select_pcode_runtime_operations_from_keys(
-                &entrypoint_keys,
-                &operations_by_procedure,
-            ),
+        return PcodeReplayPlan {
+            paths: paths_from_keys(&entrypoint_keys, &operations_by_procedure, scope),
             flow: PcodeEmulationFlow::exact(render_pcode_entrypoint_keys(
                 &entrypoint_keys,
                 &operations_by_procedure,
@@ -70,13 +54,13 @@ pub fn select_pcode_runtime_operations_for_flow(
         };
     }
 
-    let auto_entrypoint_keys = pcode_standard_auto_entrypoint_keys(&operations_by_procedure);
+    let auto_entrypoint_keys = match &scope.auto_entrypoints {
+        Some(names) => pcode_runtime_entrypoint_keys(names, &operations_by_procedure),
+        None => pcode_standard_auto_entrypoint_keys(&operations_by_procedure),
+    };
     if !auto_entrypoint_keys.is_empty() {
-        return PcodeRuntimeSelection {
-            operations: select_pcode_runtime_operations_from_keys(
-                &auto_entrypoint_keys,
-                &operations_by_procedure,
-            ),
+        return PcodeReplayPlan {
+            paths: paths_from_keys(&auto_entrypoint_keys, &operations_by_procedure, scope),
             flow: PcodeEmulationFlow::exact(render_pcode_entrypoint_keys(
                 &auto_entrypoint_keys,
                 &operations_by_procedure,
@@ -86,11 +70,8 @@ pub fn select_pcode_runtime_operations_for_flow(
 
     let inferred_keys = pcode_call_graph_entrypoint_keys(&operations_by_procedure);
     if !inferred_keys.is_empty() {
-        return PcodeRuntimeSelection {
-            operations: select_pcode_runtime_operations_from_keys(
-                &inferred_keys,
-                &operations_by_procedure,
-            ),
+        return PcodeReplayPlan {
+            paths: paths_from_keys(&inferred_keys, &operations_by_procedure, scope),
             flow: PcodeEmulationFlow::call_graph(render_pcode_entrypoint_keys(
                 &inferred_keys,
                 &operations_by_procedure,
@@ -99,18 +80,93 @@ pub fn select_pcode_runtime_operations_for_flow(
     }
 
     if operations.is_empty() {
-        PcodeRuntimeSelection {
-            operations: Vec::new(),
+        PcodeReplayPlan {
+            paths: Vec::new(),
             flow: PcodeEmulationFlow::no_entrypoint(),
         }
     } else {
-        PcodeRuntimeSelection {
-            operations: operations.to_vec(),
+        PcodeReplayPlan {
+            paths: operations
+                .chunk_by(|a, b| a.module == b.module && a.procedure == b.procedure)
+                .map(|group| {
+                    group
+                        .iter()
+                        .cloned()
+                        .map(PcodeReplayStep::Operation)
+                        .collect()
+                })
+                .collect(),
             flow: PcodeEmulationFlow::preview(render_pcode_entrypoint_keys(
                 &operations_by_procedure.keys().cloned().collect::<Vec<_>>(),
                 &operations_by_procedure,
             )),
         }
+    }
+}
+
+/// Bind remaining unqualified calls to unique, visible procedures in the same project.
+pub fn bind_pcode_project_calls(
+    operations: &mut [PcodeRuntimeOperation],
+    exports: &[(&str, PcodeOwnedProcedureContext)],
+) {
+    let mut targets = BTreeMap::<_, Vec<_>>::new();
+    for operation in operations.iter() {
+        if let Some(name) = &operation.procedure {
+            targets
+                .entry(normalize_pcode_runtime_call_name(name))
+                .or_default();
+        }
+    }
+    for (module, procedure) in exports {
+        targets
+            .entry(normalize_pcode_runtime_call_name(&procedure.name))
+            .or_default()
+            .push((*module, procedure));
+    }
+    for operation in operations {
+        let (text, local_target) = match &operation.kind {
+            PcodeRuntimeOperationKind::CallEvaluation { text } => (text, None),
+            PcodeRuntimeOperationKind::LocalProcedureCall {
+                text,
+                target_procedure,
+                ..
+            } => (text, Some(target_procedure)),
+            _ => continue,
+        };
+        let Some(callee) = rendered_pcode_call_callee(text) else {
+            continue;
+        };
+        let name = normalize_pcode_runtime_call_name(callee);
+        let Some(candidates) = targets.get(&name) else {
+            continue;
+        };
+        // Exact local names win. A local auto-macro alias is only a fallback
+        // when the project has no visible declaration with the actual spelling.
+        if local_target.is_some_and(|local| {
+            normalize_pcode_runtime_call_name(local) == name || candidates.is_empty()
+        }) {
+            continue;
+        }
+        let [(module, procedure)] = candidates.as_slice() else {
+            operation.kind =
+                PcodeRuntimeOperationKind::UnresolvedProcedureCall { text: text.clone() };
+            continue;
+        };
+        let Some(arguments) = rendered_pcode_call_args(text) else {
+            continue;
+        };
+        operation.kind = PcodeRuntimeOperationKind::LocalProcedureCall {
+            text: text.clone(),
+            target_module: (*module).to_string(),
+            target_procedure: procedure.name.clone(),
+            arguments,
+            references: Vec::new(),
+            target_parameters: procedure
+                .parameters
+                .iter()
+                .map(|p| p.name.clone())
+                .collect(),
+        };
     }
 }
 
@@ -121,9 +177,7 @@ pub(crate) fn annotate_pcode_local_procedure_calls(
 ) -> Vec<PcodeRuntimeOperation> {
     let mut local_procedures = BTreeMap::new();
     for procedure in procedure_contexts {
-        for key in pcode_local_procedure_lookup_keys(procedure.name) {
-            local_procedures.insert(key, procedure);
-        }
+        local_procedures.insert(normalize_pcode_runtime_call_name(procedure.name), procedure);
     }
     if local_procedures.is_empty() {
         return operations;
@@ -148,6 +202,7 @@ pub(crate) fn annotate_pcode_local_procedure_calls(
                 target_module: module_name.to_string(),
                 target_procedure: target_context.name.to_string(),
                 arguments: rendered_pcode_call_args(text).unwrap_or_default(),
+                references: Vec::new(),
                 target_parameters: target_context
                     .parameters
                     .iter()
@@ -216,21 +271,24 @@ fn pcode_local_call_parameter_binding_operations(
     arguments: &[String],
     target_parameters: &[String],
     caller_state: &BTreeMap<String, PcodeRuntimeKnownValue>,
-) -> Vec<PcodeRuntimeOperation> {
-    arguments
-        .iter()
-        .zip(target_parameters)
-        .filter_map(|(argument, parameter)| {
-            let kind = pcode_runtime_literal_binding(parameter, argument)
-                .or_else(|| pcode_runtime_state_binding(parameter, argument, caller_state))?;
-            Some(PcodeRuntimeOperation {
+) -> (Vec<PcodeRuntimeOperation>, Vec<(String, String)>) {
+    let mut bindings = Vec::new();
+    let mut inputs = Vec::new();
+    for (argument, parameter) in arguments.iter().zip(target_parameters) {
+        if let Some(kind) = pcode_runtime_literal_binding(parameter, argument)
+            .or_else(|| pcode_runtime_state_binding(parameter, argument, caller_state))
+        {
+            bindings.push(PcodeRuntimeOperation {
                 module: target_module.to_string(),
                 line: call.line,
                 procedure: Some(target_procedure.to_string()),
                 kind,
-            })
-        })
-        .collect()
+            });
+        } else {
+            inputs.push((argument.trim().to_owned(), parameter.clone()));
+        }
+    }
+    (bindings, inputs)
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -364,10 +422,32 @@ pub(crate) fn unquote_pcode_rendered_string(argument: &str) -> Option<String> {
     let mut output = String::new();
     let mut chars = inner.chars().peekable();
     while let Some(ch) = chars.next() {
-        if ch == '"' && chars.peek() == Some(&'"') {
-            output.push(chars.next()?);
-        } else {
-            output.push(ch);
+        match ch {
+            '"' if chars.next() == Some('"') => output.push('"'),
+            '"' => return None,
+            '\\' => match chars.next()? {
+                c @ ('\\' | '"' | '\'') => output.push(c),
+                'n' => output.push('\n'),
+                't' => output.push('\t'),
+                'r' => output.push('\r'),
+                '0' => output.push('\0'),
+                'u' if chars.next() == Some('{') => {
+                    let mut digits = String::new();
+                    loop {
+                        let c = chars.next()?;
+                        if c == '}' {
+                            break;
+                        }
+                        if !c.is_ascii_hexdigit() || digits.len() == 6 {
+                            return None;
+                        }
+                        digits.push(c);
+                    }
+                    output.push(char::from_u32(u32::from_str_radix(&digits, 16).ok()?)?);
+                }
+                _ => return None,
+            },
+            c => output.push(c),
         }
     }
     Some(output)
@@ -462,24 +542,17 @@ pub(crate) fn pcode_operations_by_procedure(
     operations_by_procedure
 }
 
-pub(crate) fn select_pcode_runtime_operations_from_keys(
-    keys: &[(String, String)],
-    operations_by_procedure: &BTreeMap<(String, String), Vec<PcodeRuntimeOperation>>,
-) -> Vec<PcodeRuntimeOperation> {
-    let mut selected = Vec::new();
-    let mut active_stack = Vec::<(String, String)>::new();
-    let initial_state = BTreeMap::new();
-    for key in keys {
-        append_pcode_runtime_procedure_operations(
-            key,
-            operations_by_procedure,
-            &mut selected,
-            &mut active_stack,
-            &initial_state,
-            0,
-        );
-    }
-    selected
+type ProcedureKey = (String, String);
+type ProcedureOperations = BTreeMap<ProcedureKey, Vec<PcodeRuntimeOperation>>;
+
+fn paths_from_keys(
+    keys: &[ProcedureKey],
+    procedures: &ProcedureOperations,
+    scope: &PcodeProjectScope,
+) -> Vec<Vec<PcodeReplayStep>> {
+    keys.iter()
+        .filter_map(|key| procedure_body(key, procedures, &mut Vec::new(), Vec::new(), scope))
+        .collect()
 }
 
 pub(crate) fn pcode_call_graph_entrypoint_keys(
@@ -492,7 +565,12 @@ pub(crate) fn pcode_call_graph_entrypoint_keys(
     for (key, operations) in operations_by_procedure {
         for operation in operations {
             match &operation.kind {
-                PcodeRuntimeOperationKind::LocalProcedureCall {
+                PcodeRuntimeOperationKind::FunctionValue {
+                    target_module,
+                    target_procedure,
+                    ..
+                }
+                | PcodeRuntimeOperationKind::LocalProcedureCall {
                     target_module,
                     target_procedure,
                     ..
@@ -512,18 +590,6 @@ pub(crate) fn pcode_call_graph_entrypoint_keys(
                 }
                 PcodeRuntimeOperationKind::HostAction { .. } => {
                     host_surface.insert(key.clone());
-                    for target_key in
-                        pcode_runtime_operation_value_targets(operation, operations_by_procedure)
-                    {
-                        if operations_by_procedure.contains_key(&target_key)
-                            && edges
-                                .entry(key.clone())
-                                .or_default()
-                                .insert(target_key.clone())
-                        {
-                            *incoming.entry(target_key).or_default() += 1;
-                        }
-                    }
                 }
                 PcodeRuntimeOperationKind::CallEvaluation { text } => {
                     for target_key in
@@ -605,36 +671,60 @@ pub(crate) fn pcode_runtime_entrypoint_name(entrypoint: &str) -> String {
     )
 }
 
-fn append_pcode_runtime_procedure_operations(
-    key: &(String, String),
-    operations_by_procedure: &BTreeMap<(String, String), Vec<PcodeRuntimeOperation>>,
-    selected: &mut Vec<PcodeRuntimeOperation>,
-    active_stack: &mut Vec<(String, String)>,
-    inherited_state: &BTreeMap<String, PcodeRuntimeKnownValue>,
-    depth: usize,
-) {
+fn procedure_body(
+    key: &ProcedureKey,
+    procedures: &ProcedureOperations,
+    active_stack: &mut Vec<ProcedureKey>,
+    bindings: Vec<PcodeRuntimeOperation>,
+    scope: &PcodeProjectScope,
+) -> Option<Vec<PcodeReplayStep>> {
     const MAX_PCODE_LOCAL_CALL_DEPTH: usize = 16;
-    let Some(operations) = operations_by_procedure.get(key) else {
-        return;
-    };
-    if depth >= MAX_PCODE_LOCAL_CALL_DEPTH || active_stack.contains(key) {
-        return;
+    let operations = procedures.get(key)?;
+    if active_stack.len() >= MAX_PCODE_LOCAL_CALL_DEPTH || active_stack.contains(key) {
+        return None;
     }
     active_stack.push(key.clone());
-    let mut local_state = inherited_state.clone();
+    let mut local_state = BTreeMap::new();
+    let mut body = Vec::new();
+    let globals = scope.globals(&key.0, &key.1);
+    if !globals.is_empty() {
+        body.push(PcodeReplayStep::Globals(globals));
+    }
+    for binding in bindings {
+        pcode_update_runtime_known_values(&mut local_state, &binding);
+        body.push(PcodeReplayStep::Operation(binding));
+    }
+    let mut branch_states = crate::runtime_branches::BranchStates::default();
     for operation in operations {
-        for target_key in pcode_runtime_operation_value_targets(operation, operations_by_procedure)
-        {
-            append_pcode_runtime_procedure_operations(
-                &target_key,
-                operations_by_procedure,
-                selected,
-                active_stack,
-                &BTreeMap::new(),
-                depth + 1,
-            );
+        branch_states.advance(operation.line, &mut local_state, |state, other| {
+            state.retain(|k, v| other.get(k) == Some(v))
+        });
+        if let PcodeRuntimeOperationKind::Branch { alternate, end, .. } = operation.kind {
+            branch_states.enter(alternate, end, &local_state);
         }
-        selected.push(operation.clone());
+        let function = matches!(
+            operation.kind,
+            PcodeRuntimeOperationKind::FunctionValue { .. }
+        );
+        if !function {
+            body.push(PcodeReplayStep::Operation(operation.clone()));
+        }
+        let written = match &operation.kind {
+            PcodeRuntimeOperationKind::SetString { name, .. }
+            | PcodeRuntimeOperationKind::SetScalar { name, .. }
+            | PcodeRuntimeOperationKind::SetBytes { name, .. }
+            | PcodeRuntimeOperationKind::SetStringExpression { name, .. }
+            | PcodeRuntimeOperationKind::UnresolvedValue { name, .. }
+            | PcodeRuntimeOperationKind::InvalidateValue { name }
+            | PcodeRuntimeOperationKind::SetObject { name, .. }
+            | PcodeRuntimeOperationKind::SetObjectFromCall { name, .. } => Some(name),
+            _ => None,
+        };
+        if let Some(name) = written {
+            for (peer, _) in scope.alias_peers(&key.0, &key.1, name) {
+                local_state.remove(&peer.to_ascii_lowercase());
+            }
+        }
         pcode_update_runtime_known_values(&mut local_state, operation);
         match &operation.kind {
             PcodeRuntimeOperationKind::LocalProcedureCall {
@@ -642,9 +732,18 @@ fn append_pcode_runtime_procedure_operations(
                 target_procedure,
                 arguments,
                 target_parameters,
+                references,
+                ..
+            }
+            | PcodeRuntimeOperationKind::FunctionValue {
+                target_module,
+                target_procedure,
+                arguments,
+                target_parameters,
+                references,
                 ..
             } => {
-                let bindings = pcode_local_call_parameter_binding_operations(
+                let (mut bindings, mut inputs) = pcode_local_call_parameter_binding_operations(
                     operation,
                     target_module,
                     target_procedure,
@@ -652,72 +751,87 @@ fn append_pcode_runtime_procedure_operations(
                     target_parameters,
                     &local_state,
                 );
-                let mut child_state = BTreeMap::new();
-                for binding in &bindings {
-                    pcode_update_runtime_known_values(&mut child_state, binding);
-                }
-                selected.extend(bindings);
-                let target_key = (
+                let target = (
                     normalize_pcode_runtime_call_name(target_module),
                     normalize_pcode_runtime_call_name(target_procedure),
                 );
-                append_pcode_runtime_procedure_operations(
-                    &target_key,
-                    operations_by_procedure,
-                    selected,
-                    active_stack,
-                    &child_state,
-                    depth + 1,
-                );
+                let globals = scope.globals(&key.0, &key.1);
+                if !references.is_empty() || !globals.is_empty() {
+                    // Values in writable slots come from this invocation, never a preview of the caller.
+                    for (source, param) in references {
+                        local_state.remove(&source.to_ascii_lowercase());
+                        for (peer, _) in scope.alias_peers(&key.0, &key.1, source) {
+                            local_state.remove(&peer.to_ascii_lowercase());
+                        }
+                        bindings.retain(|op| match &op.kind {
+                            PcodeRuntimeOperationKind::SetScalar { name, .. }
+                            | PcodeRuntimeOperationKind::SetBytes { name, .. }
+                            | PcodeRuntimeOperationKind::SetString { name, .. }
+                            | PcodeRuntimeOperationKind::SetObject { name, .. }
+                            | PcodeRuntimeOperationKind::SetObjectFromCall { name, .. } => {
+                                !name.eq_ignore_ascii_case(param)
+                            }
+                            _ => true,
+                        });
+                        inputs.retain(|(_, p)| !p.eq_ignore_ascii_case(param));
+                        bindings.push(PcodeRuntimeOperation {
+                            module: target_module.clone(),
+                            procedure: Some(target_procedure.clone()),
+                            line: operation.line,
+                            kind: PcodeRuntimeOperationKind::BindObjectReference {
+                                name: param.clone(),
+                            },
+                        });
+                    }
+                    for (global, _) in globals {
+                        for (peer, _) in scope.alias_peers(&key.0, &key.1, &global) {
+                            local_state.remove(&peer.to_ascii_lowercase());
+                        }
+                        local_state.remove(&global);
+                    }
+                }
+                if let Some(steps) =
+                    procedure_body(&target, procedures, active_stack, bindings, scope)
+                {
+                    body.push(PcodeReplayStep::Call {
+                        line: operation.line,
+                        steps,
+                        inputs,
+                        references: references.clone(),
+                        result: match &operation.kind {
+                            PcodeRuntimeOperationKind::FunctionValue { text, .. }
+                                if text.eq_ignore_ascii_case(target_procedure)
+                                    || rendered_pcode_call_callee(text).is_some_and(|n| {
+                                        n.eq_ignore_ascii_case(target_procedure)
+                                    }) =>
+                            {
+                                Some((target_procedure.clone(), text.clone()))
+                            }
+                            _ => None,
+                        },
+                    });
+                }
             }
             PcodeRuntimeOperationKind::CallEvaluation { text } => {
-                for target_key in
-                    pcode_runtime_rendered_zero_arg_call_targets(text, operations_by_procedure)
-                {
-                    append_pcode_runtime_procedure_operations(
-                        &target_key,
-                        operations_by_procedure,
-                        selected,
-                        active_stack,
-                        &BTreeMap::new(),
-                        depth + 1,
-                    );
+                for target in pcode_runtime_rendered_zero_arg_call_targets(text, procedures) {
+                    if let Some(steps) =
+                        procedure_body(&target, procedures, active_stack, Vec::new(), scope)
+                    {
+                        body.push(PcodeReplayStep::Call {
+                            line: operation.line,
+                            steps,
+                            inputs: Vec::new(),
+                            references: Vec::new(),
+                            result: None,
+                        });
+                    }
                 }
             }
             _ => {}
         }
     }
     active_stack.pop();
-}
-
-pub(crate) fn pcode_runtime_operation_value_targets(
-    operation: &PcodeRuntimeOperation,
-    operations_by_procedure: &BTreeMap<(String, String), Vec<PcodeRuntimeOperation>>,
-) -> Vec<(String, String)> {
-    let text = match &operation.kind {
-        PcodeRuntimeOperationKind::HostAction { text } => text,
-        PcodeRuntimeOperationKind::SetStringExpression {
-            name: _,
-            expression: text,
-        } => text,
-        _ => return Vec::new(),
-    };
-    let direct_callee = rendered_pcode_call_callee(text)
-        .map(normalize_pcode_runtime_call_name)
-        .unwrap_or_default();
-    pcode_rendered_identifier_tokens(text)
-        .into_iter()
-        .filter_map(|token| {
-            let normalized = normalize_pcode_runtime_call_name(&token);
-            if normalized == direct_callee {
-                return None;
-            }
-            operations_by_procedure
-                .keys()
-                .find(|(_, procedure)| procedure == &normalized)
-                .cloned()
-        })
-        .collect()
+    Some(body)
 }
 
 pub(crate) fn pcode_runtime_rendered_zero_arg_call_targets(
@@ -736,38 +850,6 @@ pub(crate) fn pcode_runtime_rendered_zero_arg_call_targets(
         .filter(|(_, procedure)| procedure == &normalized)
         .cloned()
         .collect()
-}
-
-pub(crate) fn pcode_rendered_identifier_tokens(text: &str) -> Vec<String> {
-    let mut tokens = Vec::new();
-    let mut current = String::new();
-    let mut chars = text.chars().peekable();
-    let mut in_string = false;
-    while let Some(ch) = chars.next() {
-        if ch == '"' {
-            if in_string && chars.peek() == Some(&'"') {
-                chars.next();
-            } else {
-                in_string = !in_string;
-            }
-            if !current.is_empty() {
-                tokens.push(std::mem::take(&mut current));
-            }
-            continue;
-        }
-        if in_string {
-            continue;
-        }
-        if ch == '_' || ch.is_ascii_alphabetic() || (!current.is_empty() && ch.is_ascii_digit()) {
-            current.push(ch);
-        } else if !current.is_empty() {
-            tokens.push(std::mem::take(&mut current));
-        }
-    }
-    if !current.is_empty() {
-        tokens.push(current);
-    }
-    tokens
 }
 
 fn pcode_update_runtime_known_values(
@@ -815,7 +897,8 @@ fn pcode_update_runtime_known_values(
                 },
             );
         }
-        PcodeRuntimeOperationKind::UnresolvedValue { name, .. } => {
+        PcodeRuntimeOperationKind::InvalidateValue { name }
+        | PcodeRuntimeOperationKind::UnresolvedValue { name, .. } => {
             state.remove(&normalize_pcode_runtime_call_name(name));
         }
         _ => {}

@@ -31,11 +31,6 @@ pub fn lookup_ole_class_clsid(value: &str) -> Option<&'static ClsidInfo> {
     // nested CFB root storage CLSID. In malformed RTF exploit objects, the
     // wrapper class can remain meaningful even when the nested CFB directory is
     // partially corrupt.
-    // special case: malformed Equation Editor RTF objects keep `Equation.2`
-    // or `Equation.3` in the OLE wrapper while the nested CFB directory cannot
-    // be trusted.
-    // sha256: fd1fe4df7fc421e6d87ac648632aa1169e966b651faf434016d4de2698c869a1
-    // sha256: e5a44febaf818f5acde033abdc531596cd57a536db492cea0d595ff7f43f0199
     let clsid = match value.trim().to_ascii_lowercase().as_str() {
         "equation.2" | "equation.3" => "0002CE02-0000-0000-C000-000000000046",
         "ole2link" => "00000300-0000-0000-C000-000000000046",

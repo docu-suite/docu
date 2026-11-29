@@ -29,11 +29,20 @@ impl PcodeNameMap {
         vba_version: Option<u8>,
         is_64bit: bool,
     ) -> Self {
+        Self::from_project_identifier_table(identifiers, None, vba_version, is_64bit)
+    }
+
+    pub fn from_project_identifier_table(
+        identifiers: &[String],
+        base: Option<u16>,
+        vba_version: Option<u8>,
+        is_64bit: bool,
+    ) -> Self {
         let mut names = Self::new();
         names.vba_version = vba_version;
         names.is_64bit = is_64bit;
         names.render_internal_names = true;
-        let encoding = ProjectIdentifierPcodeEncoding::new(vba_version, is_64bit);
+        let encoding = ProjectIdentifierPcodeEncoding::new(base, vba_version, is_64bit);
         for (index, name) in identifiers.iter().enumerate() {
             if name.is_empty() {
                 continue;
@@ -149,7 +158,14 @@ impl PcodeNameMap {
     }
 
     pub(crate) fn named_argument(&self, id: u16) -> Option<&str> {
-        self.named_arguments.get(&id).map(String::as_str)
+        self.named_arguments
+            .get(&id)
+            .map(String::as_str)
+            .or_else(|| {
+                (self.render_internal_names && self.vba_version == Some(5))
+                    .then(|| internal_vba_identifier_name(id, self.vba_version))
+                    .flatten()
+            })
     }
 
     pub(crate) fn project_identifier_bias_alternate_matches(
@@ -194,7 +210,21 @@ fn internal_vba_identifier_name(id: u16, vba_version: Option<u8>) -> Option<&'st
         // into calls with this operand.
         return Some("Me");
     }
-    let _ = vba_version;
+    if vba_version == Some(5) {
+        // VBA5 has a different reserved identifier table. Leave unverified slots unresolved.
+        return match id {
+            0x00ae => Some("Format"),
+            0x00de => Some("Left"),
+            0x00fc => Some("Mid"),
+            0x0108 => Some("Name"),
+            0x0134 => Some("Random"),
+            0x014a => Some("Select"),
+            0x0158 => Some("Step"),
+            0x0166 => Some("Text"),
+            0x016e => Some("Type"),
+            _ => None,
+        };
+    }
     internal_vba_name_by_index(id >> 1)
 }
 

@@ -1,4 +1,7 @@
 use std::collections::BTreeMap;
+mod slots;
+pub use slots::{HostActionCheckpoint, HostActionLocals, HostActionValue};
+use slots::{HostActionValue as SlotValue, SlotAddress, slot_key};
 
 use docu_win_rt::{WindowsCall, WindowsRuntime, WindowsValue};
 use sha2::{Digest, Sha256};
@@ -8,9 +11,8 @@ const BYTE_LITERAL_PREVIEW_LIMIT: usize = 4096;
 #[derive(Debug, Default)]
 pub struct HostActionBridge {
     windows_runtime: WindowsRuntime,
-    scalars: BTreeMap<String, f64>,
-    strings: BTreeMap<String, String>,
-    bytes: BTreeMap<String, Vec<u8>>,
+    locals: HostActionLocals,
+    cells: BTreeMap<SlotAddress, SlotValue>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -22,28 +24,21 @@ pub struct HostActionOutcome {
 }
 
 impl HostActionBridge {
-    pub fn set_scalar(&mut self, name: impl Into<String>, value: f64) {
-        self.scalars.insert(name.into(), value);
-    }
-
-    pub fn set_string(&mut self, name: impl Into<String>, value: impl Into<String>) {
-        self.strings.insert(name.into(), value.into());
-    }
-
-    pub fn set_bytes(&mut self, name: impl Into<String>, bytes: Vec<u8>) {
-        self.bytes.insert(name.into(), bytes);
-    }
-
-    pub fn string(&self, name: &str) -> Option<&str> {
-        self.strings.get(name).map(String::as_str)
+    pub fn numeric_expr(&self, expr: &str) -> Option<f64> {
+        evaluate_rendered_numeric_expr(expr, &self.locals.scalars)
     }
 
     pub fn evaluate_string_expr(&self, text: &str) -> Option<String> {
-        evaluate_rendered_string_expr(text, &self.strings, &self.scalars)
+        evaluate_rendered_string_expr(text, &self.locals.strings, &self.locals.scalars)
     }
 
     pub fn render_host_action(&self, text: &str) -> String {
-        render_host_action_with_values(text, &self.scalars, &self.strings, &self.bytes)
+        render_host_action_with_values(
+            text,
+            &self.locals.scalars,
+            &self.locals.strings,
+            &self.locals.bytes,
+        )
     }
 
     pub fn call_host_action(&mut self, text: &str) -> HostActionOutcome {
@@ -57,14 +52,24 @@ impl HostActionBridge {
         let values = args
             .iter()
             .map(|arg| {
-                windows_value_from_rendered_arg(arg, &self.scalars, &self.strings, &self.bytes)
+                windows_value_from_rendered_arg(
+                    arg,
+                    &self.locals.scalars,
+                    &self.locals.strings,
+                    &self.locals.bytes,
+                )
             })
             .collect::<Vec<_>>();
         self.windows_runtime.call(module, procedure, &values);
         HostActionOutcome {
             rendered_text,
             winrt_calls: self.windows_runtime.drain_calls(),
-            string_updates: winrt_string_updates(procedure, &args, &self.scalars, &self.strings),
+            string_updates: winrt_string_updates(
+                procedure,
+                &args,
+                &self.locals.scalars,
+                &self.locals.strings,
+            ),
             scalar_updates: winrt_scalar_updates(procedure, &args),
         }
     }
@@ -73,11 +78,11 @@ impl HostActionBridge {
         if text.len() > 512 {
             return false;
         }
-        evaluate_rendered_string_expr(text, &self.strings, &self.scalars).is_some()
+        evaluate_rendered_string_expr(text, &self.locals.strings, &self.locals.scalars).is_some()
             || (text.chars().all(|ch| {
                 ch.is_ascii_alphanumeric()
                     || matches!(ch, '_' | ' ' | '(' | ')' | '+' | '-' | '.' | '&')
-            }) && evaluate_rendered_numeric_expr(text, &self.scalars).is_some())
+            }) && evaluate_rendered_numeric_expr(text, &self.locals.scalars).is_some())
     }
 }
 
@@ -189,7 +194,7 @@ fn windows_value_from_rendered_arg(
     if let Some(bytes) = parse_bytes_literal(trimmed) {
         return WindowsValue::new(trimmed, "", None, bytes);
     }
-    if let Some(bytes) = native_bytes.get(trimmed) {
+    if let Some(bytes) = native_bytes.get(&slot_key(trimmed)) {
         return WindowsValue::new(trimmed, "", None, bytes.clone());
     }
     if let Some(value) = evaluate_rendered_string_expr(trimmed, native_strings, native_scalars) {
@@ -201,7 +206,7 @@ fn windows_value_from_rendered_arg(
             Vec::new(),
         );
     }
-    if let Some(value) = native_scalars.get(trimmed) {
+    if let Some(value) = native_scalars.get(&slot_key(trimmed)) {
         return WindowsValue::new(
             trimmed,
             render_adapter_number(*value),
@@ -303,7 +308,7 @@ fn render_host_action_with_values(
                         quote_vba_string(&expand_rendered_environment_percent_vars(&value))
                     })
                     .unwrap_or_else(|| trimmed.to_string())
-            } else if let Some(bytes) = native_bytes.get(trimmed) {
+            } else if let Some(bytes) = native_bytes.get(&slot_key(trimmed)) {
                 render_host_bytes_literal(bytes)
             } else if let Some(value) =
                 evaluate_rendered_string_expr(arg, native_strings, native_scalars)
@@ -365,7 +370,7 @@ fn evaluate_rendered_string_expr(
     native_scalars: &BTreeMap<String, f64>,
 ) -> Option<String> {
     let text = strip_wrapping_parentheses(text.trim());
-    if let Some(value) = native_strings.get(text) {
+    if let Some(value) = native_strings.get(&slot_key(text)) {
         return Some(value.clone());
     }
     if let Some(value) = unquote_trace_string(text) {
@@ -403,7 +408,8 @@ fn split_rendered_binary_string_expr(text: &str, operator: char) -> Option<(&str
     let mut depth = 0usize;
     let mut in_string = false;
     let mut escaped = false;
-    for (index, ch) in text.char_indices().rev() {
+    let mut last = None;
+    for (index, ch) in text.char_indices() {
         if in_string {
             if escaped {
                 escaped = false;
@@ -416,19 +422,19 @@ fn split_rendered_binary_string_expr(text: &str, operator: char) -> Option<(&str
         }
         match ch {
             '"' => in_string = true,
-            ')' => depth += 1,
-            '(' => depth = depth.saturating_sub(1),
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
             _ if ch == operator && depth == 0 => {
                 let left = text[..index].trim();
                 let right = text[index + ch.len_utf8()..].trim();
                 if !left.is_empty() && !right.is_empty() {
-                    return Some((left, right));
+                    last = Some((left, right));
                 }
             }
             _ => {}
         }
     }
-    None
+    last
 }
 
 fn evaluate_rendered_numeric_expr(
@@ -436,34 +442,24 @@ fn evaluate_rendered_numeric_expr(
     native_scalars: &BTreeMap<String, f64>,
 ) -> Option<f64> {
     let text = strip_wrapping_parentheses(text.trim());
-    if let Some(value) = native_scalars.get(text) {
+    if let Some(value) = native_scalars.get(&slot_key(text)) {
         return Some(*value);
     }
     if let Some(value) = parse_rendered_number(text) {
         return Some(value);
     }
 
-    for (index, ch) in text.char_indices().rev() {
-        if ch != '+' && ch != '-' {
-            continue;
-        }
-        if index == 0 {
-            continue;
-        }
-        let left = text[..index].trim();
-        let right = text[index + ch.len_utf8()..].trim();
-        if left.is_empty() || right.is_empty() {
-            continue;
-        }
-        let left = evaluate_rendered_numeric_expr(left, native_scalars)?;
-        let right = evaluate_rendered_numeric_expr(right, native_scalars)?;
-        return Some(if ch == '+' {
-            left + right
-        } else {
-            left - right
-        });
-    }
-    None
+    let (op, (left, right)) = ['+', '-']
+        .into_iter()
+        .filter_map(|op| split_rendered_binary_string_expr(text, op).map(|parts| (op, parts)))
+        .max_by_key(|(_, (left, _))| left.len())?;
+    let left = evaluate_rendered_numeric_expr(left, native_scalars)?;
+    let right = evaluate_rendered_numeric_expr(right, native_scalars)?;
+    Some(if op == '+' {
+        left + right
+    } else {
+        left - right
+    })
 }
 
 fn split_rendered_args(args: &str) -> Option<Vec<String>> {
@@ -477,6 +473,10 @@ fn split_rendered_args(args: &str) -> Option<Vec<String>> {
     let mut depth = 0usize;
     while let Some(ch) = chars.next() {
         match ch {
+            '\\' if in_string => {
+                current.push(ch);
+                current.push(chars.next()?);
+            }
             '"' => {
                 current.push(ch);
                 if in_string && chars.peek() == Some(&'"') {
@@ -600,7 +600,7 @@ fn ensure_trailing_backslash(path: &str) -> String {
 }
 
 fn quote_vba_string(value: &str) -> String {
-    format!("\"{}\"", trace_escape(&value.replace('"', "\"\"")))
+    format!("\"{}\"", trace_escape(value))
 }
 
 fn unquote_trace_string(text: &str) -> Option<String> {
@@ -608,11 +608,14 @@ fn unquote_trace_string(text: &str) -> Option<String> {
     let mut output = String::new();
     let mut chars = inner.chars().peekable();
     while let Some(ch) = chars.next() {
-        if ch == '"' && chars.peek() == Some(&'"') {
-            chars.next();
-            output.push('"');
-        } else {
-            output.push(ch);
+        match ch {
+            '\\' => {
+                output.push(ch);
+                output.push(chars.next()?);
+            }
+            '"' if chars.next() == Some('"') => output.push('"'),
+            '"' => return None,
+            _ => output.push(ch),
         }
     }
     unescape_trace_string(&output)
@@ -744,6 +747,17 @@ mod tests {
     use super::*;
 
     #[test]
+    fn forgetting_a_binding_removes_all_cached_representations() {
+        let mut bridge = HostActionBridge::default();
+        bridge.set_string("slot", "old");
+        bridge.set_bytes("slot", vec![1]);
+        bridge.set_scalar("slot", 7.);
+        bridge.forget_value("slot");
+        assert_eq!(bridge.render_host_action("MsgBox(slot)"), "MsgBox(slot)");
+        assert!(!bridge.can_resolve_call_evaluation("slot"));
+    }
+
+    #[test]
     fn render_host_action_unescapes_trace_apostrophe_before_substitution() {
         let bridge = HostActionBridge::default();
 
@@ -761,6 +775,7 @@ mod tests {
             "\u{4e2d}\u{1f642}",
             "line\n\t\0",
             r"literal\u{e1}",
+            r#"a",b + (c)"#,
         ] {
             let rendered = quote_vba_string(value);
             assert_eq!(
@@ -769,6 +784,30 @@ mod tests {
             );
             let call = format!("MsgBox({rendered})");
             assert_eq!(bridge.render_host_action(&call), call);
+        }
+    }
+
+    #[test]
+    fn nested_numeric_operands_preserve_parentheses_and_associativity() {
+        let bridge = HostActionBridge::default();
+        for (expr, n) in [
+            ("7 - (2 + 1)", 4.0),
+            ("(7 - 2) + 1", 6.0),
+            ("7 - 2 - 1", 4.0),
+        ] {
+            assert_eq!(bridge.numeric_expr(expr), Some(n));
+        }
+    }
+
+    #[test]
+    fn evaluates_concatenated_literals_as_operands_not_one_literal() {
+        let bridge = HostActionBridge::default();
+        for (text, value) in [
+            (r#""a" + "b""#, "ab"),
+            (r#""a & b" & "c""#, "a & bc"),
+            (r#""a""b" + "c""#, "a\"bc"),
+        ] {
+            assert_eq!(bridge.evaluate_string_expr(text).as_deref(), Some(value));
         }
     }
 

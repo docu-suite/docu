@@ -176,11 +176,7 @@ fn collect_registered_aliases_from_expr(
 }
 
 fn formula_fill_values(workbook: &Workbook) -> BTreeMap<CellRef, String> {
-    // special case: some samples stage REGISTER alias names through
-    // FORMULA.FILL before calling REGISTER, so static inventory resolves these
-    // one-hop writes instead of classifying local aliases as unknown built-ins.
-    // sha256: 1606bb5862b141d62f6029f51bfa63731edf851977c7f9e5610edb6f0d94849e
-    // sha256: 8e516c5e0ca2a7ffed56b38b8e10544653d4fa3b9c647895b1967eba16ae025e
+    // Resolve one-hop FORMULA.FILL writes before classifying REGISTER aliases.
     let mut values = BTreeMap::new();
     let mut interpreter = Interpreter::new(workbook.clone(), 0);
     for sheet in workbook.sheets() {

@@ -1,10 +1,7 @@
 use serde::Serialize;
 
 pub(crate) fn redim_preserves_values(op_type: u16) -> bool {
-    // special case: compile-only Office fixtures encode Preserve in bit 0x10
-    // for both Redim and RedimAs, independently of bounds and element type.
-    // sha256: 083e1a78949fa90329595067f7bab88a0c028152e91ff8b95dcf40699b8a6bdb
-    // sha256: b1118a8b5f1c40e9455a209b445c37761b2759833ec8ee57bb691ace90bc9ebb
+    // The Preserve bit is shared by ReDim and ReDimAs.
     op_type & 0x10 != 0
 }
 

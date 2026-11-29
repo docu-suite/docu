@@ -4,11 +4,8 @@ pub(super) fn mark_side_effect_call_stack(
     mut stack: Vec<FunctionCallFrame>,
 ) -> Vec<FunctionCallFrame> {
     if let Some(frame) = stack.last_mut() {
-        // special case: queued nested macro branches may fall off without an
-        // explicit RETURN; do not unwind them into the parent expression's
-        // continuation after the parent has already been evaluated.
-        // sha256: 49c24a7b2e2f25f173aeb2de81490c4e9bf711048c455b31ec599740b10ea616
-        // sha256: fbc2331545d0248d6b6681d652d906d2f821a2d19654aff2bb4a01f15fed7a73
+        // The parent expression has already been evaluated. A queued branch that
+        // falls through must not resume that continuation a second time.
         frame.allow_implicit_return = false;
     }
     stack

@@ -7,7 +7,6 @@ pub(super) fn cell_like_defined_name(parsed: &ParsedCellRef) -> Option<String> {
             // A1 references; resolve them as runtime names when ARGUMENT/SET.NAME
             // has bound such a name.
             // sha256: 52d4dd633bc5e7ccf1f15922352099cb942ae62b14997b5f040641285adcc765
-            // sha256: cab2347dd605b54ad6b2c913e6251eb0b795718dd7b8bc5d8ff0170572fb165c
             Some(cell_ref.local_addr().to_ascii_lowercase())
         }
         _ => None,

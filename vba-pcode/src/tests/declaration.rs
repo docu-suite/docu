@@ -1,6 +1,45 @@
 use super::*;
 
 #[test]
+fn compiled_cache_declarations_use_the_verified_generation_and_platform_layout() {
+    for (generation, is_64bit, format) in [(7, false, 1), (7, true, 3), (5, false, 1)] {
+        let mut bytes = vec![0; 128];
+        bytes[..4].copy_from_slice(&[1, 0x16, format, 0]);
+        bytes[0x11..0x15].copy_from_slice(&32u32.to_le_bytes());
+        let length_at = if is_64bit {
+            bytes[42..44].copy_from_slice(&[1, 1]);
+            44
+        } else {
+            42
+        };
+        bytes[length_at..length_at + 4].copy_from_slice(&2u32.to_le_bytes());
+        bytes[length_at + 4..length_at + 6].copy_from_slice(&[17, 29]);
+        let mut input = PcodeModuleInput {
+            module_name: "Example",
+            module_kind: "module",
+            stream_name: "Example",
+            codepage: None,
+            version: Some(0x97),
+            vba_version: Some(generation),
+            big_endian: false,
+            is_64bit,
+            line_count: Some(0),
+            pcode_start: Some(bytes.len()),
+            lines: &[],
+            compiled: &bytes,
+        };
+        let model = PcodeModule::decode(input.clone()).unwrap();
+        if generation == 5 {
+            assert!(model.declaration_context.indirect_table.is_empty());
+        } else {
+            assert_eq!(model.declaration_context.indirect_table, [17, 29]);
+        }
+        input.version = Some(u16::MAX);
+        assert!(PcodeModule::decode(input).is_err());
+    }
+}
+
+#[test]
 fn object_type_candidates_follow_compiled_object_table_rows() {
     let context = PcodeDeclarationContext {
         declaration_table: Vec::new(),

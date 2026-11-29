@@ -49,13 +49,16 @@ mod rendering_trace;
 mod replay_state;
 mod runtime;
 mod runtime_assignment;
+mod runtime_branches;
 mod runtime_declarations;
 mod runtime_engine;
 mod runtime_host_call;
 mod runtime_indexed_object;
 mod runtime_model;
 mod runtime_redim;
+mod runtime_scope;
 mod runtime_selection;
+pub use runtime_scope::{PcodeProjectScope, PcodeScopeParameter, PcodeScopeProcedure};
 mod runtime_state;
 mod string_base64;
 mod string_functions;
@@ -91,10 +94,11 @@ pub use model::{
 pub use name_map::PcodeNameMap;
 pub use runtime_model::{
     PcodeEmulationFlow, PcodeEmulationFlowKind, PcodeExecutionTraceRecord,
-    PcodeExecutionTraceStatus, PcodeRuntimeOperation, PcodeRuntimeOperationKind,
-    PcodeRuntimeScalar, PcodeRuntimeSelection,
+    PcodeExecutionTraceStatus, PcodeReplayPlan, PcodeReplayStep, PcodeRuntimeOperation,
+    PcodeRuntimeOperationKind, PcodeRuntimeScalar, PcodeRuntimeSelection,
 };
 pub use runtime_selection::{
+    bind_pcode_project_calls, plan_pcode_runtime_for_flow, plan_pcode_runtime_in_scope,
     select_pcode_runtime_operations_for_entrypoints, select_pcode_runtime_operations_for_flow,
 };
 

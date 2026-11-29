@@ -205,9 +205,6 @@ fn parse_biff_tokens(
             0x26 | 0x46 | 0x66 => {
                 // MS-XLS 2.5.198.65 `PtgMemArea` is metadata; operand tokens
                 // follow in normal RPN order.
-                // special case: mass-selection formulas may include PtgMemArea
-                // before the operands that build the callable expression.
-                // sha256: e097ee9a962b465405282fd3b73a8fc3a7dc9a58e282e261b2147c41c1c31fc7
                 ensure(rgce, 6, "PtgMemArea")?;
                 rgce = &rgce[6..];
             }

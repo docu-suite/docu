@@ -9,6 +9,8 @@ use crate::host_api::{
 use crate::input::{PcodeOwnedProcedureContext, PcodeOwnedProcedureParameter};
 use crate::model::{PcodeDeclarationContext, PcodeNativeBinding};
 use crate::name_map::PcodeNameMap;
+mod excel97;
+
 impl PcodeDeclarationContext {
     pub(crate) fn from_compiled(compiled: &[u8], big_endian: bool, is_64bit: bool) -> Self {
         // The compiled VBA p-code declaration/indirect/object tables are not
@@ -118,10 +120,6 @@ impl PcodeDeclarationContext {
         // `compiled_procedure_contexts` requires every `FuncDefn` in the module
         // to resolve so an unknown table shape cannot shift later labels onto
         // the wrong procedure.
-        //
-        // special case: protected/stomped VBA can keep benign source text while
-        // compiled `FuncDefn` metadata still names the hidden auto-entrypoints.
-        // sha256: 98fefc24267f4e3e1b1da59c9d1868f446879f2a8d99e63e6300922468880bcd
         let offset = usize::try_from(value).ok()?;
         let flags = read_u16_at(&self.indirect_table, offset, big_endian)?;
         let name = self.table_name(offset.checked_add(2)?, names, big_endian)?;
@@ -390,12 +388,8 @@ impl PcodeDeclarationContext {
         if let Some(type_name) = self.variable_type_name(offset, names, big_endian, is_64bit) {
             return Some(type_name);
         }
-        // special case: compiled p-code `RedimAs` stores a compact type
-        // reference whose descriptor offset is held at +2; observed scalar
-        // descriptors store the VBA type id at descriptor +4. The compiled
-        // declaration tables are reverse-engineered rather than documented by
-        // [MS-OVBA], so unresolved shapes fall back to raw `type_ref` output.
-        // sha256: b6841194305eaa993aa2c540f9c4cf13f23358bb7e00fd960d881b0c11ca85ce
+        // The type reference stores the descriptor offset at +2; a scalar descriptor
+        // stores its type ID at +4. Leave unrecognized descriptors unresolved.
         let descriptor_offset = usize::from(read_u16_at(
             &self.indirect_table,
             offset.checked_add(2)?,
@@ -461,10 +455,7 @@ impl PcodeDeclarationContext {
         names: &PcodeNameMap,
         big_endian: bool,
     ) -> Option<String> {
-        // special case: compiled p-code `Type` records point at declaration
-        // table entries whose user-defined type name id is stored at +2.
-        // sha256: 35733630b962758efb6fa9665592bac54f3e7af215655291781b0222fbabec22
-        // sha256: 9404cbeacd30e170fe03bfdeb54663cb1439ccf73309e172e11349aa64fdbd00
+        // A Type descriptor stores its name ID at +2.
         let offset = usize::try_from(value).ok()?.checked_add(2)?;
         self.table_name(offset, names, big_endian)
     }

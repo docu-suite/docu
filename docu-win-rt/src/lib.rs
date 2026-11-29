@@ -325,8 +325,8 @@ impl WindowsRuntime {
                 replacement: None,
             });
         }
-        // special case: VBA p-code shellcode loaders pass a scalar byte
-        // variable to RtlMoveMemory instead of a pointer-sized source.
+        // special case: if no source buffer resolves, use the scalar as the buffer
+        // only for a one-byte copy.
         // sha256: 031b486981fb8797ae204b3ff84c9c9d4dc82082f9857d320d3c553f8f61fc6a
         (size == 1 && (0.0..=255.0).contains(&src)).then_some(CopySource {
             bytes: vec![src as u8],
@@ -1295,17 +1295,16 @@ fn nonnegative_usize(value: &WindowsValue, default: f64) -> usize {
 
 fn scalar_byte_buffer(value: &WindowsValue, size: usize) -> Option<u8> {
     let byte = value.number?;
-    // special case: some p-code loaders decode data one byte at a time into a
-    // scalar variable and pass that variable as WriteFile's lpBuffer.
+    // special case: a by-reference byte can reach the simulated write as a scalar.
+    // Accept it as a buffer only for a one-byte write.
     // sha256: 0078fae36152dda270609a143aa492798288c232c43f9331dfea29251569cdfe
     (size == 1 && byte.fract() == 0.0 && (0.0..=255.0).contains(&byte)).then_some(byte as u8)
 }
 
 fn scalar_signed_byte_buffer(value: &WindowsValue, size: usize) -> Option<Vec<u8>> {
     let byte = value.number?;
-    // special case: signed VBA byte constants in shellcode arrays can be stored
-    // as negative integer elements and then written byte-by-byte through
-    // WriteProcessMemory.
+    // special case: the simulated one-byte write may receive a signed scalar
+    // rather than a buffer. Preserve its low byte within the observed range.
     // sha256: 98fefc24267f4e3e1b1da59c9d1868f446879f2a8d99e63e6300922468880bcd
     (size == 1 && byte.fract() == 0.0 && (-128.0..=255.0).contains(&byte))
         .then_some(vec![(byte as i16 & 0xff) as u8])

@@ -86,6 +86,7 @@ pub struct VbaPcodeInspection {
     pub line_table_offset: Option<usize>,
     pub pcode_start: Option<usize>,
     pub lines: Vec<VbaPcodeLine>,
+    pub identifier_base: Option<u16>,
     pub identifiers: Vec<String>,
     pub warnings: Vec<String>,
 }
@@ -565,7 +566,7 @@ fn best_effort_zlib_decode(bytes: &[u8]) -> Option<Vec<u8>> {
             // stream that reaches the expected VBA CFB size but lacks a clean
             // zlib end marker. Keep the produced CFB bytes only after the CFB
             // header validates the recovered payload type.
-            // sha256: 203d60fe1ebbfafc835e082774ee56088273d9455fb12ac1de2c1be410cceeec
+            // sha256: 2027a5acbfea586f2d814fb57a97dcfce6c9d85c2a18a0df40811006d74aa7e3
             Some(decoded)
         }
         Err(_) => None,
@@ -823,7 +824,7 @@ fn extract_orphaned_cfb_vba_projects(
         .map(|stream| parse_project_metadata(&decode_vba_text(&stream.data, metadata_codepage)))
         .unwrap_or_default();
     let mut warnings =
-        vec!["recovered VBA project from orphaned CFB directory streams".to_string()];
+        vec!["recovered VBA project from orphaned CFB directory streams; normal storage traversal did not establish a reachable VBA project".to_string()];
     references::merge_dir_references(
         &dir,
         metadata_codepage,
@@ -1886,11 +1887,51 @@ fn find_module_starts(data: &[u8], codepage: Option<u16>) -> Vec<usize> {
             continue;
         }
         let name = decode_vba_text(value, codepage);
-        if is_plausible_vba_identifier(&name) {
+        if is_plausible_vba_identifier(&name)
+            || corroborated_module_name(data, pos + record_total_size(value.len()), value, &name)
+        {
             starts.push(pos);
         }
     }
     starts
+}
+
+fn corroborated_module_name(data: &[u8], next: usize, ansi: &[u8], name: &str) -> bool {
+    // special case: the module-start scan normally requires a VBA identifier.
+    // Accept spaces or lossy ANSI names only when the stream records corroborate them.
+    // sha256: 2872142e625a14976128d49e5af9ffd5a623b8829539d85fdb82b1a4cbac729c
+    // sha256: b0b472740b65d95b58fb9f5d559e6e3db57f45a461abcea4595541d59274b5b7
+    let (module_unicode, stream_pos) = match record_at(data, next) {
+        Some((MODULE_NAME_UNICODE, wide)) => (Some(wide), next + record_total_size(wide.len())),
+        Some((MODULE_STREAM_NAME, _)) => (None, next),
+        _ => return false,
+    };
+    let Some((MODULE_STREAM_NAME, stream)) = record_at(data, stream_pos) else {
+        return false;
+    };
+    let stream_unicode = match record_at(data, stream_pos + record_total_size(stream.len())) {
+        Some((MODULE_STREAM_NAME_UNICODE, wide)) => Some(wide),
+        _ => None,
+    };
+    // Excel 97 can omit MODULENAMEUNICODE but retain the Unicode stream name.
+    let Some(wide) = module_unicode.or(stream_unicode) else {
+        return false;
+    };
+    let unicode = decode_utf16le(wide);
+    if stream != ansi || !unicode.split(' ').all(is_plausible_vba_identifier) {
+        return false;
+    }
+    if unicode == name {
+        return true;
+    }
+    name.contains('?')
+        && name.chars().count() == unicode.chars().count()
+        && name
+            .chars()
+            .zip(unicode.chars())
+            .all(|(a, u)| a == '?' || a == u)
+        && module_unicode.is_some()
+        && stream_unicode == Some(wide)
 }
 
 fn parse_module_block(block: &[u8], codepage: Option<u16>) -> Option<DirModule> {
@@ -1923,7 +1964,7 @@ fn parse_module_block(block: &[u8], codepage: Option<u16>) -> Option<DirModule> 
             }
             MODULE_TYPE_PROCEDURAL => module.kind = VbaModuleKind::Procedural,
             MODULE_TYPE_DOCUMENT => module.kind = VbaModuleKind::DocumentOrClass,
-            MODULE_TERMINATOR => {}
+            MODULE_TERMINATOR => break,
             _ => {}
         }
         pos += record_total_size(value.len());
@@ -1983,22 +2024,43 @@ fn inspect_pcode_module(
     let compiled_bytes = stream[..compiled_size].to_vec();
 
     let mut warnings = Vec::new();
-    let (
-        version,
-        vba_version,
-        big_endian,
-        _layout_is_64bit,
-        line_count,
-        line_table_offset,
-        pcode_start,
-        lines,
-    ) = inspect_pcode_layout(stream, vba_project, &mut warnings);
-    if line_count.is_none() {
+    let project = vba_project?;
+    if read_u16_le(project, 0) != Some(0x61cc) {
         return None;
     }
-    let identifiers = vba_project
-        .map(|project| parse_pcode_project_identifiers(project, codepage, big_endian, version))
-        .unwrap_or_default();
+    let big_endian = project.get(5) == Some(&0x0e);
+    let endian = if big_endian {
+        Endian::Big
+    } else {
+        Endian::Little
+    };
+    let version = read_u16(project, 2, endian)?;
+    // [MS-OVBA] 1.6: 0xffff is the interoperable version, not a VBA7 version.
+    let vba_version = match version {
+        0xffff => None,
+        0x97.. => Some(7),
+        0x6b.. => Some(6),
+        _ => Some(5),
+    };
+    let table_offset = if vba_version == Some(5) {
+        if version != 0x5e || big_endian || !compiled_bytes.starts_with(&[1, 0x16, 1, 0]) {
+            return None;
+        }
+        excel97_line_table(&compiled_bytes)?
+    } else {
+        let indirect_length = (read_u32(&compiled_bytes, 0x11, endian)? as usize)
+            .checked_add(if is_64bit { 12 } else { 10 })?;
+        read_u32(&compiled_bytes, indirect_length, endian)?;
+        let offset = (read_u32(&compiled_bytes, 0x19, endian)? as usize).checked_add(0x3c)?;
+        if read_u16(&compiled_bytes, offset, endian)? != 0xcafe {
+            return None;
+        }
+        offset
+    };
+    let (line_count, pcode_start, lines) =
+        inspect_pcode_lines(&compiled_bytes, table_offset, endian, &mut warnings)?;
+    let (identifier_base, identifiers) =
+        parse_pcode_project_identifiers(project, codepage, big_endian, Some(version));
 
     Some(VbaPcodeInspection {
         stream_size: stream.len(),
@@ -2007,195 +2069,32 @@ fn inspect_pcode_module(
         compiled_size,
         compiled_sha256: sha256_hex(&compiled_bytes),
         compiled_bytes,
-        version,
+        version: Some(version),
         vba_version,
         big_endian,
         is_64bit,
-        line_count,
-        line_table_offset,
+        line_count: Some(line_count),
+        line_table_offset: Some(table_offset),
         pcode_start,
         lines,
+        identifier_base,
         identifiers,
         warnings,
     })
 }
 
-fn inspect_pcode_layout(
+fn inspect_pcode_lines(
     module: &[u8],
-    vba_project: Option<&[u8]>,
+    offset: usize,
+    endian: Endian,
     warnings: &mut Vec<String>,
-) -> (
-    Option<u16>,
-    Option<u8>,
-    bool,
-    bool,
-    Option<usize>,
-    Option<usize>,
-    Option<usize>,
-    Vec<VbaPcodeLine>,
-) {
-    // The compiled VBA p-code stream format is not covered by [MS-OVBA].
-    // Keep this reverse-engineered table parser deliberately narrow and
-    // data-only.
-    // special case: VBA source can be stomped/corrupted while compiled p-code
-    // still contains the executed macro body.
-    // sha256: 0078fae36152dda270609a143aa492798288c232c43f9331dfea29251569cdfe
-    // The compiled VBA p-code stream format is not covered by [MS-OVBA].
-    // `_VBA_PROJECT` carries a community reverse-engineered byte-order marker:
-    // `_VBA_PROJECT` starts with magic 0x61CC and byte 5 participates in the
-    // p-code endian marker. Prefer that project-wide marker over stream-local
-    // guesses when it is available.
-    let endian = if let Some(project) = vba_project {
-        if read_u16_le(project, 0) == Some(0x61cc) && project.get(5) == Some(&0x0e) {
-            Endian::Big
-        } else {
-            Endian::Little
-        }
-    } else if read_u16_le(module, 2).is_some_and(|word| word > 0x00ff) {
-        Endian::Big
-    } else {
-        Endian::Little
-    };
-    let version = vba_project.and_then(|data| read_u16(data, 2, endian));
-    let Some(version_value) = version else {
-        warnings
-            .push("p-code version unavailable because _VBA_PROJECT stream is missing".to_string());
-        return (
-            None,
-            None,
-            endian == Endian::Big,
-            false,
-            None,
-            None,
-            None,
-            Vec::new(),
-        );
-    };
-    let vba_version = if version_value >= 0x97 {
-        Some(7)
-    } else if version_value >= 0x6b {
-        Some(6)
-    } else {
-        Some(5)
-    };
-    if vba_version == Some(5) {
-        warnings.push("VBA5 p-code layout is not inspected yet".to_string());
-        return (
-            version,
-            vba_version,
-            endian == Endian::Big,
-            false,
-            None,
-            None,
-            None,
-            Vec::new(),
-        );
-    }
-
-    let is_64bit = read_u32(module, 0x0011, endian)
-        .and_then(|length| read_u32(module, length as usize + 12, endian))
-        .is_none()
-        && read_u32(module, 0x0043, endian).is_some();
-    let table_length_offset = if is_64bit { 0x0011 } else { 0x0011 };
-    let Some(first_table_length) = read_u32(module, table_length_offset, endian) else {
-        warnings.push("p-code table header is truncated".to_string());
-        return (
-            version,
-            vba_version,
-            endian == Endian::Big,
-            is_64bit,
-            None,
-            None,
-            None,
-            Vec::new(),
-        );
-    };
-    let table_start = first_table_length as usize + if is_64bit { 12 } else { 10 };
-    if read_u32(module, table_start, endian).is_none() {
-        warnings.push("p-code indirect table is truncated".to_string());
-        return (
-            version,
-            vba_version,
-            endian == Endian::Big,
-            is_64bit,
-            None,
-            None,
-            None,
-            Vec::new(),
-        );
-    }
-
-    let Some(line_table_base) = read_u32(module, 0x0019, endian) else {
-        warnings.push("p-code line table pointer is truncated".to_string());
-        return (
-            version,
-            vba_version,
-            endian == Endian::Big,
-            is_64bit,
-            None,
-            None,
-            None,
-            Vec::new(),
-        );
-    };
-    let line_table_offset = line_table_base as usize + 0x003c;
-    let Some(magic) = read_u16(module, line_table_offset, endian) else {
-        warnings.push("p-code line table magic is truncated".to_string());
-        return (
-            version,
-            vba_version,
-            endian == Endian::Big,
-            is_64bit,
-            None,
-            None,
-            None,
-            Vec::new(),
-        );
-    };
-    if magic != 0xcafe {
-        warnings.push(format!(
-            "p-code line table magic 0x{magic:04x} is not 0xcafe"
-        ));
-        return (
-            version,
-            vba_version,
-            endian == Endian::Big,
-            is_64bit,
-            None,
-            None,
-            None,
-            Vec::new(),
-        );
-    }
-    let line_count_offset = line_table_offset + 4;
-    let Some(num_lines) = read_u16(module, line_count_offset, endian) else {
-        warnings.push("p-code line count is truncated".to_string());
-        return (
-            version,
-            vba_version,
-            endian == Endian::Big,
-            is_64bit,
-            None,
-            None,
-            None,
-            Vec::new(),
-        );
-    };
-    let line_count = num_lines as usize;
-    let line_entries_offset = line_count_offset + 2;
-    let pcode_start = line_entries_offset + line_count * 12 + 10;
+) -> Option<(usize, Option<usize>, Vec<VbaPcodeLine>)> {
+    let line_count = usize::from(read_u16(module, offset.checked_add(4)?, endian)?);
+    let line_entries_offset = offset.checked_add(6)?;
+    let pcode_start = line_entries_offset.checked_add(line_count * 12 + 10)?;
     if pcode_start > module.len() {
         warnings.push("p-code body offset is past module stream length".to_string());
-        return (
-            version,
-            vba_version,
-            endian == Endian::Big,
-            is_64bit,
-            Some(line_count),
-            Some(line_table_offset),
-            None,
-            Vec::new(),
-        );
+        return Some((line_count, None, Vec::new()));
     }
     let mut lines = Vec::with_capacity(line_count);
     for index in 0..line_count {
@@ -2217,7 +2116,7 @@ fn inspect_pcode_layout(
             break;
         };
         let relative_offset = (relative_offset != u32::MAX).then_some(relative_offset as usize);
-        let offset = relative_offset.map(|relative| pcode_start + relative);
+        let offset = relative_offset.map(|relative| pcode_start.saturating_add(relative));
         if let Some(offset) = offset {
             let end = offset.saturating_add(length as usize);
             if end > module.len() {
@@ -2235,16 +2134,49 @@ fn inspect_pcode_layout(
             offset,
         });
     }
-    (
-        version,
-        vba_version,
-        endian == Endian::Big,
-        is_64bit,
-        Some(line_count),
-        Some(line_table_offset),
-        Some(pcode_start),
-        lines,
-    )
+    Some((line_count, Some(pcode_start), lines))
+}
+
+fn excel97_line_table(compiled: &[u8]) -> Option<usize> {
+    let mut found = None;
+    // Limit total descriptor checks, including overlapping candidates.
+    let mut budget = compiled.len() / 12;
+    for (at, _) in compiled
+        .windows(4)
+        .enumerate()
+        .filter(|(_, w)| *w == [0xfe, 0xca, 1, 0])
+    {
+        let Some(count) = read_u16_le(compiled, at + 4).map(usize::from) else {
+            continue;
+        };
+        let start = at + 6;
+        let end = start.checked_add(count * 12)?;
+        let Some(body_len) = compiled.len().checked_sub(end.checked_add(10)?) else {
+            continue;
+        };
+        budget = budget.checked_sub(count)?;
+        let mut remaining = body_len;
+        let (rows, _) = compiled[start..end].as_chunks::<12>();
+        let valid = rows.iter().all(|row| {
+            let len = usize::from(u16::from_le_bytes([row[4], row[5]]));
+            let offset = u32::from_le_bytes([row[8], row[9], row[10], row[11]]);
+            let Some(left) = remaining.checked_sub(len) else {
+                return false;
+            };
+            remaining = left;
+            if offset == u32::MAX {
+                len == 0
+            } else {
+                (offset as usize)
+                    .checked_add(len)
+                    .is_some_and(|end| end <= body_len)
+            }
+        });
+        if valid && remaining < body_len && found.replace(at).is_some() {
+            return None;
+        }
+    }
+    found
 }
 
 fn parse_pcode_project_identifiers(
@@ -2252,16 +2184,16 @@ fn parse_pcode_project_identifiers(
     codepage: Option<u16>,
     big_endian: bool,
     version: Option<u16>,
-) -> Vec<String> {
+) -> (Option<u16>, Vec<String>) {
     // The `_VBA_PROJECT` identifier table used by compiled p-code is not
     // documented by [MS-OVBA]. This is a deliberately narrow, data-only parser
     // for the community reverse-engineered table layout. If any cursor step
     // fails, callers keep raw p-code ids.
     if read_u16_le(project, 0) != Some(0x61cc) {
-        return Vec::new();
+        return Default::default();
     }
     let Some(version) = version else {
-        return Vec::new();
+        return Default::default();
     };
     let endian = if big_endian {
         Endian::Big
@@ -2296,7 +2228,7 @@ fn parse_pcode_project_identifiers_inner(
     unicode_ref: bool,
     unicode_name: bool,
     non_unicode_name: bool,
-) -> Option<Vec<String>> {
+) -> Option<(Option<u16>, Vec<String>)> {
     let mut offset = 0x1eusize;
     let num_refs = read_var_u16(project, &mut offset, endian)? as usize;
     offset = offset.checked_add(2)?;
@@ -2383,6 +2315,9 @@ fn parse_pcode_project_identifiers_inner(
         offset = offset.checked_add(id_length as usize)?;
     }
 
+    if num_ids > project.len().checked_sub(offset)? / 6 {
+        return None;
+    }
     let mut identifiers = Vec::with_capacity(num_ids);
     for _ in 0..num_ids {
         let mut is_keyword = false;
@@ -2409,7 +2344,14 @@ fn parse_pcode_project_identifiers_inner(
             offset = offset.checked_add(4)?;
         }
     }
-    Some(identifiers)
+    project.get(..offset)?;
+    // The first project identifier follows the last reserved slot in the cache header.
+    // Caches with the same version can have different bases.
+    let base = match w1 + 1 {
+        base @ (0x100 | 0x104 | 0x107) if num_ids != 0 => Some(base as u16),
+        _ => None,
+    };
+    Some((base, identifiers))
 }
 
 fn skip_pcode_project_structure(
@@ -2472,7 +2414,7 @@ fn read_u32_le(data: &[u8], offset: usize) -> Option<u32> {
 }
 
 fn read_u16(data: &[u8], offset: usize, endian: Endian) -> Option<u16> {
-    let bytes: [u8; 2] = data.get(offset..offset + 2)?.try_into().ok()?;
+    let bytes = *data.get(offset..)?.first_chunk()?;
     Some(match endian {
         Endian::Little => u16::from_le_bytes(bytes),
         Endian::Big => u16::from_be_bytes(bytes),
@@ -2480,7 +2422,7 @@ fn read_u16(data: &[u8], offset: usize, endian: Endian) -> Option<u16> {
 }
 
 fn read_u32(data: &[u8], offset: usize, endian: Endian) -> Option<u32> {
-    let bytes: [u8; 4] = data.get(offset..offset + 4)?.try_into().ok()?;
+    let bytes = *data.get(offset..)?.first_chunk()?;
     Some(match endian {
         Endian::Little => u32::from_le_bytes(bytes),
         Endian::Big => u32::from_be_bytes(bytes),
@@ -2859,6 +2801,133 @@ mod tests {
         dir
     }
 
+    #[test]
+    fn excel97_requires_a_unique_nonempty_line_table_inside_the_compiled_prefix() {
+        let mut stream = minimal_pcode_stream();
+        stream[..4].copy_from_slice(&[1, 0x16, 1, 0]);
+        stream[0x19..0x1d].fill(0xff);
+        let at = 0x6c;
+        stream[at + 2] = 1;
+        let header = [0xcc, 0x61, 0x5e, 0, 0, 0, 0];
+        let inspect = |b: &[u8], boundary| {
+            inspect_pcode_module(b, boundary, Some(&header), false, Some(1252))
+        };
+        let result = inspect(&stream, stream.len()).unwrap();
+        assert_eq!(result.vba_version, Some(5));
+        assert_eq!(result.line_table_offset, Some(at));
+        assert_eq!(result.lines[0].offset, Some(stream.len() - 2));
+        assert!(inspect(&stream, at - 1).is_none());
+        assert!(inspect(&stream, stream.len() - 1).is_none());
+        let mut ambiguous = stream.clone();
+        ambiguous.extend_from_slice(&stream[at..]);
+        assert!(inspect(&ambiguous, ambiguous.len()).is_none());
+        let mut repeated = stream.clone();
+        let row = &stream[at + 6..at + 18];
+        repeated.splice(at + 18..at + 18, row.iter().copied());
+        repeated[at + 4..at + 6].copy_from_slice(&2u16.to_le_bytes());
+        assert!(inspect(&repeated, repeated.len()).is_none());
+        stream[at + 6 + 4..at + 6 + 6].fill(0);
+        assert!(inspect(&stream, stream.len()).is_none());
+    }
+
+    #[test]
+    fn project_identifier_header_requires_complete_records() {
+        let mut header = vec![0; 0xa4];
+        header[..4].copy_from_slice(&[0xcc, 0x61, 0x97, 0]);
+        let read = |p: &[u8]| parse_pcode_project_identifiers(p, Some(1252), false, Some(0x97));
+        assert_eq!(read(&header[..7]), (None, vec![]));
+        for (base, expected) in [
+            (0x100u16, Some(0x100)),
+            (0x104, Some(0x104)),
+            (0x107, Some(0x107)),
+            (0x109, None),
+        ] {
+            let mut project = header.clone();
+            for word in [base, 1, base - 1] {
+                project.extend(word.to_le_bytes());
+            }
+            project.extend([0; 4]);
+            project.extend([4, 0, b'N', b'a', b'm', b'e', 0, 0, 0, 0]);
+            assert_eq!(read(&project), (expected, vec!["Name".to_string()]));
+            assert_eq!(read(&project[..project.len() - 1]), (None, vec![]));
+        }
+    }
+
+    #[test]
+    fn corroborated_spaced_name_does_not_replace_the_previous_module() {
+        let mut dir = minimal_vba_dir_stream();
+        let spaced = "Second Sheet";
+        push_record(&mut dir, MODULE_NAME, spaced.as_bytes());
+        let wide: Vec<_> = spaced.encode_utf16().flat_map(u16::to_le_bytes).collect();
+        push_record(&mut dir, MODULE_NAME_UNICODE, &wide);
+        push_record(&mut dir, MODULE_STREAM_NAME, spaced.as_bytes());
+        push_record(&mut dir, MODULE_OFFSET, &2u32.to_le_bytes());
+        push_record(&mut dir, MODULE_TERMINATOR, &[]);
+        let (modules, _, _) = parse_dir_stream(&dir);
+        assert_eq!(modules.len(), 2);
+        assert_eq!(modules[0].stream_name.as_deref(), Some("Sheet1"));
+        assert_eq!(modules[0].offset, Some(0));
+        assert_eq!(modules[1].stream_name.as_deref(), Some(spaced));
+        assert_eq!(modules[1].offset, Some(2));
+        let pos = dir.windows(wide.len()).position(|w| w == wide).unwrap();
+        dir[pos] = b'X';
+        let (modules, _, _) = parse_dir_stream(&dir);
+        assert_eq!(modules.len(), 1);
+        assert_eq!(modules[0].stream_name.as_deref(), Some("Sheet1"));
+    }
+
+    #[test]
+    fn excel97_stream_records_corroborate_a_spaced_module_name() {
+        let name = "Example Module";
+        for (stream, wide, expected) in [
+            (name, Some(name), true),
+            ("Another Module", Some(name), false),
+            (name, Some("Another Module"), false),
+            (name, None, false),
+        ] {
+            let mut dir = minimal_vba_dir_stream();
+            push_record(&mut dir, MODULE_NAME, name.as_bytes());
+            push_record(&mut dir, MODULE_STREAM_NAME, stream.as_bytes());
+            if let Some(wide) = wide {
+                let bytes: Vec<_> = wide.encode_utf16().flat_map(u16::to_le_bytes).collect();
+                push_record(&mut dir, MODULE_STREAM_NAME_UNICODE, &bytes);
+            }
+            push_record(&mut dir, MODULE_OFFSET, &24u32.to_le_bytes());
+            push_record(&mut dir, MODULE_TYPE_PROCEDURAL, &[]);
+            push_record(&mut dir, MODULE_TERMINATOR, &[]);
+            let (modules, _, _) = parse_dir_stream(&dir);
+            assert_eq!(modules.len(), if expected { 2 } else { 1 });
+            assert_eq!(modules[0].offset, Some(0));
+            if expected {
+                assert_eq!(modules[1].stream_name.as_deref(), Some(name));
+                assert_eq!(modules[1].offset, Some(24));
+            }
+        }
+    }
+
+    #[test]
+    fn lossy_ansi_module_name_requires_matching_unicode_stream_name() {
+        let mut dir = minimal_vba_dir_stream();
+        let wide: Vec<_> = "\u{0648}\u{0631}\u{0642}\u{0629}1"
+            .encode_utf16()
+            .flat_map(u16::to_le_bytes)
+            .collect();
+        push_record(&mut dir, MODULE_NAME, b"????1");
+        push_record(&mut dir, MODULE_NAME_UNICODE, &wide);
+        push_record(&mut dir, MODULE_STREAM_NAME, b"????1");
+        let wide_stream = dir.len() + 6;
+        push_record(&mut dir, MODULE_STREAM_NAME_UNICODE, &wide);
+        push_record(&mut dir, MODULE_OFFSET, &16u32.to_le_bytes());
+        push_record(&mut dir, MODULE_TERMINATOR, &[]);
+        let (modules, _, _) = parse_dir_stream(&dir);
+        assert_eq!(modules.len(), 2);
+        assert_eq!(modules[0].offset, Some(0));
+        assert_eq!(modules[1].stream_name, Some(decode_utf16le(&wide)));
+        assert_eq!(modules[1].offset, Some(16));
+        dir[wide_stream] ^= 1;
+        assert_eq!(parse_dir_stream(&dir).0.len(), 1);
+    }
+
     fn minimal_pcode_stream() -> Vec<u8> {
         let line_table_base = 0x30usize;
         let line_table_offset = line_table_base + 0x3c;
@@ -2876,6 +2945,55 @@ mod tests {
             .copy_from_slice(&0u32.to_le_bytes());
         stream[pcode_start..pcode_start + 2].copy_from_slice(&0xffffu16.to_le_bytes());
         stream
+    }
+
+    #[test]
+    fn a_source_only_module_and_an_unversioned_cache_remain_distinct() {
+        let header = [0xcc, 0x61, 0xff, 0xff, 0, 1, 0];
+        let stream = minimal_pcode_stream();
+        assert!(inspect_pcode_module(b"source", 0, Some(&header), false, None).is_none());
+        let cache =
+            inspect_pcode_module(&stream, stream.len(), Some(&header), false, None).unwrap();
+        assert_eq!(cache.vba_version, None);
+        assert_eq!(cache.version, Some(0xffff));
+        assert_eq!(cache.line_count, Some(1));
+        assert!(cache.identifiers.is_empty());
+        assert_eq!(cache.compiled_bytes, stream);
+        assert!(
+            inspect_pcode_module(&stream, stream.len(), Some(&[0, 0, 0x97, 0]), false, None)
+                .is_none()
+        );
+        assert!(read_u32(&stream, usize::MAX, Endian::Little).is_none());
+    }
+
+    #[test]
+    fn orphaned_vba_source_is_evidence_even_without_a_reachable_storage() {
+        let mut compound = cfb::CompoundFile::create(Cursor::new(Vec::new())).unwrap();
+        compound.create_storage("/VBA").unwrap();
+        let text = b"Attribute VB_Name = \"Sheet1\"\r\nSub Example()\r\nEnd Sub\r\n";
+        compound
+            .create_stream("/VBA/dir")
+            .unwrap()
+            .write_all(&literal_compressed_vba_container(&minimal_vba_dir_stream()))
+            .unwrap();
+        compound
+            .create_stream("/VBA/Sheet1")
+            .unwrap()
+            .write_all(&literal_compressed_vba_container(text))
+            .unwrap();
+        let mut raw = compound.into_inner().into_inner();
+        let dir = (read_u32_le(&raw, 48).unwrap() as usize + 1) << read_u16_le(&raw, 30).unwrap();
+        // [MS-CFB] 2.6.1: NOSTREAM removes the root directory's child link.
+        raw[dir + 76..dir + 80].copy_from_slice(&u32::MAX.to_le_bytes());
+        let projects = extract_vba_projects_bytes("example.doc", &raw).unwrap();
+        let project = &projects[0];
+        assert_eq!(project.modules[0].source_bytes, text);
+        assert!(
+            project
+                .warnings
+                .iter()
+                .any(|w| w.contains("did not establish a reachable VBA project"))
+        );
     }
 
     #[test]

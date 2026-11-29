@@ -11,18 +11,7 @@ use crate::runtime::push_pcode_runtime_operation;
 use crate::runtime_model::{PcodeRuntimeOperation, PcodeRuntimeOperationKind, PcodeRuntimeScalar};
 use crate::value_state::{PcodeStringState, pcode_array_bytes};
 
-pub(crate) fn push_pcode_preview_nested_environment_calls(
-    operations: &mut Vec<PcodeRuntimeOperation>,
-    module_name: &str,
-    line_index: usize,
-    procedure: Option<PcodeProcedureName<'_>>,
-    expr: &PcodeLiftedExpr,
-    string_states: &BTreeMap<u16, PcodeStringState>,
-    scalar_states: &BTreeMap<u16, PcodeRuntimeScalar>,
-    array_states: &PcodeArrayStates,
-    string_function_summaries: &BTreeMap<String, PcodeStringFunctionSummary>,
-    names: &PcodeNameMap,
-) {
+pub(crate) fn expression_children(expr: &PcodeLiftedExpr) -> Vec<&PcodeLiftedExpr> {
     let mut children = Vec::new();
     match expr {
         PcodeLiftedExpr::Call { args, .. }
@@ -60,7 +49,22 @@ pub(crate) fn push_pcode_preview_nested_environment_calls(
         | PcodeLiftedExpr::New { .. }
         | PcodeLiftedExpr::Unknown => {}
     }
-    for child in children {
+    children
+}
+
+pub(crate) fn push_pcode_preview_nested_environment_calls(
+    operations: &mut Vec<PcodeRuntimeOperation>,
+    module_name: &str,
+    line_index: usize,
+    procedure: Option<PcodeProcedureName<'_>>,
+    expr: &PcodeLiftedExpr,
+    string_states: &BTreeMap<u16, PcodeStringState>,
+    scalar_states: &BTreeMap<u16, PcodeRuntimeScalar>,
+    array_states: &PcodeArrayStates,
+    string_function_summaries: &BTreeMap<String, PcodeStringFunctionSummary>,
+    names: &PcodeNameMap,
+) {
+    for child in expression_children(expr) {
         if let Some((expression, value)) = evaluate_pcode_environment_call(
             child,
             string_states,

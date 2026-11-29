@@ -59,10 +59,6 @@ pub(crate) fn decode_line_bytes(
     vba_version: Option<u8>,
     is_64bit: bool,
 ) -> Vec<PcodeInstruction> {
-    // special case: Office-generated fixtures plus independent p-code
-    // disassembler comparison confirm these compiled VBA p-code forms.
-    // sha256: 075069f5d309eeb2b2e65387b6417fd75c7bf8de56e401468146688d82cfb40f
-    // sha256: 4a87ee5ecd46a3fab735656b77d0e4fea8d3d72f3a6e0fb791999a2dfe8d59d2
     let mut instructions = Vec::new();
     if is_line_sentinel(bytes) {
         instructions.push(PcodeInstruction {
@@ -105,7 +101,7 @@ pub(crate) fn decode_known_instruction(
     let raw = bytes.get(..2).map(|bytes| read_u16_code(bytes, big_endian));
     let opcode = raw.map(|raw| translate_opcode(raw & 0x03ff, vba_version, is_64bit));
     let op_type = raw.map(|raw| raw >> 10).unwrap_or(0);
-    if bytes.len() >= 6 && bytes[0] == 0x96 {
+    if bytes.len() >= 6 && opcode == Some(0x0096) {
         let operand = read_u32_code(&bytes[2..6], big_endian);
         return Some((PcodeInstructionKind::FuncDefn { operand }, 6));
     }
@@ -190,10 +186,7 @@ pub(crate) fn decode_known_instruction(
         let op_type = raw >> 10;
         if bytes.len() >= 6 {
             if let Some(name) = dword_arg_opcode_name(opcode) {
-                // special case: VBA7 extended VarDefn includes a trailing word.
-                // Black-box decoder output retains that word as an operand;
-                // its meaning is unresolved, so keep it without interpreting it.
-                // sha256: 08e387fe6398e4dc400009134edd728981e64a23f9d749a256bec09148b2a831
+                // Keep the trailing word in the extended VarDefn form; its meaning is unknown.
                 if name == "VarDefn" && op_type & 0x10 != 0 {
                     return Some((
                         PcodeInstructionKind::ExtendedVarDefn {
@@ -289,10 +282,6 @@ pub(crate) fn decode_known_instruction(
         let id = read_u16_code(&bytes[2..4], big_endian);
         return Some((PcodeInstructionKind::MemSet { id }, 4));
     }
-    // special case: source-backed VBA6/32-bit ArgsSet stores the target id and
-    // index count after the opcode. Both DataExtractor stores agree with source
-    // and black-box decoder output.
-    // sha256: dad6325e53197ebc6702c62ef00a90a55a1ce9a9df510c9a06e5750eb63c903f
     if bytes.len() >= 6 && opcode == Some(0x0032) {
         let id = read_u16_code(&bytes[2..4], big_endian);
         let argc = read_u16_code(&bytes[4..6], big_endian);

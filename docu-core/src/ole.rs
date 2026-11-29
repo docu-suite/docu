@@ -420,10 +420,7 @@ fn parse_ole_native_package_inner(
     allow_truncated_data: bool,
 ) -> Option<OleNativePackage> {
     if looks_like_cfb(bytes) {
-        // special case: some Package objects store a nested CFB where
-        // Ole10Native should be parsed from CFB streams, not from CFB magic.
-        // sha256: 180f5a0f9210698b54dcafb9a230b12e3eaf199889e5377a2acb7124c2d48d69
-        // sha256: ff35cfed656c0cac5571beae7170a2fec007e75417c1d0c4fd7af4185759ec38
+        // A nested CFB contains Ole10Native as a stream, not as its outer byte sequence.
         return None;
     }
     parse_ole_native_package_standard(

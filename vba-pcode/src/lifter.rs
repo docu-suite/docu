@@ -16,13 +16,22 @@ pub(crate) fn variable_definition_operands(
     }
 }
 
-pub(crate) fn lift_line(line: &PcodeLine) -> PcodeLiftedLine {
-    // special case: Office-generated fixtures plus independent p-code
-    // disassembler comparison confirm these stack effects for compiled forms.
-    // sha256: 075069f5d309eeb2b2e65387b6417fd75c7bf8de56e401468146688d82cfb40f
-    // sha256: 4a87ee5ecd46a3fab735656b77d0e4fea8d3d72f3a6e0fb791999a2dfe8d59d2
+pub(crate) fn lift_line(line: &PcodeLine, vba_version: Option<u8>) -> PcodeLiftedLine {
     let mut stack = Vec::<PcodeLiftedExpr>::new();
     let mut statements = Vec::<PcodeLiftedStatement>::new();
+    // In VBA5, argc includes named and omitted arguments. Earlier stack entries
+    // can belong to an enclosing call.
+    let call_args = |stack: &mut Vec<_>, argc, implicit_receiver| {
+        if vba_version == Some(5) {
+            return pop_call_args(stack, argc);
+        }
+        let args = if implicit_receiver {
+            pop_member_call_args(stack, argc)
+        } else {
+            pop_call_args(stack, argc)
+        };
+        with_pending_call_args(stack, args)
+    };
     for instruction in &line.instructions {
         match &instruction.kind {
             PcodeInstructionKind::Simple {
@@ -43,10 +52,7 @@ pub(crate) fn lift_line(line: &PcodeLine) -> PcodeLiftedLine {
                 )
             }) =>
             {
-                // special case: Dim and ReDim keep one lower/upper pair per dimension;
-                // OptionBase supplies an omitted lower bound from module options.
-                // sha256: b1118a8b5f1c40e9455a209b445c37761b2759833ec8ee57bb691ace90bc9ebb
-                // sha256: 4a87ee5ecd46a3fab735656b77d0e4fea8d3d72f3a6e0fb791999a2dfe8d59d2
+                // OptionBase marks an omitted lower bound in a Dim or ReDim dimension.
                 stack.push(PcodeLiftedExpr::DefaultArg);
             }
             PcodeInstructionKind::FuncDefn { operand } => {
@@ -398,8 +404,7 @@ pub(crate) fn lift_line(line: &PcodeLine) -> PcodeLiftedLine {
                 statements.push(PcodeLiftedStatement::Opcode { name: "LineCont" });
             }
             PcodeInstructionKind::ArgsLd { id, argc } => {
-                let args = pop_call_args(&mut stack, *argc);
-                let args = with_pending_call_args(&mut stack, args);
+                let args = call_args(&mut stack, *argc, false);
                 stack.push(PcodeLiftedExpr::Call { id: *id, args });
             }
             PcodeInstructionKind::ArgsSt { id, argc } => {
@@ -422,8 +427,9 @@ pub(crate) fn lift_line(line: &PcodeLine) -> PcodeLiftedLine {
             }
             PcodeInstructionKind::ArgsMemLd { id, argc } => {
                 let target = pop_member_target(&mut stack);
-                let args = pop_call_args(&mut stack, *argc);
-                let args = with_pending_call_args(&mut stack, args);
+                let target =
+                    target.or_else(|| (vba_version == Some(5)).then_some(PcodeLiftedExpr::Unknown));
+                let args = call_args(&mut stack, *argc, false);
                 if let Some(target) = target {
                     stack.push(PcodeLiftedExpr::TargetedMemberCall {
                         id: *id,
@@ -435,8 +441,7 @@ pub(crate) fn lift_line(line: &PcodeLine) -> PcodeLiftedLine {
                 }
             }
             PcodeInstructionKind::ArgsMemLdWith { id, argc } => {
-                let args = pop_call_args(&mut stack, *argc);
-                let args = with_pending_call_args(&mut stack, args);
+                let args = call_args(&mut stack, *argc, false);
                 stack.push(PcodeLiftedExpr::MemberCall { id: *id, args });
             }
             PcodeInstructionKind::ArgsArray { argc, .. } => {
@@ -570,8 +575,7 @@ pub(crate) fn lift_line(line: &PcodeLine) -> PcodeLiftedLine {
                 });
             }
             PcodeInstructionKind::ArgsCall { flags, id, argc } => {
-                let args = pop_call_args(&mut stack, *argc);
-                let args = with_pending_call_args(&mut stack, args);
+                let args = call_args(&mut stack, *argc, false);
                 statements.push(PcodeLiftedStatement::Call {
                     flags: *flags,
                     id: *id,
@@ -584,8 +588,7 @@ pub(crate) fn lift_line(line: &PcodeLine) -> PcodeLiftedLine {
             }
             PcodeInstructionKind::ArgsMemCall { flags, id, argc } => {
                 let target = pop_member_target(&mut stack);
-                let args = pop_call_args(&mut stack, *argc);
-                let args = with_pending_call_args(&mut stack, args);
+                let args = call_args(&mut stack, *argc, false);
                 if let Some(target) = target {
                     statements.push(PcodeLiftedStatement::TargetedMemberCall {
                         flags: *flags,
@@ -602,8 +605,7 @@ pub(crate) fn lift_line(line: &PcodeLine) -> PcodeLiftedLine {
                 }
             }
             PcodeInstructionKind::ArgsMemCallWith { flags, id, argc } => {
-                let args = pop_member_call_args(&mut stack, *argc);
-                let args = with_pending_call_args(&mut stack, args);
+                let args = call_args(&mut stack, *argc, true);
                 statements.push(PcodeLiftedStatement::WithMemberCall {
                     flags: *flags,
                     id: *id,
