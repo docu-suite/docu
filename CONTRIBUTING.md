@@ -15,6 +15,8 @@ If a local Cargo configuration injects nightly-only flags, clear them for the st
 
 ## Self-contained checks
 
+The [CI workflow](.github/workflows/ci.yml) runs on pull requests, pushes to `master`, and manual dispatch. Linux, Windows, and macOS run the workspace tests and build all six release CLIs with the pinned Rust toolchain. Download the archive for your OS and architecture from the workflow run's **Artifacts** section (retained for seven days). Linux also checks formatting, examples, Clippy, rustdoc, and the `wasm32-unknown-unknown` build of `docu-wasm`. CI does not clone the malware corpus or run Office.
+
 Run from the main repository root:
 
 ```sh
