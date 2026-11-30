@@ -1,9 +1,8 @@
 use docu_core::excel::CellRef;
 
-use crate::parser::Expr;
-
 use super::result_utils::{excel_na_error, number_result, partial_text_result};
 use super::{EvalResult, Interpreter, binder};
+use crate::parser::Expr;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum ConvertCategory {

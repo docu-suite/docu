@@ -11,12 +11,11 @@ use docu_core::xlsb::{
 };
 use zip::ZipArchive;
 
-use crate::error::Result;
-
 use super::formula_xlsb::parse_xlsb_formula;
 use super::staging::{
     StagedBinaryCell, set_staged_binary_cell_formula, staged_binary_cells_from_core_sheet,
 };
+use crate::error::Result;
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn read_sheet<R: Read + Seek>(

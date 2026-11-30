@@ -1,3 +1,4 @@
+use std::fs::read;
 use std::path::Path;
 
 use base64::Engine;
@@ -64,7 +65,7 @@ pub(crate) fn json_report(
     files: &std::collections::BTreeMap<String, FileRecord>,
     diagnostics: &AnalysisDiagnostics,
 ) -> std::io::Result<JsonValue> {
-    let bytes = std::fs::read(file)?;
+    let bytes = read(file)?;
     let md5_hash = format!("{:x}", Md5::digest(&bytes));
     let sha256_hash = format!("{:x}", Sha256::digest(&bytes));
 
@@ -131,7 +132,7 @@ pub(crate) fn extract_json_report(
     workbook: &Workbook,
     records: &[ExtractRecord],
 ) -> std::io::Result<JsonValue> {
-    let bytes = std::fs::read(file)?;
+    let bytes = read(file)?;
     let md5_hash = format!("{:x}", Md5::digest(&bytes));
     let sha256_hash = format!("{:x}", Sha256::digest(&bytes));
     let defined_names = workbook
@@ -217,12 +218,14 @@ fn hex_string(bytes: &[u8]) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
+    use std::fs;
+
+    use xlm_macro::{AnalysisDiagnostics, Workbook};
+
     use super::{
         REPORT_ANALYZED_BY, REPORT_FORMAT_VERSION, REPORT_LINK, extract_json_report, json_report,
     };
-    use std::collections::BTreeMap;
-    use std::fs;
-    use xlm_macro::{AnalysisDiagnostics, Workbook};
 
     #[test]
     fn json_report_metadata_identifies_docu_xlm_cli() {

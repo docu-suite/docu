@@ -1,12 +1,10 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::{Expr, ExprKind};
-
-use super::coercion;
 use super::display_utils::{format_number, wrap_str_literal};
 use super::expr_utils::function_name_literal;
 use super::result_utils::{excel_value_error, partial_text_result};
-use super::{EvalResult, EvalStatus, Interpreter, binder};
+use super::{EvalResult, EvalStatus, Interpreter, binder, coercion};
+use crate::parser::{Expr, ExprKind};
 
 impl Interpreter {
     pub(super) fn and_handler(

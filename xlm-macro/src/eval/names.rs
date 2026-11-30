@@ -1,8 +1,5 @@
 use docu_core::excel::{CellRef, DefinedNameValue, Value};
 
-use crate::parser::{Expr, ExprKind, parse_formula};
-
-use super::coercion;
 use super::display_utils::unwrap_str_literal;
 use super::expr_utils::{arg_type_accepts_reference, expr_references_name};
 use super::formula_source::{set_name_display_value, should_store_formula_text_definition};
@@ -10,7 +7,8 @@ use super::name_utils::{defined_name_lookup_candidates, runtime_defined_name_key
 use super::reference_utils::format_relative_cell_ref;
 use super::result_utils::partial_text_result;
 use super::types::MacroCallArgument;
-use super::{EvalResult, EvalStatus, Interpreter, binder};
+use super::{EvalResult, EvalStatus, Interpreter, binder, coercion};
+use crate::parser::{Expr, ExprKind, parse_formula};
 
 impl Interpreter {
     pub(super) fn delete_name_handler(

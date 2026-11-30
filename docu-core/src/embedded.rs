@@ -1,4 +1,7 @@
 //! Extract immediate child objects without treating their stored names as filesystem paths.
+use std::collections::BTreeSet;
+
+use crate::tnef::{first_ole_attachment, looks_like_tnef};
 use crate::{DocuCoreError, Result, cfb, mime, ole, onenote, ooxml, rtf};
 
 #[derive(Debug)]
@@ -26,7 +29,7 @@ pub fn embedded_objects(name: &str, raw: &[u8]) -> Result<Vec<EmbeddedObject>> {
                 obj.bytes,
             );
         }
-    } else if raw.starts_with(b"PK") {
+    } else if raw.starts_with(ooxml::ZIP_RECORD_PREFIX) {
         for entry in ooxml::embedded_package_parts(raw)? {
             let filename = entry.name.rsplit('/').next().map(str::to_owned);
             add(entry.name, filename, entry.bytes);
@@ -37,7 +40,7 @@ pub fn embedded_objects(name: &str, raw: &[u8]) -> Result<Vec<EmbeddedObject>> {
         if let Some(p) = c.embedded_package {
             add(p.stream, None, p.data);
         }
-        let mut packages = std::collections::BTreeSet::new();
+        let mut packages = BTreeSet::new();
         for p in c.package.into_iter().chain(
             c.ole_objects
                 .into_iter()
@@ -100,8 +103,8 @@ pub fn embedded_objects(name: &str, raw: &[u8]) -> Result<Vec<EmbeddedObject>> {
                 );
             }
         }
-    } else if crate::tnef::looks_like_tnef(raw) {
-        if let Some(a) = crate::tnef::first_ole_attachment(raw) {
+    } else if looks_like_tnef(raw) {
+        if let Some(a) = first_ole_attachment(raw) {
             add(
                 format!("tnef@{}", a.attachment_offset),
                 None,

@@ -1,9 +1,8 @@
 use docu_core::excel::CellRef;
 
-use crate::parser::Expr;
-
 use super::result_utils::{excel_num_error, number_result};
 use super::{EvalResult, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn bessel_handler(

@@ -3,7 +3,9 @@ use std::env;
 use std::ffi::OsStr;
 use std::fs::{self, File};
 use std::io::{Cursor, Read, Write};
+use std::iter::Peekable;
 use std::path::{Path, PathBuf};
+use std::process::exit;
 
 use docu_core::cfb::looks_like_cfb;
 use docu_core::ole::{parse_ole_object, parse_ole_object_candidate};
@@ -18,7 +20,7 @@ const DEFAULT_MAX_XLM_FORMULAS: usize = 4096;
 fn main() {
     if let Err(error) = run() {
         eprintln!("error: {error}");
-        std::process::exit(1);
+        exit(1);
     }
 }
 
@@ -74,7 +76,7 @@ impl Options {
             match arg.as_str() {
                 "-h" | "--help" => {
                     print_help();
-                    std::process::exit(0);
+                    exit(0);
                 }
                 "--public" => public_dir = PathBuf::from(next_value(&mut args, "--public")?),
                 "--out" => out_dir = PathBuf::from(next_value(&mut args, "--out")?),
@@ -94,7 +96,7 @@ impl Options {
 }
 
 fn next_value(
-    args: &mut std::iter::Peekable<impl Iterator<Item = String>>,
+    args: &mut Peekable<impl Iterator<Item = String>>,
     option: &str,
 ) -> Result<String, String> {
     args.next()
@@ -102,7 +104,7 @@ fn next_value(
 }
 
 fn parse_usize(
-    args: &mut std::iter::Peekable<impl Iterator<Item = String>>,
+    args: &mut Peekable<impl Iterator<Item = String>>,
     option: &str,
 ) -> Result<usize, String> {
     let value = next_value(args, option)?;

@@ -1,10 +1,9 @@
 use docu_core::excel::{CellRef, Value, parse_number_like};
 
-use crate::parser::Expr;
-
 use super::display_utils::{format_number, wrap_str_literal};
 use super::types::FileRecord;
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn fopen_handler(

@@ -1,8 +1,7 @@
 use docu_core::excel::{CellRef, Value, column_to_index, index_to_column};
 
-use crate::model::Workbook;
-
 use super::display_utils::unwrap_str_literal;
+use crate::model::Workbook;
 
 pub(super) fn sheet_name_from_value(current: &CellRef, value: &Value) -> Option<String> {
     match value {

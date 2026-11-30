@@ -1,5 +1,10 @@
+use std::mem::discriminant;
+
+use docu_core::excel::{
+    CellRef, column_to_index, format_cell_ref, index_to_column, parse_cell_addr,
+};
+
 use crate::error::{Result, XlmError};
-use docu_core::excel::{CellRef, column_to_index, format_cell_ref, index_to_column};
 
 const MAX_EXPR_DEPTH: usize = 64;
 const BASE_PARSER_STEP_BUDGET: usize = 4096;
@@ -940,7 +945,7 @@ impl Parser<'_> {
             self.bump();
         }
 
-        if let Some(cell) = docu_core::excel::parse_cell_addr(&raw) {
+        if let Some(cell) = parse_cell_addr(&raw) {
             let mut cell = cell;
             cell.sheet = sheet.or(cell.sheet);
             return Ok(Some(ParsedCellRef::A1(cell)));
@@ -1035,7 +1040,7 @@ impl Parser<'_> {
     }
 
     fn at_kind(&self, kind: &TokenKind) -> bool {
-        std::mem::discriminant(&self.current().kind) == std::mem::discriminant(kind)
+        discriminant(&self.current().kind) == discriminant(kind)
     }
 
     fn expect_kind(&mut self, kind: TokenKind) -> Result<()> {

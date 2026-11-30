@@ -1,10 +1,9 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::finance_cashflow_math::{cumipmt_value, cumprinc_value, financial_payment, ipmt_value};
 use super::result_utils::{excel_num_error, partial_text_result};
 use super::{EvalResult, EvalStatus, Interpreter, binder, format_number};
+use crate::parser::Expr;
 
 impl Interpreter {
     // IPMT, ISPMT, PPMT, CUMIPMT, and CUMPRINC are period-oriented worksheet

@@ -16,6 +16,7 @@ use crate::{
     evaluate_pcode_runtime_string_expr, evaluate_pcode_runtime_string_expr_with_function_summaries,
     evaluate_pcode_runtime_usize,
 };
+
 fn evaluate_pcode_scalar_expr(
     expr: &PcodeLiftedExpr,
     states: &BTreeMap<u16, PcodeRuntimeScalar>,

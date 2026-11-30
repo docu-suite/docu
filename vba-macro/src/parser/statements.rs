@@ -1,15 +1,13 @@
+use super::declarations::parse_declarators;
+use super::{
+    looks_like_callee, split_keyword_top_level, split_top_level, split_top_level_once,
+    starts_with_keyword, strip_keyword, take_parenthesized,
+};
 use crate::ast::{
     BranchKind, Declarator, ObjectLifecycleOperation, OnErrorMode, SimpleStatementKind,
     StringAssignmentDirection,
 };
 use crate::expr::{Expression, ExpressionKind, parse_expression};
-
-use super::declarations::parse_declarators;
-use super::starts_with_keyword;
-use super::{
-    looks_like_callee, split_keyword_top_level, split_top_level, split_top_level_once,
-    strip_keyword, take_parenthesized,
-};
 
 pub(super) fn parse_goto(code: &str) -> Option<String> {
     let rest = strip_keyword(code, "GoTo")?;

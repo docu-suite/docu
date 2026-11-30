@@ -3,6 +3,7 @@ use std::io::Read;
 use std::path::Path;
 
 use docu_core::DocumentFormat;
+use docu_core::crypto::decrypt_ooxml_package;
 
 use crate::error::{Result, XlmError};
 use crate::model::Workbook;
@@ -39,9 +40,7 @@ pub fn load_workbook(path: &Path, options: &LoadOptions) -> Result<Workbook> {
 }
 
 pub fn load_workbook_bytes(name: &str, raw: &[u8], options: &LoadOptions) -> Result<Workbook> {
-    if let Some(decrypted) =
-        docu_core::crypto::decrypt_ooxml_package(raw, options.password.as_deref())?
-    {
+    if let Some(decrypted) = decrypt_ooxml_package(raw, options.password.as_deref())? {
         let mut workbook = load_workbook_bytes(name, &decrypted.package, &LoadOptions::default())?;
         workbook.set_applied_password_if_absent(decrypted.password);
         return Ok(workbook);

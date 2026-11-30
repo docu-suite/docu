@@ -1,11 +1,11 @@
-use std::env;
-use std::fs;
+use std::cmp::Reverse;
 use std::path::{Path, PathBuf};
+use std::{env, fs};
 
 use docu_core::vba::extract_vba_projects;
 use vba_macro::ast::{
-    CaseClause, FileAccessMode, FileLockMode, FileOpenMode, ForControl, LoopCondition, OnErrorMode,
-    OptionKind, Statement, StatementKind,
+    CaseClause, FileAccessMode, FileLockMode, FileOpenMode, ForControl, FormControl, FormProperty,
+    LoopCondition, OnErrorMode, OptionKind, Statement, StatementKind,
 };
 use vba_macro::{ModuleItem, ParseOptions, parse_module};
 
@@ -66,7 +66,7 @@ fn main() {
     }
 
     reports.sort_by_key(|report| {
-        std::cmp::Reverse((
+        Reverse((
             report.diagnostics,
             report.raw_items,
             report.raw_modes,
@@ -325,7 +325,7 @@ fn count_raw_mode_statement(statement: &Statement) -> usize {
     }
 }
 
-fn count_raw_form_values(control: &vba_macro::ast::FormControl) -> usize {
+fn count_raw_form_values(control: &FormControl) -> usize {
     control
         .properties
         .iter()
@@ -338,7 +338,7 @@ fn count_raw_form_values(control: &vba_macro::ast::FormControl) -> usize {
             .sum::<usize>()
 }
 
-fn count_raw_form_property_values(property: &vba_macro::ast::FormProperty) -> usize {
+fn count_raw_form_property_values(property: &FormProperty) -> usize {
     property
         .children
         .iter()

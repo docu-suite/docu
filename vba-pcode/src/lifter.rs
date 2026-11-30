@@ -1,3 +1,5 @@
+use std::mem::take;
+
 use crate::lifter_stack::*;
 use crate::rendering::{pcode_coercion_function, render_binary_opcode};
 use crate::{
@@ -59,7 +61,7 @@ pub(crate) fn lift_line(line: &PcodeLine, vba_version: Option<u8>) -> PcodeLifte
                 if !stack.is_empty() {
                     statements.push(PcodeLiftedStatement::StackOperands {
                         name: "FuncDefnAttributes",
-                        operands: std::mem::take(&mut stack),
+                        operands: take(&mut stack),
                     });
                 }
                 statements.push(PcodeLiftedStatement::ProcedureStart { operand: *operand });
@@ -147,10 +149,10 @@ pub(crate) fn lift_line(line: &PcodeLine, vba_version: Option<u8>) -> PcodeLifte
                 op_type,
                 ..
             } => {
-                let operands = std::mem::take(&mut stack);
+                let operands = take(&mut stack);
                 let (dimensions, initializer) = variable_definition_operands(*op_type, operands);
                 statements.push(PcodeLiftedStatement::VariableDefinition {
-                    value: u32::from(*value),
+                    value: *value as u32,
                     dimensions,
                     initializer,
                 });
@@ -160,8 +162,8 @@ pub(crate) fn lift_line(line: &PcodeLine, vba_version: Option<u8>) -> PcodeLifte
             {
                 statements.push(PcodeLiftedStatement::ValueOperands {
                     name,
-                    value: u32::from(*value),
-                    operands: std::mem::take(&mut stack),
+                    value: *value as u32,
+                    operands: take(&mut stack),
                 });
             }
             PcodeInstructionKind::SimpleArg { name, value, .. } => {
@@ -170,7 +172,7 @@ pub(crate) fn lift_line(line: &PcodeLine, vba_version: Option<u8>) -> PcodeLifte
                     name,
                     id: None,
                     op_type: None,
-                    value: Some(u32::from(*value)),
+                    value: Some(*value as u32),
                     operands: Vec::new(),
                 });
             }
@@ -187,7 +189,7 @@ pub(crate) fn lift_line(line: &PcodeLine, vba_version: Option<u8>) -> PcodeLifte
                     let value = stack.pop().unwrap_or(PcodeLiftedExpr::Unknown);
                     statements.push(PcodeLiftedStatement::ValueOperands {
                         name,
-                        value: u32::from(*id),
+                        value: *id as u32,
                         operands: vec![value],
                     });
                 } else if *name == "New" {
@@ -266,7 +268,7 @@ pub(crate) fn lift_line(line: &PcodeLine, vba_version: Option<u8>) -> PcodeLifte
                 ..
             }
             | PcodeInstructionKind::ExtendedVarDefn { value, op_type, .. } => {
-                let operands = std::mem::take(&mut stack);
+                let operands = take(&mut stack);
                 let (dimensions, initializer) = variable_definition_operands(*op_type, operands);
                 statements.push(PcodeLiftedStatement::VariableDefinition {
                     value: *value,
@@ -305,13 +307,13 @@ pub(crate) fn lift_line(line: &PcodeLine, vba_version: Option<u8>) -> PcodeLifte
                     name,
                     op_type: *op_type,
                     fixed_operands: operands.clone(),
-                    stack_operands: std::mem::take(&mut stack),
+                    stack_operands: take(&mut stack),
                 });
             }
             PcodeInstructionKind::FixedOperands {
                 name: "IndexLd", ..
             } => {
-                let args = std::mem::take(&mut stack);
+                let args = take(&mut stack);
                 stack.push(PcodeLiftedExpr::BuiltinCall {
                     name: "IndexLd",
                     args,
@@ -366,22 +368,22 @@ pub(crate) fn lift_line(line: &PcodeLine, vba_version: Option<u8>) -> PcodeLifte
             }
             PcodeInstructionKind::LitDI2 { value } => {
                 stack.push(PcodeLiftedExpr::Integer {
-                    value: i64::from(*value),
+                    value: *value as i64,
                 });
             }
             PcodeInstructionKind::LitDI4 { value } => {
                 stack.push(PcodeLiftedExpr::Integer {
-                    value: i64::from(*value),
+                    value: *value as i64,
                 });
             }
             PcodeInstructionKind::LitHI2 { value } => {
                 stack.push(PcodeLiftedExpr::Integer {
-                    value: i64::from(*value),
+                    value: *value as i64,
                 });
             }
             PcodeInstructionKind::LitHI4 { value } => {
                 stack.push(PcodeLiftedExpr::Integer {
-                    value: i64::from(*value),
+                    value: *value as i64,
                 });
             }
             PcodeInstructionKind::NumericLiteral { name, parsed, .. } => {
@@ -454,7 +456,7 @@ pub(crate) fn lift_line(line: &PcodeLine, vba_version: Option<u8>) -> PcodeLifte
                         statements.push(PcodeLiftedStatement::Opcode { name: "ArgsArray" });
                     }
                 } else {
-                    let args = std::mem::take(&mut stack);
+                    let args = take(&mut stack);
                     stack.push(PcodeLiftedExpr::Array { args });
                 }
             }

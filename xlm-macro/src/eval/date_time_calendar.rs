@@ -3,8 +3,6 @@ use std::collections::HashSet;
 use chrono::{Datelike, NaiveDate};
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::date_time_serial::{
     completed_months, completed_years, days_from_week_start, days_in_month, days360_between,
     edate_serial, eomonth_serial, excel_date_serial_from_date, excel_serial_date,
@@ -14,6 +12,7 @@ use super::date_time_serial::{
 use super::display_utils::{format_number, unwrap_str_literal};
 use super::result_utils::{excel_num_error, excel_value_error, partial_text_result};
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn edate_handler(

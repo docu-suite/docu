@@ -19,9 +19,10 @@ use crate::crypto::{decrypt_xls_workbook_stream, xls_workbook_password_scheme};
 use crate::detect::{DocuCoreError, DocumentFormat, Result, analyze_document_bytes};
 use crate::excel::{Cell, CellFormat, Sheet, SheetType, index_to_column, parse_cell_addr};
 use crate::ooxml::{
-    binary_spreadsheet_workbook_path, decode_spreadsheet_escaped_text,
-    parse_spreadsheet_sheet_metadata, parse_spreadsheet_workbook_metadata, read_content_types_part,
-    read_relationships_part, read_spreadsheet_shared_strings_part, read_zip_text,
+    OoxmlRelationship, ZIP_RECORD_PREFIX, binary_spreadsheet_workbook_path, build_zip_path_cache,
+    decode_spreadsheet_escaped_text, parse_spreadsheet_sheet_metadata,
+    parse_spreadsheet_workbook_metadata, read_content_types_part, read_relationships_part,
+    read_spreadsheet_shared_strings_part, read_zip_bytes, read_zip_text,
     relationship_part_for_source, resolve_spreadsheet_workbook_sheets,
     xml_spreadsheet_workbook_path, zip_archive_from_bytes,
 };
@@ -118,7 +119,7 @@ pub fn extract_ooxml_workbook_cells(path: &Path) -> Result<WorkbookCells> {
 
 pub fn extract_ooxml_workbook_cells_bytes(raw: &[u8]) -> Result<WorkbookCells> {
     // [ECMA-376] OOXML workbooks are OPC ZIP packages.
-    if !raw.starts_with(b"PK") {
+    if !raw.starts_with(ZIP_RECORD_PREFIX) {
         return Ok(WorkbookCells::default());
     }
 
@@ -257,12 +258,12 @@ fn spreadsheet_xml_attr<'a>(node: &roxmltree::Node<'a, '_>, name: &str) -> Optio
 
 pub fn extract_xlsb_workbook_cells_bytes(raw: &[u8]) -> Result<WorkbookCells> {
     // [MS-XLSB] workbooks are OPC packages with binary workbook and sheet parts.
-    if !raw.starts_with(b"PK") {
+    if !raw.starts_with(ZIP_RECORD_PREFIX) {
         return Ok(WorkbookCells::default());
     }
 
     let mut archive = zip_archive_from_bytes(raw)?;
-    let path_cache = crate::ooxml::build_zip_path_cache(&archive);
+    let path_cache = build_zip_path_cache(&archive);
     let content_types = read_content_types_part(&mut archive)?.unwrap_or_default();
     let workbook_path = binary_spreadsheet_workbook_path(&content_types);
     let rels_path = relationship_part_for_source(&workbook_path);
@@ -415,9 +416,9 @@ fn read_xlsb_workbook_sheets<R: Read + Seek>(
     archive: &mut zip::ZipArchive<R>,
     path_cache: &HashMap<String, String>,
     workbook_path: &str,
-    relationships: &[crate::ooxml::OoxmlRelationship],
+    relationships: &[OoxmlRelationship],
 ) -> Result<(Vec<XlsbSheetRef>, bool)> {
-    let Some(bytes) = crate::ooxml::read_zip_bytes(archive, path_cache, workbook_path)? else {
+    let Some(bytes) = read_zip_bytes(archive, path_cache, workbook_path)? else {
         return Ok((Vec::new(), false));
     };
     let metadata = parse_xlsb_workbook_metadata(&bytes)?;
@@ -452,7 +453,7 @@ fn read_xlsb_sheet_cells<R: Read + Seek>(
     formats: &[CellFormat],
     is_1904: bool,
 ) -> Result<Sheet> {
-    let Some(bytes) = crate::ooxml::read_zip_bytes(archive, path_cache, path)? else {
+    let Some(bytes) = read_zip_bytes(archive, path_cache, path)? else {
         return Ok(Sheet::new(name, kind));
     };
     parse_xlsb_sheet_cells(name, kind, &bytes, shared_strings, formats, is_1904)

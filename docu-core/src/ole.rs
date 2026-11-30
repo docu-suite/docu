@@ -14,6 +14,9 @@ use encoding_rs::WINDOWS_1252;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
+use crate::cfb::looks_like_cfb;
+use crate::clsid::lookup_ole_class_clsid;
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct OleObject {
     pub ole_version: u32,
@@ -390,7 +393,7 @@ fn recover_length_prefixed_class_name(bytes: &[u8]) -> Option<(usize, String)> {
             continue;
         }
         let class_name = decode_ansi_string(trim_trailing_nuls(raw));
-        if crate::clsid::lookup_ole_class_clsid(&class_name).is_some() {
+        if lookup_ole_class_clsid(&class_name).is_some() {
             return Some((offset, class_name));
         }
     }
@@ -574,10 +577,6 @@ fn trim_trailing_nuls(mut bytes: &[u8]) -> &[u8] {
         bytes = stripped;
     }
     bytes
-}
-
-fn looks_like_cfb(bytes: &[u8]) -> bool {
-    bytes.starts_with(&[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1])
 }
 
 fn decode_ansi_string(bytes: &[u8]) -> String {

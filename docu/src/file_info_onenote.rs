@@ -1,9 +1,11 @@
+use docu_core::onenote::{OneNotePayloadKind, analyze_onenote_bytes};
 use docu_core::report::escape_report_text;
 use docu_core::{AnalysisOptions, DocumentFormat, DocumentSummary};
 use serde::Serialize;
 
 use crate::file_info_model::FileInfoRenderOptions;
 use crate::file_info_structure::FileStructure;
+use crate::{DocuError, DocuResult};
 
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct OneNoteStructure {
@@ -22,7 +24,7 @@ struct OneNoteFileDataStoreObjectStructure {
     data_offset: Option<usize>,
     size: usize,
     sha256: String,
-    payload_kind: docu_core::onenote::OneNotePayloadKind,
+    payload_kind: OneNotePayloadKind,
     #[serde(skip_serializing_if = "Option::is_none")]
     embedded_file_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -59,18 +61,18 @@ pub(crate) fn build_onenote_structure(
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<
-        Option<Box<FileStructure>>,
-        Box<dyn std::error::Error>,
-    >,
-) -> Result<Option<OneNoteStructure>, Box<dyn std::error::Error>> {
+    ) -> DocuResult<Option<Box<FileStructure>>>,
+) -> DocuResult<Option<OneNoteStructure>> {
     if summary.format != DocumentFormat::OneNoteSection {
         return Ok(None);
     }
-    let analysis = match docu_core::onenote::analyze_onenote_bytes(raw, options.strict) {
+    let analysis = match analyze_onenote_bytes(raw, options.strict) {
         Ok(analysis) => analysis,
         Err(error) if options.strict => {
-            return Err(format!("strict OneNote structure parse failed: {error}").into());
+            return Err(DocuError::strict_failure(
+                "strict OneNote structure parse failed",
+                error,
+            ));
         }
         Err(_) => return Ok(None),
     };
@@ -121,6 +123,6 @@ pub(crate) fn build_onenote_structure(
     }))
 }
 
-fn onenote_payload_name(index: usize, kind: docu_core::onenote::OneNotePayloadKind) -> String {
+fn onenote_payload_name(index: usize, kind: OneNotePayloadKind) -> String {
     format!("onenote-file-data-{}.{}", index + 1, kind.extension())
 }

@@ -1,7 +1,7 @@
-use super::*;
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
+use super::*;
 use crate::control_flow::*;
 use crate::decoder::decode_known_instruction;
 use crate::environment::*;

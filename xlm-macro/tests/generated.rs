@@ -1,7 +1,7 @@
-use std::fs;
+use std::env::var;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::thread;
+use std::{fs, thread};
 
 use docu_core::excel::{DefinedNameValue, Value};
 use docu_core::report::escape_report_text;
@@ -584,7 +584,7 @@ where
 }
 
 fn test_jobs() -> usize {
-    std::env::var("DOCU_TEST_JOBS")
+    var("DOCU_TEST_JOBS")
         .ok()
         .and_then(|value| value.parse::<usize>().ok())
         .filter(|value| *value > 0)

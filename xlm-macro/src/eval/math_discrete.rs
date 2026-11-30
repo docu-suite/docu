@@ -1,10 +1,9 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::display_utils::{format_number, wrap_str_literal};
 use super::result_utils::{excel_num_error, excel_value_error, partial_text_result};
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     // ROMAN supports several simplified forms in Excel. The classic form is

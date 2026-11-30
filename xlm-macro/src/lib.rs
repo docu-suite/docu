@@ -1,3 +1,5 @@
+//! Workbook loading, formula evaluation and emulation of Excel 4.0 macros.
+
 mod analysis;
 mod analysis_model;
 mod config;

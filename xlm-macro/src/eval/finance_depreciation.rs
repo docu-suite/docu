@@ -1,13 +1,12 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::date_time_serial::{excel_serial_date, yearfrac_value};
 use super::display_utils::format_number;
 use super::result_utils::{
     excel_div_zero_error, excel_num_error, number_result, partial_text_result,
 };
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     // Excel documents AMORDEGRC as depreciation with a rate-dependent

@@ -11,20 +11,28 @@ pub(super) fn error_literal(code: u8) -> Result<&'static str> {
     })
 }
 
-pub(super) fn xlsb_column_index(raw: u16) -> u16 {
-    raw & 0x3FFF
+// [MS-XLS] cell references store relative flags in the packed coordinate word.
+const COLUMN_RELATIVE: u16 = 1 << 14;
+const ROW_RELATIVE: u16 = 1 << 15;
+const BIFF8_COLUMN_INDEX_MASK: u16 = 0x00FF;
+const BIFF8_RESERVED_COLUMN_BITS: u16 = 0x3F00;
+
+pub(super) fn pre_biff8_row_index(packed_row: u16) -> u16 {
+    packed_row & !(COLUMN_RELATIVE | ROW_RELATIVE)
 }
 
-pub(super) fn push_pre_biff8_3d_ref(row_zero: u16, col: u16, target: &mut String) {
-    // MS-XLS pre-BIFF8 `PtgRef3d` stores the column as a byte and the
-    // absolute/relative flags in the high bits of the row word, matching the
-    // non-3D `PtgRef` shape.
-    let row = (row_zero & 0x3FFF) + 1;
-    if row_zero & 0x4000 == 0 {
+pub(super) fn xlsb_column_index(raw: u16) -> u16 {
+    // [MS-XLSB] ColRelShort stores a 14-bit column followed by the relative flags.
+    raw & !(COLUMN_RELATIVE | ROW_RELATIVE)
+}
+
+pub(super) fn push_pre_biff8_ref(packed_row: u16, col: u16, target: &mut String) {
+    let row = pre_biff8_row_index(packed_row) + 1;
+    if packed_row & COLUMN_RELATIVE == 0 {
         target.push('$');
     }
     push_column(col as u32, target);
-    if row_zero & 0x8000 == 0 {
+    if packed_row & ROW_RELATIVE == 0 {
         target.push('$');
     }
     write!(target, "{row}").expect("write to String");
@@ -42,23 +50,23 @@ pub(super) fn biff8_column_index(raw: u16) -> u16 {
     // sha256: b43ea331810b72cc4857e6580b18c6d24bc4c7206db76f2cd58b456659cf7af7
     // sha256: d23cf713d89381ee4250028aa694d97cf05f3469f86e3eedd365e56808d1bc5f
     // sha256: e23f9f55e10f3f31a2e76a12b174b6741a2fa1f51cf23dbd69cf169d92c56ed5
-    if raw & 0x3F00 != 0 {
+    if raw & BIFF8_RESERVED_COLUMN_BITS != 0 {
         log::warn!(
             "anomaly: BIFF parse: ignoring reserved bits in BIFF8 column reference {raw:#06X}"
         );
     }
-    raw & 0x00FF
+    raw & BIFF8_COLUMN_INDEX_MASK
 }
 
 pub(super) fn push_biff8_ref(row_zero: u32, raw_col: u16, target: &mut String) {
     // MS-XLS `ColRelU`: bit 14 marks column-relative display, bit 15 marks
     // row-relative display; the coordinates themselves are still absolute for
     // PtgRef/PtgArea. PtgRefN is the offset-encoded token family.
-    if raw_col & 0x4000 == 0 {
+    if raw_col & COLUMN_RELATIVE == 0 {
         target.push('$');
     }
     push_column(biff8_column_index(raw_col) as u32, target);
-    if raw_col & 0x8000 == 0 {
+    if raw_col & ROW_RELATIVE == 0 {
         target.push('$');
     }
     write!(target, "{}", row_zero + 1).expect("write to String");

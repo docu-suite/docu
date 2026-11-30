@@ -1,6 +1,11 @@
+#[path = "../cli_support.rs"]
+mod cli_support;
+
 use std::path::PathBuf;
+use std::process::ExitCode;
 
 use clap::Parser;
+use cli_support::CliResult;
 use docu_core::report::render_document_summary;
 
 #[derive(Debug, Parser)]
@@ -13,15 +18,12 @@ struct Args {
     file: PathBuf,
 }
 
-fn main() {
+fn main() -> ExitCode {
     let args = Args::parse();
-    if let Err(error) = run(&args) {
-        eprintln!("Error: {error}");
-        std::process::exit(1);
-    }
+    cli_support::finish(run(&args))
 }
 
-fn run(args: &Args) -> Result<(), Box<dyn std::error::Error>> {
+fn run(args: &Args) -> CliResult<()> {
     let summary = docu_core::analyze_document(&args.file)?;
     print!(
         "{}",

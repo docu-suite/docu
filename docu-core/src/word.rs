@@ -4,6 +4,7 @@ use std::path::Path;
 
 use encoding_rs::WINDOWS_1252;
 
+use crate::cfb::CFB_SIGNATURE;
 use crate::detect::{DocuCoreError, Result};
 
 #[derive(Clone, Debug, Default)]
@@ -27,8 +28,9 @@ pub fn extract_word_document_text(path: &Path) -> Result<WordDocumentText> {
 }
 
 pub fn extract_word_document_text_bytes(raw: &[u8]) -> Result<WordDocumentText> {
-    // [MS-CFB] 2.2 Compound File Header signature used by binary `.doc`.
-    if !raw.starts_with(&[0xD0, 0xCF, 0x11, 0xE0]) {
+    // Probe only the prefix so a damaged header still reaches the CFB reader for diagnosis.
+    const WORD_CFB_PROBE_BYTES: usize = 4;
+    if !raw.starts_with(&CFB_SIGNATURE[..WORD_CFB_PROBE_BYTES]) {
         return Ok(WordDocumentText::default());
     }
 

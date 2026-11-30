@@ -1,3 +1,5 @@
+use vba_macro::{HostActionValue, Lexer};
+
 mod results;
 use docu_win_rt::{WindowsCall, WindowsStatus};
 use results::CallResults;
@@ -206,7 +208,7 @@ impl PcodeTraceAdapter {
                             Op::SetStringExpression { name, expression } => {
                                 if let Some(value) = results.take_value(expression) {
                                     match value {
-                                        Some(vba_macro::HostActionValue::Bytes(bytes)) => {
+                                        Some(HostActionValue::Bytes(bytes)) => {
                                             op.kind = Op::SetBytes {
                                                 name: name.clone(),
                                                 bytes,
@@ -318,7 +320,7 @@ impl PcodeTraceAdapter {
             // of the pending name needs its invalidation before that setup.
             let reads_pending = match &operation.kind {
                 PcodeRuntimeOperationKind::SetStringExpression { expression, .. } => {
-                    vba_macro::Lexer::new(expression).any(|token| {
+                    Lexer::new(expression).any(|token| {
                         matches!(token.kind,
                         vba_macro::TokenKind::Identifier(id) if id.eq_ignore_ascii_case(name))
                     })

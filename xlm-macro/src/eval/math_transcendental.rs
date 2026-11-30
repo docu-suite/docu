@@ -1,12 +1,13 @@
-use docu_core::excel::{CellRef, Value};
+use std::f64::consts::PI;
 
-use crate::parser::Expr;
+use docu_core::excel::{CellRef, Value};
 
 use super::display_utils::format_number;
 use super::result_utils::{
     excel_div_zero_error, excel_num_error, number_result, partial_text_result,
 };
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn radians_handler(
@@ -77,7 +78,7 @@ impl Interpreter {
             Ok(value) => value,
             Err(result) => return result,
         };
-        let result = (number * std::f64::consts::PI).sqrt();
+        let result = (number * PI).sqrt();
         if !result.is_finite() {
             return excel_num_error();
         }

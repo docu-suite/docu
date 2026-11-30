@@ -1,11 +1,10 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::display_utils::wrap_str_literal;
 use super::result_utils::{excel_value_error, partial_text_result};
 use super::text_format::{excel_proper_case, excel_trim_spaces, substitute_instance};
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn trim_handler(

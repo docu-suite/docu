@@ -2,9 +2,9 @@ use std::collections::{BTreeSet, VecDeque};
 
 use docu_core::excel::format_cell_ref;
 use docu_core::report::escape_report_text;
+use docu_core::vba::{VbaExtractionOptions, extract_vba_projects_bytes_with_options};
 use vba_macro::{EmulationOptions, emulate};
-use xlm_macro::DiagnosticFlag;
-use xlm_macro::EvalStatus;
+use xlm_macro::{DiagnosticFlag, EvalStatus};
 
 use crate::embedded_runtime::embedded_package_bytes;
 use crate::emul_model::DocumentEmulationOptions;
@@ -21,13 +21,14 @@ use crate::xlm_bridge::{
     next_xlm_record_is_same_vba_bridge, xlm_record_matches_windows_call, xlm_run_vba_target,
 };
 use crate::xlm_runtime::{XlmRuntimeOptions, analyze_xlm_sources, supports_xlm_runtime};
+use crate::{DocuError, DocuResult};
 
 pub(crate) fn emulate_xlm(
     output: &mut Trace,
     runtime: &DocumentRuntime,
     options: &DocumentEmulationOptions,
     doc_label: &str,
-) -> Result<bool, Box<dyn std::error::Error>> {
+) -> DocuResult<bool> {
     let summary = runtime.summary();
     if !supports_xlm_runtime(summary) {
         return Ok(false);
@@ -54,7 +55,10 @@ pub(crate) fn emulate_xlm(
         Ok(analysis) => analysis,
         Err(error) => {
             if options.strict {
-                return Err(format!("strict XLM workbook load failed: {error}").into());
+                return Err(DocuError::strict_failure(
+                    "strict XLM workbook load failed",
+                    error,
+                ));
             }
             output.push_document_event_at(
                 doc_label,
@@ -70,7 +74,9 @@ pub(crate) fn emulate_xlm(
             .diagnostics()
             .has_flag(DiagnosticFlag::SemanticViolation)
     {
-        return Err("XLM strict semantics stopped on a semantic violation".into());
+        return Err(DocuError::Strict(
+            "XLM strict semantics stopped on a semantic violation".into(),
+        ));
     }
     let entry = analysis
         .entry_point()
@@ -155,11 +161,11 @@ fn emulate_vba_entrypoint(
     doc_label: &str,
     module_name: &str,
     procedure: &str,
-) -> Result<(), Box<dyn std::error::Error>> {
-    let projects = docu_core::vba::extract_vba_projects_bytes_with_options(
+) -> DocuResult<()> {
+    let projects = extract_vba_projects_bytes_with_options(
         runtime.file_name(),
         runtime.raw(),
-        &docu_core::vba::VbaExtractionOptions {
+        &VbaExtractionOptions {
             project_codepage_hint: runtime.summary().metadata.codepage,
         },
     )?;

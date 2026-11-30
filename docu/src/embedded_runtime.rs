@@ -1,9 +1,14 @@
+use std::collections::BTreeMap;
+
+use docu_core::cfb::{analyze_cfb, embedded_cfb_payload};
+use docu_core::ole::parse_ole_object;
 use docu_core::ooxml::{
     is_embedded_document_part, parse_content_types, read_ooxml_package_entries,
 };
+use docu_core::rtf::{analyze_rtf_bytes, extract_objdata};
 use docu_core::{DocumentSummary, ooxml};
-use std::collections::BTreeMap;
 
+use crate::DocuResult;
 use crate::document_input::{effective_document, emulation_analysis_options};
 use crate::passwords::password_for_bytes;
 use crate::runtime::DocumentRuntime;
@@ -21,14 +26,7 @@ pub(crate) struct EmbeddedEmulationOptions<'a> {
 }
 
 pub(crate) fn embedded_package_bytes(raw: &[u8]) -> Option<Vec<u8>> {
-    docu_core::cfb::analyze_cfb(raw)
-        .and_then(|analysis| analysis.embedded_package.map(|package| package.data))
-}
-
-pub(crate) fn embedded_cfb_payload(bytes: &[u8]) -> Option<(usize, &[u8])> {
-    const CFB_MAGIC: &[u8] = &[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
-    let offset = find_subslice(bytes, CFB_MAGIC)?;
-    Some((offset, &bytes[offset..]))
+    analyze_cfb(raw).and_then(|analysis| analysis.embedded_package.map(|package| package.data))
 }
 
 pub(crate) fn has_emulatable_surface(summary: &DocumentSummary) -> bool {
@@ -45,16 +43,16 @@ pub(crate) fn emulate_embedded_documents<F>(
     options: EmbeddedEmulationOptions<'_>,
     depth: usize,
     macro_emulator: &mut F,
-) -> Result<(), Box<dyn std::error::Error>>
+) -> DocuResult<()>
 where
-    F: FnMut(&mut Trace, &DocumentRuntime, &str) -> Result<(), Box<dyn std::error::Error>>,
+    F: FnMut(&mut Trace, &DocumentRuntime, &str) -> DocuResult<()>,
 {
     if depth >= options.max_depth {
         return Ok(());
     }
-    if docu_core::rtf::analyze_rtf_bytes(raw).is_some() {
-        for object in docu_core::rtf::extract_objdata(raw) {
-            let parsed_ole = docu_core::ole::parse_ole_object(&object.bytes);
+    if analyze_rtf_bytes(raw).is_some() {
+        for object in extract_objdata(raw) {
+            let parsed_ole = parse_ole_object(&object.bytes);
             let payload = parsed_ole
                 .as_ref()
                 .map(|ole| ole.data.as_slice())
@@ -72,7 +70,7 @@ where
             )?;
         }
     }
-    if raw.starts_with(b"PK") {
+    if raw.starts_with(ooxml::ZIP_RECORD_PREFIX) {
         let ooxml_entries = read_ooxml_package_entries(raw)?;
         let content_types = ooxml_entries
             .entry_text(ooxml::CONTENT_TYPES_PART)
@@ -101,9 +99,9 @@ fn emulate_embedded_document_payload<F>(
     options: EmbeddedEmulationOptions<'_>,
     depth: usize,
     macro_emulator: &mut F,
-) -> Result<(), Box<dyn std::error::Error>>
+) -> DocuResult<()>
 where
-    F: FnMut(&mut Trace, &DocumentRuntime, &str) -> Result<(), Box<dyn std::error::Error>>,
+    F: FnMut(&mut Trace, &DocumentRuntime, &str) -> DocuResult<()>,
 {
     let analysis_options = emulation_analysis_options(options.strict);
     let Ok(summary) = docu_core::analyze_document_bytes_with_options(name, raw, &analysis_options)
@@ -120,7 +118,7 @@ where
     let effective = effective_document(name, raw, &summary, &analysis_options, password)?;
     let runtime = DocumentRuntime::from_bytes_with_summary_and_options(
         &effective.file_name,
-        &effective.raw,
+        effective.raw,
         effective.summary,
         &analysis_options,
         password,
@@ -158,15 +156,6 @@ where
     }
     output.append(child_trace);
     Ok(())
-}
-
-fn find_subslice(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    if needle.is_empty() || haystack.len() < needle.len() {
-        return None;
-    }
-    haystack
-        .windows(needle.len())
-        .position(|window| window == needle)
 }
 
 #[cfg(test)]

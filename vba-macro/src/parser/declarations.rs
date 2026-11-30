@@ -1,14 +1,13 @@
-use crate::ast::{
-    DeclarationKind, Declarator, DeclareKind, OptionKind, Parameter, ParameterMode, ProcedureKind,
-    Statement, StatementKind, Visibility,
-};
-use crate::expr::parse_expression;
-
 use super::{
     ProcedureStart, find_keyword_top_level, is_identifier, is_line_number, matching_open_paren,
     split_keyword_top_level, split_top_level, split_top_level_once, starts_with_keyword,
     strip_keyword, take_parenthesized, take_string_literal,
 };
+use crate::ast::{
+    DeclarationKind, Declarator, DeclareKind, OptionKind, Parameter, ParameterMode, ProcedureKind,
+    Statement, StatementKind, Visibility,
+};
+use crate::expr::parse_expression;
 
 pub(super) fn parse_attribute(line: &str) -> Option<(String, String)> {
     let rest = strip_keyword(line, "Attribute")?;

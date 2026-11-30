@@ -1,5 +1,8 @@
 use docu_core::report::escape_report_text;
-use docu_core::vba::{VbaModuleKind, VbaProjectEntryKind, VbaProjectReference};
+use docu_core::vba::{
+    VbaExtractionOptions, VbaModule, VbaModuleKind, VbaPcodeInspection, VbaProjectEntryKind,
+    VbaProjectReference, extract_vba_projects_bytes_with_options,
+};
 use serde::Serialize;
 
 use crate::file_info_hash::sha256_hex;
@@ -7,6 +10,7 @@ use crate::file_info_model::FileInfoRenderOptions;
 use crate::pcode_bridge::{decode_module_pcode, name_map_for_pcode, pcode_decode_warnings};
 use crate::pcode_stomping::compare_source_with_pcode;
 use crate::vba_project::vba_project_source_text;
+use crate::{DocuError, DocuResult};
 
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct VbaProjectStructure {
@@ -130,11 +134,11 @@ pub(crate) fn build_vba_structure(
     codepage_hint: Option<u16>,
     render_options: FileInfoRenderOptions,
     strict: bool,
-) -> Result<Vec<VbaProjectStructure>, Box<dyn std::error::Error>> {
-    let projects = docu_core::vba::extract_vba_projects_bytes_with_options(
+) -> DocuResult<Vec<VbaProjectStructure>> {
+    let projects = extract_vba_projects_bytes_with_options(
         file_name,
         raw,
-        &docu_core::vba::VbaExtractionOptions {
+        &VbaExtractionOptions {
             project_codepage_hint: codepage_hint,
         },
     )?;
@@ -172,7 +176,7 @@ pub(crate) fn build_vba_structure(
                         warnings: module.warnings.clone(),
                     })
                 })
-                .collect::<Result<Vec<_>, Box<dyn std::error::Error>>>()?;
+                .collect::<DocuResult<Vec<_>>>()?;
             let possible_vba_stomping = modules.iter().any(|module| {
                 module.pcode.as_ref().is_some_and(|pcode| {
                     pcode
@@ -244,20 +248,20 @@ pub(crate) fn build_vba_structure(
 }
 
 fn build_vba_pcode_structure(
-    module: &docu_core::vba::VbaModule,
-    pcode: &docu_core::vba::VbaPcodeInspection,
+    module: &VbaModule,
+    pcode: &VbaPcodeInspection,
     codepage: Option<u16>,
     source_text: &str,
     render_options: FileInfoRenderOptions,
     strict: bool,
-) -> Result<VbaPcodeStructure, Box<dyn std::error::Error>> {
+) -> DocuResult<VbaPcodeStructure> {
     let mut warnings = pcode.warnings.clone();
     let source_comparison = match decode_module_pcode(module, pcode, codepage) {
         Ok(decoded) => {
             if strict {
-                decoded
-                    .validate_decoding()
-                    .map_err(|error| format!("strict VBA P-code decoding failed: {error}"))?;
+                decoded.validate_decoding().map_err(|error| {
+                    DocuError::strict_failure("strict VBA P-code decoding failed", error)
+                })?;
             }
             warnings.extend(pcode_decode_warnings(&decoded));
             let comparison = compare_vba_source_with_pcode(&decoded, pcode, source_text);
@@ -265,11 +269,13 @@ fn build_vba_pcode_structure(
         }
         Err(error) => {
             if strict {
-                return Err(format!(
-                    "strict VBA P-code decoding failed in module {}: {error}",
-                    module.name
-                )
-                .into());
+                return Err(DocuError::strict_failure(
+                    format!(
+                        "strict VBA P-code decoding failed in module {}",
+                        module.name
+                    ),
+                    error,
+                ));
             }
             warnings.push(format!("p-code decoding failed: {error}"));
             None
@@ -297,7 +303,7 @@ fn build_vba_pcode_structure(
 
 fn compare_vba_source_with_pcode(
     decoded: &vba_pcode::PcodeModule,
-    pcode: &docu_core::vba::VbaPcodeInspection,
+    pcode: &VbaPcodeInspection,
     source_text: &str,
 ) -> VbaPcodeSourceComparisonStructure {
     let name_map = name_map_for_pcode(pcode);

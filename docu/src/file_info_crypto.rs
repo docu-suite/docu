@@ -1,5 +1,4 @@
-use docu_core::crypto::decrypt_ooxml_package;
-use docu_core::crypto::{OfficePasswordVerifier, PptPasswordVerifier};
+use docu_core::crypto::{OfficePasswordVerifier, PptPasswordVerifier, decrypt_ooxml_package};
 use docu_core::{AnalysisOptions, ContainerKind, DocumentFormat, DocumentSummary};
 use serde::Serialize;
 
@@ -9,6 +8,7 @@ use crate::file_info_model::{
     EncryptionStructure, FileInfoRenderOptions, PowerPointDecryptionStructure,
 };
 use crate::file_info_structure::FileStructure;
+use crate::{DocuError, DocuResult};
 
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct DecryptedPackageStructure {
@@ -39,7 +39,7 @@ pub(crate) fn build_powerpoint_decryption_structure(
     raw: &[u8],
     summary: &DocumentSummary,
     password: Option<&str>,
-) -> Result<Option<PowerPointDecryptionStructure>, Box<dyn std::error::Error>> {
+) -> DocuResult<Option<PowerPointDecryptionStructure>> {
     if summary.format != DocumentFormat::Ppt || !summary.encrypted {
         return Ok(None);
     }
@@ -70,7 +70,7 @@ pub(crate) fn build_decrypted_package_structure<BuildFile>(
     password: Option<&str>,
     render_options: FileInfoRenderOptions,
     mut build_file: BuildFile,
-) -> Result<Option<DecryptedPackageStructure>, Box<dyn std::error::Error>>
+) -> DocuResult<Option<DecryptedPackageStructure>>
 where
     BuildFile: FnMut(
         &str,
@@ -80,7 +80,7 @@ where
         &AnalysisOptions,
         Option<&str>,
         FileInfoRenderOptions,
-    ) -> Result<FileStructure, Box<dyn std::error::Error>>,
+    ) -> DocuResult<FileStructure>,
 {
     if depth >= max_depth || summary.container != ContainerKind::OoxmlEncryptedPackage {
         return Ok(None);
@@ -110,9 +110,10 @@ where
             }))
         }
         Ok(None) => Ok(None),
-        Err(error) if options.strict => {
-            Err(format!("strict encrypted OOXML structure decrypt failed: {error}").into())
-        }
+        Err(error) if options.strict => Err(DocuError::strict_failure(
+            "strict encrypted OOXML structure decrypt failed",
+            error,
+        )),
         Err(_) => Ok(None),
     }
 }

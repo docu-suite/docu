@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 
 use sha2::{Digest, Sha256};
 
+use crate::array_state::PcodeRuntimeArray;
 use crate::model::{PcodeLiftedExpr, PcodeUnaryOp};
 use crate::name_map::PcodeNameMap;
 use crate::rendering::{escape_text, render_scalar_number};
@@ -19,7 +20,7 @@ impl PcodeRuntimeScalar {
     }
 }
 
-pub(crate) fn pcode_array_bytes(array: &crate::array_state::PcodeRuntimeArray) -> Option<Vec<u8>> {
+pub(crate) fn pcode_array_bytes(array: &PcodeRuntimeArray) -> Option<Vec<u8>> {
     let values = array.known_values()?;
     values
         .iter()

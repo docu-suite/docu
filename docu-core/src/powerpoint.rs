@@ -2,10 +2,10 @@ use std::io::{Cursor, Read};
 
 use encoding_rs::WINDOWS_1252;
 
+use crate::cfb::looks_like_cfb;
 use crate::{DocuCoreError, Result};
 
 const CFB_POWERPOINT_DOCUMENT_STREAM: &str = "/PowerPoint Document";
-const CFB_MAGIC: &[u8] = &[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
 const PPT_RECORD_HEADER_LEN: usize = 8;
 const PPT_RECORD_VER_CONTAINER: u16 = 0x000F;
 const PPT_RECORD_TYPE_TEXT_CHARS_ATOM: u16 = 0x0FA0;
@@ -13,7 +13,7 @@ const PPT_RECORD_TYPE_TEXT_BYTES_ATOM: u16 = 0x0FA8;
 const MAX_PPT_RECORD_DEPTH: usize = 32;
 
 pub fn extract_powerpoint_document_text_bytes(raw: &[u8]) -> Result<Option<String>> {
-    if !raw.starts_with(CFB_MAGIC) {
+    if !looks_like_cfb(raw) {
         // [MS-PPT] 2.1 stores binary PowerPoint presentations in a CFB
         // container. OOXML PowerPoint packages are ZIP/OPC documents and are
         // handled by the package analyzer, not this binary stream extractor.

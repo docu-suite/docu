@@ -1,18 +1,18 @@
 use std::fs::File;
 use std::io::{Cursor, Read, Seek};
+use std::iter::repeat_n;
 use std::path::Path;
-
-use crate::biff::{
-    RECORD_BOF_BIFF5_OR_8 as RECORD_BOF, RECORD_BOUND_SHEET8, RECORD_FILE_LOCK, RECORD_FILE_PASS,
-    RECORD_INTERFACE_HDR, RECORD_RRD_HEAD, RECORD_RRD_INFO, RECORD_USR_EXCL,
-    has_biff_workbook_stream, is_biff_bof_record, looks_like_biff_workbook_stream,
-    looks_like_raw_biff_workbook, read_biff_workbook_stream,
-};
-use crate::detect::{DocuCoreError, Result};
 
 use super::common::{hex_bytes, read_u16_at, take_array};
 use super::rc4::{Rc4CryptoApiInfo, Rc4Info, parse_cryptoapi_encryption_payload};
 use super::xor::{XorObfuscationInfo, decrypt_xor_data};
+use crate::biff::{
+    RECORD_BOF_BIFF5_OR_8 as RECORD_BOF, RECORD_BOUND_SHEET8, RECORD_FILE_LOCK, RECORD_FILE_PASS,
+    RECORD_INTERFACE_HDR, RECORD_RRD_HEAD, RECORD_RRD_INFO, RECORD_SHEET_HDR, RECORD_USR_EXCL,
+    has_biff_workbook_stream, is_biff_bof_record, looks_like_biff_workbook_stream,
+    looks_like_raw_biff_workbook, read_biff_workbook_stream,
+};
+use crate::detect::{DocuCoreError, Result};
 
 // [MS-OFFCRYPTO] Binary Document RC4 derives a new key every 1024 bytes.
 const XLS_RC4_BLOCK_SIZE: usize = 1024;
@@ -186,13 +186,13 @@ fn decrypt_xor_workbook_stream(
 
         // BIFF4W restarts the XOR position at the SHEETHDR record, not at a BIFF8 sheet offset.
         // https://www.openoffice.org/sc/excelfileformat.pdf sections 4.19.1, 10.1.1.
-        if biff4_workbook && record_type == crate::biff::RECORD_SHEET_HDR {
+        if biff4_workbook && record_type == RECORD_SHEET_HDR {
             section_start = position;
         }
 
         if record_type == RECORD_FILE_PASS {
             decrypted.extend_from_slice(&[0, 0, stream[position + 2], stream[position + 3]]);
-            decrypted.extend(std::iter::repeat_n(0, record_len));
+            decrypted.extend(repeat_n(0, record_len));
         } else {
             decrypted.extend_from_slice(&stream[position..data_start]);
             if record_len == 0 || is_xor_plain_record(record_type) {

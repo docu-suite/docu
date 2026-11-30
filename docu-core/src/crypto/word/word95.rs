@@ -1,8 +1,7 @@
-use crate::detect::{DocuCoreError, Result};
-
 use super::super::common::{read_u16_at, read_u32_at};
 use super::super::xor::{XOR_PAD_ARRAY, create_xor_key_method1_bytes};
 use super::{create_password_verifier_method2_bytes, word_xor_password_byte_strings};
+use crate::detect::{DocuCoreError, Result};
 
 pub(super) fn decrypt(word: &[u8], password: &str) -> Result<Vec<u8>> {
     if read_u16_at(word, 0)? != 0xA5DC || read_u16_at(word, 2)? != 0x0068 {

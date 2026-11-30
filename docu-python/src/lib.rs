@@ -1,3 +1,9 @@
+//! Python bindings for document analysis and isolated macro emulation.
+
+use std::fmt::Display;
+
+use docu::DocuError;
+use docu_core::DocuCoreError;
 use pyo3::exceptions::{PyException, PyValueError};
 use pyo3::prelude::*;
 use serde::Serialize;
@@ -11,22 +17,23 @@ pyo3::create_exception!(_native, AnalysisError, PyException);
 pyo3::create_exception!(_native, UnsupportedFormatError, AnalysisError);
 pyo3::create_exception!(_native, InvalidPasswordError, AnalysisError);
 
-fn error(e: impl std::fmt::Display) -> PyErr {
+fn error(e: impl Display) -> PyErr {
     AnalysisError::new_err(e.to_string())
 }
 
-fn core_error(e: docu_core::DocuCoreError) -> PyErr {
+fn core_error(e: DocuCoreError) -> PyErr {
     match e {
-        docu_core::DocuCoreError::Io(e) => e.into(),
-        docu_core::DocuCoreError::Unsupported(s) => UnsupportedFormatError::new_err(s),
+        DocuCoreError::Io(e) => e.into(),
+        DocuCoreError::Unsupported(s) => UnsupportedFormatError::new_err(s),
         other => error(other),
     }
 }
 
-fn suite_error(e: Box<dyn std::error::Error>) -> PyErr {
-    match e.downcast::<docu_core::DocuCoreError>() {
-        Ok(e) => core_error(*e),
-        Err(e) => error(e),
+fn suite_error(e: DocuError) -> PyErr {
+    match e {
+        DocuError::Document(source) => core_error(source),
+        DocuError::Io(source) => source.into(),
+        other => error(other),
     }
 }
 

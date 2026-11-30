@@ -1,3 +1,6 @@
+use std::io::{Read, Seek};
+
+use docu_core::excel::SheetType;
 use docu_core::ooxml::{
     parse_spreadsheet_workbook_metadata, read_content_types_part, read_relationships_part,
     read_spreadsheet_shared_strings_part, read_zip_text, relationship_part_for_source,
@@ -5,20 +8,17 @@ use docu_core::ooxml::{
 };
 use zip::ZipArchive;
 
-use crate::error::{Result, XlmError};
-use docu_core::excel::SheetType;
-
-use crate::model::Workbook;
-
 use super::defined_names::parse_spreadsheet_defined_names;
 use super::ooxml_sheet::load_spreadsheet_sheet;
+use crate::error::{Result, XlmError};
+use crate::model::Workbook;
 
 pub(super) fn load_xlsm_bytes(name: &str, raw: &[u8]) -> Result<Workbook> {
     let mut archive = zip_archive_from_bytes(raw)?;
     load_xlsm_archive(&mut archive, name.to_string())
 }
 
-fn load_xlsm_archive<R: std::io::Read + std::io::Seek>(
+fn load_xlsm_archive<R: Read + Seek>(
     archive: &mut ZipArchive<R>,
     workbook_name: String,
 ) -> Result<Workbook> {

@@ -9,6 +9,7 @@ use crate::host_api::{
 use crate::input::{PcodeOwnedProcedureContext, PcodeOwnedProcedureParameter};
 use crate::model::{PcodeDeclarationContext, PcodeNativeBinding};
 use crate::name_map::PcodeNameMap;
+
 mod excel97;
 
 impl PcodeDeclarationContext {
@@ -76,7 +77,7 @@ impl PcodeDeclarationContext {
         }
         let lib_id = read_u16_at(
             &self.declaration_table,
-            usize::from(decl_offset).checked_add(2)?,
+            (decl_offset as usize).checked_add(2)?,
             big_endian,
         )?;
         let module = resolved_identifier_name(lib_id, names)?;
@@ -292,8 +293,8 @@ impl PcodeDeclarationContext {
         // declaration-table layout. Keep this as bounded metadata recovery: a
         // candidate export is accepted only when nearby declaration bytes,
         // resolved library id, and decoded argument-list arity all agree.
-        let search_start = usize::from(decl_offset).saturating_sub(128);
-        let search_end = usize::from(decl_offset)
+        let search_start = (decl_offset as usize).saturating_sub(128);
+        let search_end = (decl_offset as usize)
             .checked_add(160)
             .unwrap_or(self.declaration_table.len())
             .min(self.declaration_table.len());
@@ -306,7 +307,7 @@ impl PcodeDeclarationContext {
             (
                 !pcode_known_native_module_matches(module, text),
                 pcode_known_native_arg_count(text) != Some(arg_count),
-                offset.abs_diff(usize::from(decl_offset)),
+                offset.abs_diff(decl_offset as usize),
             )
         });
         candidates
@@ -384,17 +385,14 @@ impl PcodeDeclarationContext {
         big_endian: bool,
         is_64bit: bool,
     ) -> Option<String> {
-        let offset = usize::from(type_ref);
+        let offset = type_ref as usize;
         if let Some(type_name) = self.variable_type_name(offset, names, big_endian, is_64bit) {
             return Some(type_name);
         }
         // The type reference stores the descriptor offset at +2; a scalar descriptor
         // stores its type ID at +4. Leave unrecognized descriptors unresolved.
-        let descriptor_offset = usize::from(read_u16_at(
-            &self.indirect_table,
-            offset.checked_add(2)?,
-            big_endian,
-        )?);
+        let descriptor_offset =
+            read_u16_at(&self.indirect_table, offset.checked_add(2)?, big_endian)? as usize;
         let marker = read_u32_at(&self.indirect_table, descriptor_offset, big_endian)?;
         if marker != 1 {
             return None;
@@ -437,7 +435,7 @@ impl PcodeDeclarationContext {
         // 32-bit projects.
         // sha256: e64763d05790dfd592318d1739bca32689518848077cc072b3bc59fd5e2636b4
         let row_width = if is_64bit { 5 } else { 10 };
-        let object_offset = usize::from(object_ref >> 2).checked_mul(row_width)?;
+        let object_offset = ((object_ref >> 2) as usize).checked_mul(row_width)?;
         if object_offset.checked_add(8)? > self.object_table.len() {
             return None;
         }
@@ -482,7 +480,7 @@ impl PcodeDeclarationContext {
         names: &PcodeNameMap,
         big_endian: bool,
     ) -> Vec<String> {
-        let object_ref = usize::from(object_ref);
+        let object_ref = object_ref as usize;
         let Some(search_end) = object_ref.checked_add(20) else {
             return Vec::new();
         };

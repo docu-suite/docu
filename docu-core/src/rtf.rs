@@ -11,6 +11,8 @@
 //! - [MS-OXRTFCP]: Rich Text Format (RTF) Compression Algorithm
 //!   <https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxrtfcp/>
 
+use std::str::from_utf8;
+
 use serde::Serialize;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize)]
@@ -463,7 +465,7 @@ fn parse_rtf_escaped_char(bytes: &[u8], start: usize) -> Option<(char, usize)> {
         b'}' => Some(('}', start + 2)),
         b'\'' => {
             let hex = bytes.get(start + 2..start + 4)?;
-            let text = std::str::from_utf8(hex).ok()?;
+            let text = from_utf8(hex).ok()?;
             let value = u8::from_str_radix(text, 16).ok()?;
             Some((value as char, start + 4))
         }

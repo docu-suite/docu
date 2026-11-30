@@ -1,10 +1,10 @@
 use std::collections::BTreeMap;
-mod slots;
-pub use slots::{HostActionCheckpoint, HostActionLocals, HostActionValue};
-use slots::{HostActionValue as SlotValue, SlotAddress, slot_key};
 
+mod slots;
 use docu_win_rt::{WindowsCall, WindowsRuntime, WindowsValue};
 use sha2::{Digest, Sha256};
+pub use slots::{HostActionCheckpoint, HostActionLocals, HostActionValue};
+use slots::{HostActionValue as SlotValue, SlotAddress, slot_key};
 
 const BYTE_LITERAL_PREVIEW_LIMIT: usize = 4096;
 

@@ -1,3 +1,8 @@
+//! Load binary workbook and sheet records from the parts named by OPC relationships.
+//! [MS-XLSB] defines the binary record layouts.
+//!
+//! [MS-XLSB]: https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xlsb/
+
 use std::collections::HashMap;
 use std::io::{Read, Seek};
 
@@ -8,22 +13,17 @@ use docu_core::ooxml::{
     zip_archive_from_bytes,
 };
 use docu_core::xlsb::{
-    BRT_EXTERN_SHEET, BRT_NAME, XlsbMissingRelationship, XlsbRecordIter, XlsbSheetPathKind,
-    parse_xlsb_defined_name, parse_xlsb_extern_sheet_refs, parse_xlsb_workbook_metadata,
-    read_xlsb_shared_strings_part, read_xlsb_styles_part, resolve_xlsb_bundle_sheets,
+    BRT_EXTERN_SHEET, BRT_NAME, XlsbBundleSheet, XlsbMissingRelationship, XlsbRecordIter,
+    XlsbSheetPathKind, parse_xlsb_defined_name, parse_xlsb_extern_sheet_refs,
+    parse_xlsb_workbook_metadata, read_xlsb_shared_strings_part, read_xlsb_styles_part,
+    resolve_xlsb_bundle_sheets,
 };
 use zip::ZipArchive;
-
-// `.xlsb` uses the OOXML package/relationship structure with binary workbook
-// parts. Record identifiers and payload layouts below follow [MS-XLSB]:
-// https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xlsb/
-// The XML relationship plumbing follows the OPC conventions used by OOXML parts.
-
-use crate::error::{Result, XlmError};
 
 use super::formula_xlsb::parse_xlsb_formula;
 use super::staging::{StagedBinarySheet, StagedBinaryWorkbook};
 use super::xlsb_sheet::read_sheet;
+use crate::error::{Result, XlmError};
 
 pub(super) fn load_bytes(name: &str, raw: &[u8]) -> Result<StagedBinaryWorkbook> {
     let mut zip = zip_archive_from_bytes(raw)?;
@@ -118,7 +118,7 @@ fn read_workbook<R: Read + Seek>(
 }
 
 fn resolve_workbook_sheets(
-    sheets: Vec<docu_core::xlsb::XlsbBundleSheet>,
+    sheets: Vec<XlsbBundleSheet>,
     relationships: &[OoxmlRelationship],
 ) -> Result<Vec<WorkbookSheet>> {
     resolve_xlsb_bundle_sheets(

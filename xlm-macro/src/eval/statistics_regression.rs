@@ -1,13 +1,12 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::{Expr, ExprKind};
-
 use super::display_utils::format_number;
 use super::matrix::numeric_matrix_result;
 use super::result_utils::{
     excel_div_zero_error, excel_na_error, excel_num_error, number_result, partial_text_result,
 };
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::{Expr, ExprKind};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum PairedStat {

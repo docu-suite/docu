@@ -1,8 +1,10 @@
+use docu_core::mime::{MimePart, analyze_internet_message};
 use docu_core::{AnalysisOptions, DocumentFormat, DocumentSummary};
 use serde::Serialize;
 
 use crate::file_info_model::FileInfoRenderOptions;
 use crate::file_info_structure::FileStructure;
+use crate::{DocuError, DocuResult};
 
 const MIME_FALLBACK_PART_NAME: &str = "mime-part.bin";
 
@@ -55,7 +57,7 @@ pub(crate) fn build_internet_message_structure<F>(
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
     mut analyze_embedded_file: F,
-) -> Result<Option<InternetMessageStructure>, Box<dyn std::error::Error>>
+) -> DocuResult<Option<InternetMessageStructure>>
 where
     F: FnMut(
         &str,
@@ -63,14 +65,16 @@ where
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<Option<Box<FileStructure>>, Box<dyn std::error::Error>>,
+    ) -> DocuResult<Option<Box<FileStructure>>>,
 {
     if summary.format != DocumentFormat::InternetMessage {
         return Ok(None);
     }
-    let Some(message) = docu_core::mime::analyze_internet_message(raw) else {
+    let Some(message) = analyze_internet_message(raw) else {
         if options.strict {
-            return Err("strict Internet message parse failed".into());
+            return Err(DocuError::Strict(
+                "strict Internet message parse failed".into(),
+            ));
         }
         return Ok(None);
     };
@@ -94,13 +98,13 @@ where
 }
 
 fn mime_part_structure_from_core<F>(
-    part: docu_core::mime::MimePart,
+    part: MimePart,
     depth: usize,
     max_depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
     analyze_embedded_file: &mut F,
-) -> Result<MimePartStructure, Box<dyn std::error::Error>>
+) -> DocuResult<MimePartStructure>
 where
     F: FnMut(
         &str,
@@ -108,7 +112,7 @@ where
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<Option<Box<FileStructure>>, Box<dyn std::error::Error>>,
+    ) -> DocuResult<Option<Box<FileStructure>>>,
 {
     let file = if depth < max_depth {
         part.decoded_data

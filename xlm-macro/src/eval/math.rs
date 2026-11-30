@@ -1,12 +1,10 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::{Expr, ParsedCellRef};
-
-use super::coercion;
 use super::display_utils::format_number;
 use super::reference_utils::expand_range;
 use super::result_utils::{number_result, partial_text_result};
-use super::{EvalResult, EvalStatus, Interpreter, binder};
+use super::{EvalResult, EvalStatus, Interpreter, binder, coercion};
+use crate::parser::{Expr, ParsedCellRef};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum SumSquaresKind {

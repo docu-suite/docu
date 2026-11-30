@@ -1,12 +1,11 @@
 use docu_core::excel::{CellRef, RangeRef, Value, column_to_index, index_to_column};
 
-use crate::parser::{Expr, ParsedCellRef};
-
 use super::criteria::{lookup_matches, lookup_order_matches};
 use super::display_utils::{format_number, unwrap_str_literal};
 use super::reference_utils::expand_range;
 use super::result_utils::{excel_value_error, partial_text_result};
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::{Expr, ParsedCellRef};
 
 impl Interpreter {
     pub(super) fn match_handler(

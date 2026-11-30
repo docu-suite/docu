@@ -7,6 +7,7 @@ use xlm_macro::{EvalStatus, Interpreter, Workbook, parse_formula};
 use crate::trace_model::{
     InlineXlmBridge, Trace, TraceContext, TraceDetail, TraceRecord, TraceStatus,
 };
+use crate::{DocuError, DocuResult};
 
 pub(crate) struct InlineXlmEvaluation {
     pub(crate) status: EvalStatus,
@@ -68,7 +69,7 @@ pub(crate) fn push_inline_xlm_record(
     formula: &str,
     inline_xlm: &mut InlineXlmEvaluator,
     strict: bool,
-) -> Result<(), Box<dyn std::error::Error>> {
+) -> DocuResult<()> {
     let formula = formula.trim_start_matches('=');
     let (status, text, fallback) = match inline_xlm.evaluate_formula(formula) {
         Some(evaluation) => (TraceStatus::from(evaluation.status), evaluation.text, false),
@@ -92,9 +93,9 @@ pub(crate) fn push_inline_xlm_record(
     );
     if fallback {
         if strict {
-            return Err(
+            return Err(DocuError::Strict(
                 "strict inline XLM fallback rendering used for ExecuteExcel4Macro formula".into(),
-            );
+            ));
         }
         output.push(TraceRecord::new(
             TraceContext::xlm_inline(),
@@ -176,7 +177,7 @@ fn parse_trace_quoted_string(input: &str) -> Option<(String, &str)> {
                         let (_, high) = chars.next()?;
                         let (_, low) = chars.next()?;
                         let value = hex_value(high)? * 16 + hex_value(low)?;
-                        output.push(char::from(value));
+                        output.push(value as char);
                     }
                     'u' => {
                         let (_, open) = chars.next()?;

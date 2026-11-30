@@ -581,6 +581,11 @@ fn read_f64(data: &[u8]) -> f64 {
 
 #[cfg(test)]
 mod tests {
+    use std::io::{Cursor, Write};
+
+    use zip::write::SimpleFileOptions;
+    use zip::{ZipArchive, ZipWriter};
+
     use super::{
         BRT_BUNDLE_SH, BRT_CELL_RK, BRT_FMLA_NUM, BRT_SST_ITEM, BRT_WB_PROP, BRT_XF,
         XlsbBundleSheet, XlsbMissingRelationship, XlsbRecordIter, classify_xlsb_sheet_path,
@@ -594,9 +599,6 @@ mod tests {
     use crate::excel::{CellFormat, SheetType};
     use crate::ooxml::{build_zip_path_cache, parse_relationships, relationship_part_for_source};
     use crate::xlsb::XlsbSheetPathKind;
-    use std::io::{Cursor, Write};
-    use zip::write::SimpleFileOptions;
-    use zip::{ZipArchive, ZipWriter};
 
     #[test]
     fn iterates_variable_length_xlsb_records() {

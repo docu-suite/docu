@@ -1,7 +1,6 @@
+use super::{Parser, code_without_comment, split_top_level_once, strip_keyword};
 use crate::ast::{FormControl, FormProperty};
 use crate::diagnostic::Diagnostic;
-
-use super::{Parser, code_without_comment, split_top_level_once, strip_keyword};
 
 impl Parser {
     pub(super) fn parse_form_designer(&mut self) -> Option<(usize, Option<String>, FormControl)> {

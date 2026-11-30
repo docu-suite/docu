@@ -1,9 +1,8 @@
 use md5::Md5;
 use sha1::{Digest, Sha1};
 
-use crate::detect::{DocuCoreError, Result};
-
 use super::common::{read_u32_at, take_array};
+use crate::detect::{DocuCoreError, Result};
 
 pub(super) fn parse_cryptoapi_encryption_payload(
     data: &[u8],

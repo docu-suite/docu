@@ -2,14 +2,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::time::Duration;
 
+use docu_core::excel::CellRef;
+
 use crate::analysis_model::{AnalysisResult, AnalyzeOptions};
 use crate::error::Result;
-
 use crate::eval::{EvalStatus, Interpreter};
 use crate::model::Workbook;
 use crate::parser::{Expr, ExprKind, parse_formula};
 use crate::workbook::{LoadOptions, load_workbook, load_workbook_bytes};
-use docu_core::excel::CellRef;
 
 pub fn analyze_file(
     path: &Path,

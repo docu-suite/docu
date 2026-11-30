@@ -2,8 +2,9 @@ use std::collections::BTreeMap;
 
 use docu_core::AnalysisOptions;
 use docu_core::ooxml::{
-    OoxmlPackageEntries, OoxmlPartKind, OoxmlRelationship as CoreOoxmlRelationship,
-    OoxmlRelationshipKind, is_embedded_document_part, parse_content_types,
+    CONTENT_TYPES_PART, OoxmlPackageEntries, OoxmlPartKind,
+    OoxmlRelationship as CoreOoxmlRelationship, OoxmlRelationshipKind, classify_part,
+    is_embedded_document_part, parse_content_types, parse_relationships,
     read_ooxml_package_entries,
 };
 use serde::Serialize;
@@ -11,6 +12,7 @@ use serde::Serialize;
 use crate::file_info_hash::sha256_hex;
 use crate::file_info_model::{FileInfoRenderOptions, is_false};
 use crate::file_info_structure::FileStructure;
+use crate::{DocuError, DocuResult};
 
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct StructureRelationship {
@@ -72,20 +74,19 @@ impl StructureRelationship {
 pub(crate) fn collect_ooxml_relationships_from_entries(
     entries: &OoxmlPackageEntries,
     options: &AnalysisOptions,
-) -> Result<BTreeMap<String, Vec<StructureRelationship>>, Box<dyn std::error::Error>> {
+) -> DocuResult<BTreeMap<String, Vec<StructureRelationship>>> {
     let mut relationships = BTreeMap::<String, Vec<StructureRelationship>>::new();
     for entry in &entries.entries {
         if !entry.name.ends_with(".rels") {
             continue;
         }
         let text = String::from_utf8_lossy(&entry.bytes);
-        for relationship in docu_core::ooxml::parse_relationships(&entry.name, &text) {
+        for relationship in parse_relationships(&entry.name, &text) {
             if options.strict && !relationship.kind.is_known() {
-                return Err(format!(
+                return Err(DocuError::Strict(format!(
                     "strict OOXML relationship type unknown: {} {} {}",
                     entry.name, relationship.id, relationship.relationship_type
-                )
-                .into());
+                )));
             }
             let relationship = StructureRelationship::from_core(relationship);
             relationships
@@ -106,7 +107,7 @@ pub(crate) fn build_ooxml_struct<AnalyzeEmbedded>(
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
     mut analyze_embedded_file: AnalyzeEmbedded,
-) -> Result<(Vec<StructureRelationship>, Vec<StructEntry>), Box<dyn std::error::Error>>
+) -> DocuResult<(Vec<StructureRelationship>, Vec<StructEntry>)>
 where
     AnalyzeEmbedded: FnMut(
         &str,
@@ -114,11 +115,11 @@ where
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<Option<Box<FileStructure>>, Box<dyn std::error::Error>>,
+    ) -> DocuResult<Option<Box<FileStructure>>>,
 {
     let ooxml_entries = read_ooxml_package_entries(raw)?;
     let content_types = ooxml_entries
-        .entry_text(docu_core::ooxml::CONTENT_TYPES_PART)
+        .entry_text(CONTENT_TYPES_PART)
         .map(|text| parse_content_types(&text))
         .unwrap_or_default();
     let mut relationships_by_source =
@@ -129,13 +130,12 @@ where
         let name = entry.name.clone();
         let bytes = entry.bytes.clone();
         let content_type = content_types.for_part(&name).map(str::to_string);
-        let part_kind = docu_core::ooxml::classify_part(&name, content_types.for_part(&name));
+        let part_kind = classify_part(&name, content_types.for_part(&name));
         if options.strict && part_kind == OoxmlPartKind::Unknown && content_type.is_some() {
-            return Err(format!(
+            return Err(DocuError::Strict(format!(
                 "strict OOXML part kind unknown: {name} ({})",
                 content_type.as_deref().unwrap_or("no content type")
-            )
-            .into());
+            )));
         }
         let file = if is_embedded_document_part(&name, &content_types) {
             let embedded_name = name.rsplit('/').next().unwrap_or(&name);
@@ -214,10 +214,10 @@ mod tests {
     use zip::ZipWriter;
     use zip::write::SimpleFileOptions;
 
+    use super::{build_ooxml_struct, collect_ooxml_relationships_from_entries};
+    use crate::DocuResult;
     use crate::file_info_model::FileInfoRenderOptions;
     use crate::file_info_structure::FileStructure;
-
-    use super::{build_ooxml_struct, collect_ooxml_relationships_from_entries};
 
     fn zip_package(entries: &[(&str, &str)]) -> Vec<u8> {
         let mut raw = Cursor::new(Vec::new());
@@ -239,7 +239,7 @@ mod tests {
         _depth: usize,
         _options: &AnalysisOptions,
         _render_options: FileInfoRenderOptions,
-    ) -> Result<Option<Box<FileStructure>>, Box<dyn std::error::Error>> {
+    ) -> DocuResult<Option<Box<FileStructure>>> {
         Ok(None)
     }
 

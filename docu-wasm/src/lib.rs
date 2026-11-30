@@ -1,5 +1,6 @@
 //! Small, filesystem-free browser boundary over the same summary API as `docu`.
 
+use docu_core::report::render_document_summary;
 use docu_core::{AnalysisOptions, analyze_document_bytes_with_options};
 use serde::Serialize;
 
@@ -24,7 +25,7 @@ pub fn analyze_report(file_name: &str, bytes: &[u8], strict: bool) -> Result<Str
         output: String,
     }
     let summary = analyze(file_name, bytes, strict)?;
-    let output = docu_core::report::render_document_summary(file_name, &summary);
+    let output = render_document_summary(file_name, &summary);
     serde_json::to_string(&Report { summary, output }).map_err(|error| error.to_string())
 }
 

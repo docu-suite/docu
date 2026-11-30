@@ -1,9 +1,8 @@
 use docu_core::excel::{CellRef, RangeRef, Value, column_to_index, index_to_column};
 
-use crate::parser::{Expr, ParsedCellRef};
-
 use super::reference_utils::expand_range;
 use super::{EvalStatus, Interpreter, binder, coercion};
+use crate::parser::{Expr, ParsedCellRef};
 
 impl Interpreter {
     pub(super) fn eval_bound_numeric_vector_args(

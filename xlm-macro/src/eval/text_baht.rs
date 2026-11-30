@@ -1,10 +1,9 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::display_utils::wrap_str_literal;
 use super::result_utils::excel_num_error;
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     // BAHTTEXT is a documented worksheet text function that renders a number

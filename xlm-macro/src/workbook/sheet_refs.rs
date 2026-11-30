@@ -1,3 +1,5 @@
+use std::cmp::Reverse;
+
 pub(super) fn quote_references_requiring_quotes(formula: &str, sheet_names: &[String]) -> String {
     quote_matching_sheet_references(formula, sheet_names, needs_sheet_quotes)
 }
@@ -16,7 +18,7 @@ fn quote_matching_sheet_references(
         .iter()
         .filter(|name| should_quote(name))
         .collect::<Vec<_>>();
-    ordered_names.sort_by_key(|name| std::cmp::Reverse(name.len()));
+    ordered_names.sort_by_key(|name| Reverse(name.len()));
 
     for sheet_name in ordered_names {
         let needle = format!("{sheet_name}!");

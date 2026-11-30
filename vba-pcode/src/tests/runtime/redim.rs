@@ -443,7 +443,7 @@ fn redim_large_bounds_store_only_known_elements() {
         unreachable!()
     };
     stack_operands[1] = PcodeLiftedExpr::Integer {
-        value: i64::from(i32::MAX),
+        value: i32::MAX as i64,
     };
     module.process_redim(&resize, &mut state, &names());
     let array = state.array_states.get_mut(&ARRAY).unwrap();

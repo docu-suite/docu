@@ -1,10 +1,9 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::display_utils::wrap_str_literal;
 use super::result_utils::{excel_value_error, partial_text_result};
 use super::{EvalResult, EvalStatus, Interpreter, binder, format_number};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn replace_handler(

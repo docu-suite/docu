@@ -1,12 +1,11 @@
+use docu_core::excel::CellRef;
+
 use super::complex_value::{
     ComplexValue, complex_power, complex_suffixes_compatible, complex_text_result,
 };
-use docu_core::excel::CellRef;
-
-use crate::parser::Expr;
-
 use super::result_utils::{excel_num_error, excel_value_error, partial_text_result};
 use super::{EvalResult, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn impower_handler(

@@ -2,8 +2,6 @@ use std::fmt::Write;
 
 use docu_core::biff::decode_biff_utf16_units as decode_utf16_units;
 
-use crate::error::{Result, XlmError};
-
 use super::formula_functions::parse_function_call;
 use super::formula_refs::sheet_by_index;
 use super::formula_stack::{insert_at_stack_head, parse_xlsb_attr, push_binary_operator};
@@ -11,6 +9,7 @@ use super::formula_support::{
     ensure, error_literal, push_column, push_formula_string_literal, read_f64, read_u16, read_u32,
     stack_error, unsupported_etpg, xlsb_column_index,
 };
+use crate::error::{Result, XlmError};
 
 pub(super) fn parse_xlsb_formula(
     rgce: &[u8],
@@ -23,7 +22,7 @@ pub(super) fn parse_xlsb_formula(
     parse_xlsb_tokens(rgce, sheets, names)
 }
 
-// MS-XLSB 2.5.97 binary formula tokens.
+// [MS-XLSB] 2.5.98.16 (Ptg) defines the token opcodes and their operand layouts.
 fn parse_xlsb_tokens(
     mut rgce: &[u8],
     sheets: &[String],

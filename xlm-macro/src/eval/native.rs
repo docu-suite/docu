@@ -3,17 +3,15 @@ use docu_win_rt::{
     WindowsOutcome, WindowsRenderedArgument, WindowsStatus, WindowsValue, WindowsWarningKind,
 };
 
-use crate::parser::{Expr, ExprKind};
-
 use super::byte_string::{
     display_call_arg, excel_bytes_from_result, format_bytes_literal, format_call_text,
 };
-use super::coercion;
 use super::display_utils::{format_number, wrap_str_literal};
 use super::native_signature::NativePrototype;
 use super::result_utils::partial_text_result;
 use super::types::{DiagnosticFlag, EvalResult, EvalStatus, RegisteredFunction};
-use super::{Interpreter, binder};
+use super::{Interpreter, binder, coercion};
+use crate::parser::{Expr, ExprKind};
 
 impl Interpreter {
     pub(super) fn virtual_alloc_handler(

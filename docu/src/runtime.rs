@@ -7,6 +7,7 @@ use docu_core::{AnalysisOptions, DocumentSummary};
 use vba_macro::HostData;
 use vba_pcode::PcodeHostData;
 
+use crate::DocuResult;
 use crate::macro_host_data::{build_pcode_host_data, build_vba_host_data};
 use crate::runtime_content::collect_document_runtime_content;
 
@@ -21,7 +22,7 @@ pub struct DocumentRuntime {
 }
 
 impl DocumentRuntime {
-    pub fn from_path(path: &Path) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn from_path(path: &Path) -> DocuResult<Self> {
         let raw = fs::read(path)?;
         let file_name = path
             .file_name()
@@ -30,7 +31,7 @@ impl DocumentRuntime {
         Self::from_bytes(file_name, &raw)
     }
 
-    pub fn from_bytes(file_name: &str, raw: &[u8]) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn from_bytes(file_name: &str, raw: &[u8]) -> DocuResult<Self> {
         Self::from_bytes_with_options(file_name, raw, &AnalysisOptions::default())
     }
 
@@ -38,22 +39,23 @@ impl DocumentRuntime {
         file_name: &str,
         raw: &[u8],
         options: &AnalysisOptions,
-    ) -> Result<Self, Box<dyn std::error::Error>> {
+    ) -> DocuResult<Self> {
         let summary = docu_core::analyze_document_bytes_with_options(file_name, raw, options)?;
         Self::from_bytes_with_summary_and_options(file_name, raw, summary, options, None)
     }
 
     pub(crate) fn from_bytes_with_summary_and_options(
         file_name: &str,
-        raw: &[u8],
+        raw: impl Into<Vec<u8>>,
         summary: DocumentSummary,
         options: &AnalysisOptions,
         password: Option<&str>,
-    ) -> Result<Self, Box<dyn std::error::Error>> {
-        let content = collect_document_runtime_content(raw, &summary, options, password)?;
+    ) -> DocuResult<Self> {
+        let raw = raw.into();
+        let content = collect_document_runtime_content(&raw, &summary, options, password)?;
         Ok(Self {
             file_name: file_name.to_string(),
-            raw: raw.to_vec(),
+            raw,
             summary,
             worksheet_cells: content.worksheet_cells,
             document_text: content.document_text,
@@ -100,8 +102,9 @@ impl DocumentRuntime {
 
 #[cfg(test)]
 mod tests {
-    use docu_core::vba::VbaProject;
-    use docu_core::vba::{VbaFormControlValue, VbaFormPropertyValue};
+    use std::error::Error as _;
+
+    use docu_core::vba::{VbaFormControlValue, VbaFormPropertyValue, VbaProject};
     use docu_core::{
         AnalysisOptions, ContainerKind, DdeIndicator, DocumentFormat, DocumentMetadata,
         DocumentSignals, DocumentSummary, OfficeFamily, UnsupportedFeature,
@@ -109,6 +112,7 @@ mod tests {
     use vba_pcode::PcodeHostData;
 
     use super::DocumentRuntime;
+    use crate::DocuError;
 
     fn excel_summary_with_macro_signals(
         vba_project: bool,
@@ -161,10 +165,12 @@ mod tests {
             &AnalysisOptions { strict: true },
             None,
         )
-        .unwrap_err()
-        .to_string();
+        .unwrap_err();
 
-        assert!(error.contains("strict workbook cell extraction failed"));
+        assert!(
+            matches!(&error, DocuError::StrictFailure { context, .. } if context == "strict workbook cell extraction failed")
+        );
+        assert!(error.source().is_some());
     }
 
     #[test]

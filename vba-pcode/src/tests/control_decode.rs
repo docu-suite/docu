@@ -1,4 +1,5 @@
 use super::*;
+use crate::lifter::lift_line;
 
 #[test]
 fn vba5_func_defn_consumes_a_dword_and_respects_line_bounds() {
@@ -410,7 +411,7 @@ fn extended_variable_definition_consumes_trailing_word_and_keeps_initializer() {
         }
     ));
     assert!(decode_known_instruction(&bytes[..7], Some(1252), false, Some(7), false).is_none());
-    let line = crate::lifter::lift_line(
+    let line = lift_line(
         &test_pcode_line(46, vec![PcodeInstructionKind::LitHI2 { value: 1 }, kind]),
         Some(7),
     );

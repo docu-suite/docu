@@ -1,19 +1,22 @@
+use std::io::{Cursor, Read, Seek, Write};
+
+use crate::cfb::read_to_end_with_limit;
 use crate::detect::{DocuCoreError, Result};
 
-pub(super) fn read_cfb_stream<R: std::io::Read + std::io::Seek>(
+// Per-stream memory budget for decrypting Office documents, not a CFB format limit.
+const MAX_ENCRYPTED_STREAM_MIB: usize = 128;
+const MAX_ENCRYPTED_STREAM_BYTES: usize = MAX_ENCRYPTED_STREAM_MIB * 1024 * 1024;
+
+pub(super) fn read_cfb_stream<R: Read + Seek>(
     input: &mut cfb::CompoundFile<R>,
     path: &str,
 ) -> Result<Vec<u8>> {
-    use std::io::Read;
     let mut bytes = Vec::new();
-    input
-        .open_stream(path)?
-        .take(128 * 1024 * 1024 + 1)
-        .read_to_end(&mut bytes)?;
-    if bytes.len() > 128 * 1024 * 1024 {
-        return Err(DocuCoreError::InvalidInput(
-            "encrypted Office stream exceeds 128 MiB limit".into(),
-        ));
+    let mut stream = input.open_stream(path)?;
+    if read_to_end_with_limit(&mut stream, MAX_ENCRYPTED_STREAM_BYTES, &mut bytes)? {
+        return Err(DocuCoreError::InvalidInput(format!(
+            "encrypted Office stream exceeds {MAX_ENCRYPTED_STREAM_MIB} MiB limit"
+        )));
     }
     Ok(bytes)
 }
@@ -23,7 +26,6 @@ pub(super) fn replace_cfb_streams(
     changes: Vec<(String, Vec<u8>)>,
     removed: &[&str],
 ) -> Result<Vec<u8>> {
-    use std::io::{Cursor, Write};
     let mut output = cfb::CompoundFile::open(Cursor::new(raw.to_vec()))?;
     for (path, bytes) in changes {
         output.create_stream(path)?.write_all(&bytes)?;
@@ -35,14 +37,6 @@ pub(super) fn replace_cfb_streams(
     }
     output.flush()?;
     Ok(output.into_inner().into_inner())
-}
-
-pub(super) fn looks_like_cfb(raw: &[u8]) -> bool {
-    raw.starts_with(&[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1])
-}
-
-pub(super) fn looks_like_zip(raw: &[u8]) -> bool {
-    raw.starts_with(&[0x50, 0x4B, 0x03, 0x04])
 }
 
 pub(super) fn take_array<const N: usize>(

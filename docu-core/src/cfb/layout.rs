@@ -1,5 +1,14 @@
 //! Physical directory slots and allocation tables from [MS-CFB] sections 2.3 and 2.6.
-use super::*;
+
+use std::io::Cursor;
+
+use serde::Serialize;
+
+use super::{
+    DirectoryRecord, MAX_CFB_STORED_STREAM_BYTES, cfb_header, cfb_sector_count, looks_like_cfb,
+    read_cfb_chain, read_cfb_fat, read_cfb_minifat, read_to_end_with_limit, read_u32_le,
+    strict_cfb_preflight_error,
+};
 use crate::{DocuCoreError, Result};
 
 #[derive(Debug, Serialize)]
@@ -43,28 +52,34 @@ pub fn inspect_layout(raw: &[u8]) -> Result<CfbLayout> {
     if stream.is_empty() {
         return Err(invalid());
     }
-    let mut directory: Vec<_> = stream
-        .chunks_exact(128)
+    let mut directory: Vec<_> = DirectoryRecord::iter(&stream)
         .enumerate()
-        .map(|(id, e)| CfbDirectorySlot {
+        .map(|(id, record)| CfbDirectorySlot {
             id,
-            name: read_cfb_directory_name(e),
-            object_type: e[66],
+            name: record.name(),
+            object_type: record.object_type(),
             reachable: false,
-            left: read_u32_le(e, 68).unwrap(),
-            right: read_u32_le(e, 72).unwrap(),
-            child: read_u32_le(e, 76).unwrap(),
-            clsid: parse_directory_clsid(&e[80..96]),
-            created_filetime: read_u64_le(e, 100).unwrap(),
-            modified_filetime: read_u64_le(e, 108).unwrap(),
-            start_sector: read_u32_le(e, 116).unwrap(),
-            stream_size: if h.major_version == 3 {
-                u64::from(read_u32_le(e, 120).unwrap())
-            } else {
-                read_u64_le(e, 120).unwrap()
-            },
+            left: record.left(),
+            right: record.right(),
+            child: record.child(),
+            clsid: record.clsid(),
+            created_filetime: record.created_filetime(),
+            modified_filetime: record.modified_filetime(),
+            start_sector: record.start_sector(),
+            stream_size: record.stream_size(h.major_version),
         })
         .collect();
+    mark_reachable_entries(&mut directory);
+    Ok(CfbLayout {
+        major_version: h.major_version,
+        sector_size: h.sector_size,
+        fat,
+        mini_fat,
+        directory,
+    })
+}
+
+fn mark_reachable_entries(directory: &mut [CfbDirectorySlot]) {
     if let Some(root) = directory.first_mut().filter(|r| r.object_type == 5) {
         root.reachable = true;
         let mut pending = vec![root.child];
@@ -82,13 +97,6 @@ pub fn inspect_layout(raw: &[u8]) -> Result<CfbLayout> {
             }
         }
     }
-    Ok(CfbLayout {
-        major_version: h.major_version,
-        sector_size: h.sector_size,
-        fat,
-        mini_fat,
-        directory,
-    })
 }
 
 /// Read a reachable stream by path. Do not allocate the size claimed by an unchecked entry.
@@ -117,8 +125,9 @@ pub fn read_named_stream(raw: &[u8], path: &str) -> Result<Vec<u8>> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use std::io::Write;
+
+    use super::*;
 
     #[test]
     fn layout_preserves_physical_slots_and_distinguishes_orphans() {

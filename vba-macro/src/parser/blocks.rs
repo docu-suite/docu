@@ -1,9 +1,8 @@
-use crate::ast::{CaseClause, Statement};
-use crate::diagnostic::Diagnostic;
-
 use super::Parser;
 use super::control::{parse_case_header, parse_else_if_header, parse_pp_else_if_header};
 use super::text::{LogicalLine, code_without_comment, starts_with_keyword, strip_first_word};
+use crate::ast::{CaseClause, Statement};
+use crate::diagnostic::Diagnostic;
 
 #[derive(Clone, Debug)]
 pub(super) enum BlockEnd {

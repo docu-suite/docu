@@ -1,14 +1,5 @@
 use std::fmt::Write;
 
-// BIFF and XLSB formulas are Reverse Polish Notation token streams. Token
-// opcodes and operand payloads are described in:
-// - [MS-XLS] 2.5.198, Ptg token records
-// - [MS-XLSB] 2.5.97, binary formula tokens
-// Specification landing pages:
-// - https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xls/
-// - https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xlsb/
-
-use crate::error::{Result, XlmError};
 use docu_core::biff::{BiffTextEncoding as Encoding, BiffVersion, parse_biff_cell_parsed_formula};
 
 use super::formula_biff_recovery::{is_biff_ref_token, pre_biff8_namex_padding_recovery};
@@ -17,9 +8,10 @@ use super::formula_refs::{ExternalName, Xti, external_name_by_xti, sheet_by_inde
 use super::formula_stack::{insert_at_stack_head, parse_biff_attr, push_binary_operator};
 use super::formula_support::{
     biff8_column_index, ensure, error_literal, parse_biff_array_constant_payload,
-    parse_biff_ptg_str_payload, push_biff8_ref, push_column, push_formula_string_literal,
-    push_pre_biff8_3d_ref, read_f64, read_u16, read_u32, stack_error,
+    parse_biff_ptg_str_payload, pre_biff8_row_index, push_biff8_ref, push_column,
+    push_formula_string_literal, push_pre_biff8_ref, read_f64, read_u16, read_u32, stack_error,
 };
+use crate::error::{Result, XlmError};
 
 pub(super) fn parse_biff_cell_formula(
     rgce_with_len: &[u8],
@@ -81,7 +73,7 @@ fn parse_biff_tokens(
                 formula.push_str(sheet);
                 formula.push('!');
                 if biff.is_pre_biff8() {
-                    push_pre_biff8_3d_ref(row, col, &mut formula);
+                    push_pre_biff8_ref(row, col, &mut formula);
                 } else {
                     push_biff8_ref(row as u32, col, &mut formula);
                 }
@@ -90,8 +82,8 @@ fn parse_biff_tokens(
                 let (sheet, row_first, row_last, col_first, col_last) = if biff.is_pre_biff8() {
                     ensure(rgce, 20, "PtgArea3d")?;
                     let sheet_idx = read_u16(&rgce[10..12]) as usize;
-                    let row_first = read_u16(&rgce[14..16]) as u32 & 0x3FFF;
-                    let row_last = read_u16(&rgce[16..18]) as u32 & 0x3FFF;
+                    let row_first = pre_biff8_row_index(read_u16(&rgce[14..16])) as u32;
+                    let row_last = pre_biff8_row_index(read_u16(&rgce[16..18])) as u32;
                     let col_first = rgce[18] as u32;
                     let col_last = rgce[19] as u32;
                     rgce = &rgce[20..];
@@ -264,23 +256,13 @@ fn parse_biff_tokens(
                 stack.push(formula.len());
                 if biff.is_pre_biff8() {
                     ensure(rgce, 3, "PtgRef")?;
-                    let rw_raw = read_u16(rgce);
-                    let row = (rw_raw & 0x3FFF) + 1;
-                    let col = rgce[2];
-                    if rw_raw & 0x4000 == 0 {
-                        formula.push('$');
-                    }
-                    push_column(col as u32, &mut formula);
-                    if rw_raw & 0x8000 == 0 {
-                        formula.push('$');
-                    }
-                    write!(&mut formula, "{row}").expect("write to String");
+                    push_pre_biff8_ref(read_u16(rgce), rgce[2] as u16, &mut formula);
                     rgce = &rgce[3..];
                 } else {
                     ensure(rgce, 4, "PtgRef")?;
-                    let row = read_u16(rgce) + 1;
+                    let row = read_u16(rgce) as u32;
                     let col = read_u16(&rgce[2..4]);
-                    push_biff8_ref(row as u32 - 1, col, &mut formula);
+                    push_biff8_ref(row, col, &mut formula);
                     rgce = &rgce[4..];
                 }
             }
@@ -288,8 +270,8 @@ fn parse_biff_tokens(
                 stack.push(formula.len());
                 if biff.is_pre_biff8() {
                     ensure(rgce, 6, "PtgArea")?;
-                    let row_first = (read_u16(&rgce[0..2]) & 0x3FFF) as u32 + 1;
-                    let row_last = (read_u16(&rgce[2..4]) & 0x3FFF) as u32 + 1;
+                    let row_first = pre_biff8_row_index(read_u16(&rgce[0..2])) as u32 + 1;
+                    let row_last = pre_biff8_row_index(read_u16(&rgce[2..4])) as u32 + 1;
                     let col_first = rgce[4] as u32;
                     let col_last = rgce[5] as u32;
                     formula.push('$');
@@ -383,8 +365,9 @@ fn parse_biff_tokens(
 
 #[cfg(test)]
 mod tests {
-    use super::{BiffVersion, parse_biff_cell_formula};
     use docu_core::biff::BiffTextEncoding as Encoding;
+
+    use super::{BiffVersion, parse_biff_cell_formula};
 
     #[test]
     fn biff8_3d_area_uses_xti_sheet_mapping() {
@@ -752,6 +735,23 @@ mod tests {
         .unwrap();
 
         assert_eq!(parsed, "User($BG$16,1)");
+    }
+
+    #[test]
+    fn biff8_cell_reference_can_address_the_last_row() {
+        // PtgRef to column A, zero-based row 65535.
+        let formula = [5, 0, 0x24, 0xFF, 0xFF, 0, 0];
+        let parsed = parse_biff_cell_formula(
+            &formula,
+            &[],
+            &[],
+            &[],
+            &[],
+            Encoding::default(),
+            BiffVersion::Biff8,
+        )
+        .unwrap();
+        assert_eq!(parsed, "$A$65536");
     }
 
     #[test]

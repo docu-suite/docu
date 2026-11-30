@@ -1,7 +1,5 @@
 use docu_core::excel::{CellRef, Value, format_cell_ref, parse_cell_addr};
 
-use crate::parser::{Expr, ExprKind};
-
 use super::arguments_reference::BoundReferenceOrValue;
 use super::byte_string::display_text_or_bytes;
 use super::display_utils::wrap_str_literal;
@@ -9,6 +7,7 @@ use super::reference_address::{apply_r1c1_offset, first_selection_ref};
 use super::reference_utils::format_relative_cell_ref;
 use super::result_utils::partial_text_result;
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::{Expr, ExprKind};
 
 impl Interpreter {
     pub(super) fn active_cell_handler(&mut self, current: &CellRef) -> EvalResult {

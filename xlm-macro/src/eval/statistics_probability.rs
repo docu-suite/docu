@@ -1,7 +1,5 @@
 use docu_core::excel::CellRef;
 
-use crate::parser::Expr;
-
 use super::result_utils::{excel_num_error, number_result, partial_text_result};
 use super::statistics_distribution::{
     binomial_probability, f_distribution_right_tail, inverse_f_distribution_right_tail,
@@ -9,6 +7,7 @@ use super::statistics_distribution::{
     log_combination, regularized_beta, regularized_gamma_p, student_t_two_tail,
 };
 use super::{EvalResult, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn betadist_handler(

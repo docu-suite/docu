@@ -1,10 +1,9 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::{Expr, ParsedCellRef};
-
 use super::reference_utils::expand_range;
 use super::result_utils::partial_text_result;
 use super::{EvalResult, EvalStatus, Interpreter, binder, coercion, format_number};
+use crate::parser::{Expr, ParsedCellRef};
 
 impl Interpreter {
     pub(super) fn sum_handler(
@@ -142,7 +141,7 @@ impl Interpreter {
                         .is_some()
                 })
                 .count(),
-            value => usize::from(coercion::coerce_number(value).is_some()),
+            value => coercion::coerce_number(value).is_some() as usize,
         }
     }
 }

@@ -1,11 +1,10 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::{Expr, ExprKind, ParsedCellRef};
-
 use super::byte_string::display_call_arg;
 use super::expr_utils::{function_name_literal, user_call_target_text};
 use super::reference_utils::format_relative_cell_ref;
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::{Expr, ExprKind, ParsedCellRef};
 
 impl Interpreter {
     pub(super) fn side_effect_argument_text(

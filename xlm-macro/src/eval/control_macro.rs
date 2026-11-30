@@ -1,13 +1,12 @@
 use docu_core::excel::{CellRef, DefinedNameValue, Value, format_cell_ref};
 
-use crate::parser::{Expr, parse_formula};
-
 use super::expr_utils::user_call_target_text;
 use super::flow_utils::mark_side_effect_call_stack;
 use super::types::{
     EvalResult, EvalStatus, FunctionCallFrame, MacroCallArgument, PendingSideEffect,
 };
 use super::{Interpreter, binder};
+use crate::parser::{Expr, parse_formula};
 
 impl Interpreter {
     pub(super) fn run_handler(

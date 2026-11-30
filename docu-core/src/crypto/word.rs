@@ -4,11 +4,12 @@ use std::path::Path;
 
 mod word95;
 
-use crate::detect::{DocuCoreError, Result};
-
 use super::common::{hex_bytes, read_u16_at, read_u32_at, take_array};
 use super::rc4::{Rc4CryptoApiInfo, Rc4Info, parse_cryptoapi_encryption_payload};
-use super::xor::{create_password_verifier_method1_bytes, create_xor_key_method1_bytes};
+use super::xor::{
+    MAX_XOR_PASSWORD_BYTES, create_password_verifier_method1_bytes, create_xor_key_method1_bytes,
+};
+use crate::detect::{DocuCoreError, Result};
 
 // [MS-DOC] FibBase fields in the WordDocument stream.
 const WORD_FIB_NFIB_OFFSET: usize = 0x02;
@@ -242,7 +243,7 @@ fn word_xor_password_byte_strings(password: &str) -> Vec<Vec<u8>> {
     let mut candidates = Vec::new();
     let (ansi, _, errors) = encoding_rs::WINDOWS_1252.encode(password);
     if !errors {
-        candidates.push(ansi.iter().copied().take(15).collect());
+        candidates.push(ansi.iter().copied().take(MAX_XOR_PASSWORD_BYTES).collect());
     }
     let utf16_low_or_high: Vec<u8> = password
         .encode_utf16()
@@ -254,7 +255,7 @@ fn word_xor_password_byte_strings(password: &str) -> Vec<Vec<u8>> {
                 low
             }
         })
-        .take(15)
+        .take(MAX_XOR_PASSWORD_BYTES)
         .collect();
     if !candidates.iter().any(|bytes| bytes == &utf16_low_or_high) {
         candidates.push(utf16_low_or_high);

@@ -2,11 +2,10 @@ use std::collections::HashSet;
 
 use docu_core::excel::{CellRef, column_to_index, parse_cell_addr};
 
-use crate::parser::{ExprKind, parse_formula};
-
 use super::Interpreter;
 use super::expr_utils::function_name_literal;
 use super::name_utils::runtime_defined_name_key;
+use crate::parser::{ExprKind, parse_formula};
 
 impl Interpreter {
     pub(super) fn resolve_macro_entry_target(&self, target: &str) -> Option<String> {

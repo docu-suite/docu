@@ -1,11 +1,10 @@
 use docu_core::excel::{CellRef, Value, format_cell_ref};
 
-use crate::parser::{Expr, ExprKind, parse_formula};
-
 use super::expr_utils::{expr_references_name, set_name_label_from_expr};
 use super::result_utils::{excel_value_error, partial_text_result};
 use super::types::BranchFrame;
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::{Expr, ExprKind, parse_formula};
 
 impl Interpreter {
     pub(super) fn end_if_handler(&mut self) -> EvalResult {

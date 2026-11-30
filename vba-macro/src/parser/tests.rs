@@ -1,9 +1,8 @@
+use super::*;
 use crate::ast::{
     DeclarationKind, DeclareKind, FileAccessMode, FileLockMode, FileOpenMode, FileStatementKind,
     ParameterMode, SimpleStatementKind,
 };
-
-use super::*;
 
 #[test]
 fn parses_attributes_options_and_procedures() {

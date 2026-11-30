@@ -1,5 +1,6 @@
 use vba_macro::{TraceRecord as VbaTraceRecord, TraceStatus as VbaTraceStatus};
 
+use crate::DocuResult;
 use crate::inline_xlm::{
     InlineXlmEvaluator, parse_execute_excel4_macro_formula, push_inline_xlm_record,
 };
@@ -12,7 +13,7 @@ pub(crate) fn push_vba_record(
     record: &VbaTraceRecord,
     inline_xlm: &mut InlineXlmEvaluator,
     strict: bool,
-) -> Result<(), Box<dyn std::error::Error>> {
+) -> DocuResult<()> {
     push_vba_record_with_context(
         output,
         TraceContext::vba(&record.module, record.line, record.procedure.clone()),
@@ -27,7 +28,7 @@ pub(crate) fn push_vba_pcode_record(
     record: &VbaTraceRecord,
     inline_xlm: &mut InlineXlmEvaluator,
     strict: bool,
-) -> Result<(), Box<dyn std::error::Error>> {
+) -> DocuResult<()> {
     push_vba_record_with_context(
         output,
         TraceContext::vba_pcode(&record.module, record.line, record.procedure.clone()),
@@ -43,7 +44,7 @@ fn push_vba_record_with_context(
     record: &VbaTraceRecord,
     inline_xlm: &mut InlineXlmEvaluator,
     strict: bool,
-) -> Result<(), Box<dyn std::error::Error>> {
+) -> DocuResult<()> {
     output.push(DocTraceRecord::new(
         context,
         DocTraceStatus::from(record.status),
@@ -62,10 +63,9 @@ fn push_vba_record_with_context(
 mod tests {
     use vba_macro::{TraceRecord as VbaTraceRecord, TraceStatus as VbaTraceStatus};
 
+    use super::{push_vba_pcode_record, push_vba_record};
     use crate::inline_xlm::InlineXlmEvaluator;
     use crate::trace_model::{Trace, TraceContext};
-
-    use super::{push_vba_pcode_record, push_vba_record};
 
     #[test]
     fn push_vba_record_bridges_execute_excel4_macro() {

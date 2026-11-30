@@ -1,7 +1,6 @@
+use super::{split_keyword_top_level, split_top_level, split_top_level_once, strip_keyword};
 use crate::ast::{CaseClause, ForControl, LoopCondition};
 use crate::expr::parse_expression;
-
-use super::{split_keyword_top_level, split_top_level, split_top_level_once, strip_keyword};
 
 pub(super) fn parse_block_if_header(code: &str) -> Option<String> {
     let rest = strip_keyword(code, "If")?.trim();

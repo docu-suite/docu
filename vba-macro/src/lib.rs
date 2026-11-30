@@ -1,3 +1,5 @@
+//! Parsing and deterministic emulation of VBA source modules.
+
 pub mod ast;
 pub mod diagnostic;
 pub mod emulator;

@@ -1,9 +1,12 @@
+//! Recursive document inspection, macro emulation and structured analysis reports.
+
 mod common_schema;
 mod document_input;
 mod embedded_runtime;
 mod emul;
 mod emul_model;
 mod emulation_flow;
+mod error;
 mod file_info_cfb;
 mod file_info_crypto;
 mod file_info_embedded;
@@ -55,6 +58,7 @@ mod xlm_runtime;
 pub use common_schema::COMMON_PROTO;
 pub use emul::{render_document_emulation, render_document_emulation_bytes_output};
 pub use emul_model::{DocumentEmulationOptions, DocumentEmulationOutput, FileInfoOptions};
+pub use error::{DocuError, DocuResult};
 pub use file_info_render::{analyze_file_info_bytes, render_file_info, render_file_info_bytes};
 pub use file_info_schema::FILE_INFO_PROTO;
 pub use file_info_structure::FileInfoSnapshot;

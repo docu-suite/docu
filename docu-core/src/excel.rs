@@ -455,7 +455,7 @@ pub fn convert_twip_to_point(twips: f64) -> f64 {
 }
 
 pub fn format_twips_as_quarter_points(twips: u16) -> String {
-    let quarters = ((u32::from(twips) * 4) + 10) / 20;
+    let quarters = ((twips as u32 * 4) + 10) / 20;
     let whole = quarters / 4;
     let frac = quarters % 4;
     if frac == 0 {
@@ -472,7 +472,7 @@ pub fn format_twips_as_quarter_points(twips: u16) -> String {
 }
 
 pub fn format_twips_as_trimmed_points(twips: u16) -> String {
-    let points = convert_twip_to_point(f64::from(twips));
+    let points = convert_twip_to_point(twips as f64);
     let mut text = format!("{points:.6}");
     while text.contains('.') && text.ends_with('0') {
         text.pop();

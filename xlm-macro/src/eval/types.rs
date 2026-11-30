@@ -1,16 +1,13 @@
 use std::collections::{BTreeSet, HashMap};
 
+use docu_core::excel::{CellRef, FormulaSourcePart, Value};
 use serde::{Deserialize, Serialize};
 
-use docu_core::excel::{CellRef, FormulaSourcePart, Value};
-
-use crate::model::MacroSheetSnapshot;
-use crate::parser::Expr;
-
-use super::binder;
 use super::formula_source::compact_formula_source_parts;
 use super::native_signature::NativePrototype;
-use super::unwrap_str_literal;
+use super::{binder, unwrap_str_literal};
+use crate::model::MacroSheetSnapshot;
+use crate::parser::Expr;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub enum EvalStatus {

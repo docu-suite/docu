@@ -1,11 +1,10 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::date_time_serial::{excel_serial_date, yearfrac_value};
 use super::finance_types::{DiscountSecurityKind, TbillKind};
 use super::result_utils::{excel_num_error, excel_value_error, partial_text_result};
 use super::{EvalResult, EvalStatus, Interpreter, binder, format_number};
+use crate::parser::Expr;
 
 impl Interpreter {
     // Excel documents T-bill functions with actual days between settlement and

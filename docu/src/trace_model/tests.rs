@@ -1,3 +1,4 @@
+use docu_core::{ContainerKind, DocumentFormat};
 use docu_win_rt::{WindowsCall, WindowsStatus};
 
 use super::{Trace, TraceContext, TraceDetail, TraceRecord, TraceStatus};
@@ -45,8 +46,8 @@ fn trace_pushes_document_load_and_warning_details() {
     let mut trace = Trace::document();
     trace.push_document_load_event(
         "opened workbook",
-        docu_core::DocumentFormat::Xls,
-        docu_core::ContainerKind::Cfb,
+        DocumentFormat::Xls,
+        ContainerKind::Cfb,
         Some("Macro1!A1".to_string()),
     );
     trace.push_document_event(TraceStatus::RuntimeWarning, "summary warning: test");

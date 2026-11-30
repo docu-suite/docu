@@ -1,7 +1,12 @@
+#[path = "../cli_support.rs"]
+mod cli_support;
+
 use std::fs;
 use std::path::PathBuf;
+use std::process::ExitCode;
 
 use clap::Parser;
+use cli_support::CliResult;
 use docu::{
     DocumentRuntime, module_output_path, prepare_module_pcode_artifacts,
     runtime_modules_for_project,
@@ -45,15 +50,12 @@ struct Args {
     entrypoints: Vec<String>,
 }
 
-fn main() {
+fn main() -> ExitCode {
     let args = Args::parse();
-    if let Err(error) = run(&args) {
-        eprintln!("Error: {error}");
-        std::process::exit(1);
-    }
+    cli_support::finish(run(&args))
 }
 
-fn run(args: &Args) -> Result<(), Box<dyn std::error::Error>> {
+fn run(args: &Args) -> CliResult<()> {
     let summary = docu_core::analyze_document(&args.file)?;
     let projects = extract_vba_projects_with_options(
         &args.file,
@@ -311,7 +313,7 @@ fn render_project_pcode_trace(
     project_index: usize,
     project: &VbaProject,
     runtime: Option<&DocumentRuntime>,
-) -> Result<String, Box<dyn std::error::Error>> {
+) -> CliResult<String> {
     let mut trace = String::new();
     for module in &project.modules {
         let Some(pcode) = &module.pcode else {
@@ -375,7 +377,7 @@ fn write_module_pcode_artifacts(
     project: &VbaProject,
     module: &VbaModule,
     runtime: Option<&DocumentRuntime>,
-) -> Result<(), Box<dyn std::error::Error>> {
+) -> CliResult<()> {
     let Some(pcode) = &module.pcode else {
         return Ok(());
     };

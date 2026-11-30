@@ -1,7 +1,5 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::display_utils::format_number;
 use super::result_utils::{excel_num_error, number_result, partial_text_result};
 use super::statistics_distribution::{
@@ -9,6 +7,7 @@ use super::statistics_distribution::{
     regularized_gamma_p,
 };
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn erf_handler(

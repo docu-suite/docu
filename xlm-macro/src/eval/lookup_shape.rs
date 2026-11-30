@@ -1,9 +1,8 @@
 use docu_core::excel::{CellRef, Value, column_to_index};
 
-use crate::parser::Expr;
-
 use super::result_utils::partial_text_result;
 use super::{EvalResult, EvalStatus, Interpreter, binder, format_number};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn rows_handler(

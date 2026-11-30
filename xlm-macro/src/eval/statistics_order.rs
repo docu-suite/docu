@@ -1,12 +1,11 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::display_utils::format_number;
 use super::result_utils::{
     excel_div_zero_error, excel_na_error, excel_num_error, excel_value_error, partial_text_result,
 };
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn minmax_handler(

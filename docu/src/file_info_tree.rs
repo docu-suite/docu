@@ -1,5 +1,9 @@
+use std::mem::take;
+
+use docu_core::ole::parse_ole_object;
 use docu_core::{AnalysisOptions, ContainerKind, DocumentSummary};
 
+use crate::DocuResult;
 use crate::file_info_cfb::{
     build_cfb_structure, build_ole_object_structure, malformed_ole_structure_from_core,
 };
@@ -30,7 +34,7 @@ pub(crate) fn build_document_file_info(
     options: &AnalysisOptions,
     password: Option<&str>,
     render_options: FileInfoRenderOptions,
-) -> Result<FileInfoSnapshot, Box<dyn std::error::Error>> {
+) -> DocuResult<FileInfoSnapshot> {
     Ok(FileInfoSnapshot {
         file: build_file_structure(
             file_name,
@@ -47,7 +51,7 @@ pub(crate) fn build_document_file_info(
 pub(crate) fn render_file_info_yaml(
     file_info: &FileInfoSnapshot,
     full: bool,
-) -> Result<String, Box<dyn std::error::Error>> {
+) -> DocuResult<String> {
     if full {
         return Ok(serde_yaml::to_string(file_info)?);
     }
@@ -66,7 +70,7 @@ fn prune_compact_yaml_value(value: &mut serde_yaml::Value) -> bool {
             !items.is_empty()
         }
         serde_yaml::Value::Mapping(mapping) => {
-            let items = std::mem::take(mapping);
+            let items = take(mapping);
             for (key, mut value) in items {
                 if prune_compact_yaml_value(&mut value) {
                     mapping.insert(key, value);
@@ -126,7 +130,7 @@ fn build_file_structure(
     options: &AnalysisOptions,
     password: Option<&str>,
     render_options: FileInfoRenderOptions,
-) -> Result<FileStructure, Box<dyn std::error::Error>> {
+) -> DocuResult<FileStructure> {
     let (relationships, entries) =
         if depth < MAX_STRUCTURE_DEPTH && summary.container == ContainerKind::OoxmlZip {
             build_ooxml_struct(
@@ -139,7 +143,7 @@ fn build_file_structure(
         } else {
             (Vec::new(), Vec::new())
         };
-    let ole = docu_core::ole::parse_ole_object(raw)
+    let ole = parse_ole_object(raw)
         .map(|object| build_ole_object_structure(&object, depth, options, render_options.clone()))
         .transpose()?
         .flatten();
@@ -224,7 +228,7 @@ pub(crate) fn analyze_raw_embedded_file(
     depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
-) -> Result<Option<Box<FileStructure>>, Box<dyn std::error::Error>> {
+) -> DocuResult<Option<Box<FileStructure>>> {
     if depth > MAX_STRUCTURE_DEPTH {
         return Ok(None);
     }
@@ -253,7 +257,7 @@ pub(crate) fn analyze_raw_embedded_package_file(
     depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
-) -> Result<(Option<Box<FileStructure>>, Vec<String>), Box<dyn std::error::Error>> {
+) -> DocuResult<(Option<Box<FileStructure>>, Vec<String>)> {
     if depth > MAX_STRUCTURE_DEPTH {
         return Ok((None, Vec::new()));
     }

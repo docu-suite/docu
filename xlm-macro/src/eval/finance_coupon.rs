@@ -1,12 +1,11 @@
 use docu_core::excel::CellRef;
 
-use crate::parser::Expr;
-
 use super::date_time_serial::{excel_date_serial_from_date, excel_serial_date, yearfrac_value};
 use super::finance_security_math::{coupon_elapsed_days, coupon_period_days, coupon_schedule};
 use super::finance_types::CouponKind;
 use super::result_utils::{excel_num_error, excel_value_error, number_result, partial_text_result};
 use super::{EvalResult, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     // ACCRINT/ACCRINTM follow the documented worksheet date/rate contracts and

@@ -7,10 +7,10 @@ use vba_pcode::{
 use crate::emulation_flow::{render_pcode_emulation_flow, render_pcode_flow_warning};
 use crate::inline_xlm::InlineXlmEvaluator;
 use crate::pcode_project::collect_pcode_project_operations;
-use crate::pcode_trace_adapter;
 use crate::runtime::DocumentRuntime;
 use crate::trace_model::{Trace, TraceStatus as DocTraceStatus};
 use crate::vba_trace_bridge::push_vba_pcode_record;
+use crate::{DocuResult, pcode_trace_adapter};
 
 pub(crate) struct PcodeProjectTraceOptions<'a> {
     pub(crate) entrypoints: &'a [String],
@@ -59,7 +59,7 @@ pub(crate) fn push_vba_pcode_project_trace(
     doc_label: &str,
     runtime: &DocumentRuntime,
     options: PcodeProjectTraceOptions<'_>,
-) -> Result<(), Box<dyn std::error::Error>> {
+) -> DocuResult<()> {
     let project_operations = collect_pcode_project_operations(project, runtime, options.strict)?;
     if !project_operations.saw_pcode_module {
         return Ok(());

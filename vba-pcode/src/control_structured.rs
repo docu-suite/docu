@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 
 use crate::control_flow::normalize_edge_target;
 use crate::model::{PcodeLiftedLine, PcodeLiftedStatement};
+
 pub(crate) fn collect_structured_if_false_targets(
     lines: &[PcodeLiftedLine],
 ) -> BTreeMap<usize, usize> {

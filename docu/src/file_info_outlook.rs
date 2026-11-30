@@ -1,8 +1,13 @@
 use docu_core::AnalysisOptions;
+use docu_core::oxmsg::{
+    OutlookAttachmentObject, OutlookAttachmentStorage, OutlookAttachmentStream,
+    OutlookMessageObject, OutlookProperty, OutlookPropertyValue,
+};
 use serde::Serialize;
 
 use crate::file_info_model::FileInfoRenderOptions;
 use crate::file_info_structure::FileStructure;
+use crate::{DocuError, DocuResult};
 
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct OutlookAttachmentStructure {
@@ -90,12 +95,12 @@ enum OutlookPropertyValueStructure {
 }
 
 pub(crate) fn outlook_attachment_structure_from_core<F>(
-    attachment: docu_core::oxmsg::OutlookAttachmentObject,
+    attachment: OutlookAttachmentObject,
     depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
     mut analyze_embedded_file: F,
-) -> Result<OutlookAttachmentStructure, Box<dyn std::error::Error>>
+) -> DocuResult<OutlookAttachmentStructure>
 where
     F: FnMut(
         &str,
@@ -103,7 +108,7 @@ where
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<Option<Box<FileStructure>>, Box<dyn std::error::Error>>,
+    ) -> DocuResult<Option<Box<FileStructure>>>,
 {
     let contents = attachment
         .contents
@@ -114,7 +119,7 @@ where
                 .filter(|value| !value.trim().is_empty())
                 .unwrap_or("AttachContents");
             let file = analyze_embedded_file(name, &contents.data, depth, options, render_options)?;
-            Ok::<_, Box<dyn std::error::Error>>(OutlookAttachmentContentsStructure {
+            Ok::<_, DocuError>(OutlookAttachmentContentsStructure {
                 stream: contents.stream,
                 sha256: contents.sha256,
                 size: contents.data.len(),
@@ -139,12 +144,12 @@ where
 }
 
 pub(crate) fn outlook_message_structure_from_core<F>(
-    message: docu_core::oxmsg::OutlookMessageObject,
+    message: OutlookMessageObject,
     depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
     mut analyze_embedded_file: F,
-) -> Result<OutlookMessageStructure, Box<dyn std::error::Error>>
+) -> DocuResult<OutlookMessageStructure>
 where
     F: FnMut(
         &str,
@@ -152,7 +157,7 @@ where
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<Option<Box<FileStructure>>, Box<dyn std::error::Error>>,
+    ) -> DocuResult<Option<Box<FileStructure>>>,
 {
     let attachments = message
         .attachments
@@ -190,7 +195,7 @@ where
 }
 
 fn outlook_attachment_stream_structure_from_core(
-    stream: docu_core::oxmsg::OutlookAttachmentStream,
+    stream: OutlookAttachmentStream,
 ) -> OutlookAttachmentStreamStructure {
     OutlookAttachmentStreamStructure {
         stream: stream.stream,
@@ -200,12 +205,12 @@ fn outlook_attachment_stream_structure_from_core(
 }
 
 fn outlook_msg_attachment_structure_from_core<F>(
-    attachment: docu_core::oxmsg::OutlookAttachmentStorage,
+    attachment: OutlookAttachmentStorage,
     depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
     analyze_embedded_file: &mut F,
-) -> Result<OutlookMsgAttachmentStructure, Box<dyn std::error::Error>>
+) -> DocuResult<OutlookMsgAttachmentStructure>
 where
     F: FnMut(
         &str,
@@ -213,7 +218,7 @@ where
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<Option<Box<FileStructure>>, Box<dyn std::error::Error>>,
+    ) -> DocuResult<Option<Box<FileStructure>>>,
 {
     let data = attachment
         .data
@@ -225,7 +230,7 @@ where
                 .filter(|value| !value.trim().is_empty())
                 .unwrap_or("attachment.bin");
             let file = analyze_embedded_file(name, &contents.data, depth, options, render_options)?;
-            Ok::<_, Box<dyn std::error::Error>>(OutlookAttachmentContentsStructure {
+            Ok::<_, DocuError>(OutlookAttachmentContentsStructure {
                 stream: contents.stream,
                 sha256: contents.sha256,
                 size: contents.data.len(),
@@ -248,28 +253,22 @@ where
     })
 }
 
-fn outlook_property_structure_from_core(
-    property: docu_core::oxmsg::OutlookProperty,
-) -> OutlookPropertyStructure {
+fn outlook_property_structure_from_core(property: OutlookProperty) -> OutlookPropertyStructure {
     OutlookPropertyStructure {
         stream: property.stream,
         property_id: format!("0x{:04X}", property.property_id),
         property_type: format!("0x{:04X}", property.property_type),
         name: property.name.map(|value| value.to_string()),
         value: match property.value {
-            docu_core::oxmsg::OutlookPropertyValue::String(value) => {
-                OutlookPropertyValueStructure::String(value)
-            }
-            docu_core::oxmsg::OutlookPropertyValue::Boolean(value) => {
-                OutlookPropertyValueStructure::Boolean(value)
-            }
-            docu_core::oxmsg::OutlookPropertyValue::Integer32(value) => {
+            OutlookPropertyValue::String(value) => OutlookPropertyValueStructure::String(value),
+            OutlookPropertyValue::Boolean(value) => OutlookPropertyValueStructure::Boolean(value),
+            OutlookPropertyValue::Integer32(value) => {
                 OutlookPropertyValueStructure::Integer32(value)
             }
-            docu_core::oxmsg::OutlookPropertyValue::Integer64(value) => {
+            OutlookPropertyValue::Integer64(value) => {
                 OutlookPropertyValueStructure::Integer64(value)
             }
-            docu_core::oxmsg::OutlookPropertyValue::Binary {
+            OutlookPropertyValue::Binary {
                 data: _,
                 size,
                 sha256,

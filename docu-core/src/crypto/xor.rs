@@ -1,10 +1,13 @@
 use crate::detect::{DocuCoreError, Result};
 
+// [MS-OFFCRYPTO] 2.3.7: XOR password verifiers use at most 15 password bytes.
+pub(super) const MAX_XOR_PASSWORD_BYTES: usize = 15;
+
 // [MS-OFFCRYPTO] XOR obfuscation Method 1 verifier arrays.
 pub(super) const XOR_PAD_ARRAY: [u8; 15] = [
     0xBB, 0xFF, 0xFF, 0xBA, 0xFF, 0xFF, 0xB9, 0x80, 0x00, 0xBE, 0x0F, 0x00, 0xBF, 0x0F, 0x00,
 ];
-pub(super) const XOR_INITIAL_CODE: [u16; 15] = [
+pub(super) const XOR_INITIAL_CODE: [u16; MAX_XOR_PASSWORD_BYTES] = [
     0xE1F0, 0x1D0F, 0xCC9C, 0x84C0, 0x110C, 0x0E10, 0xF1CE, 0x313E, 0x1872, 0xE139, 0xD40F, 0x84F9,
     0x280C, 0xA96A, 0x4EC3,
 ];
@@ -63,7 +66,7 @@ pub(super) fn create_password_verifier_method1_bytes(password: &[u8]) -> Option<
     for password_byte in password_array.iter().rev() {
         let intermediate1 = if verifier & 0x4000 == 0 { 0 } else { 1 };
         let intermediate2 = (verifier << 1) & 0x7FFF;
-        verifier = (intermediate1 | intermediate2) ^ u16::from(*password_byte);
+        verifier = (intermediate1 | intermediate2) ^ *password_byte as u16;
     }
     Some(verifier ^ 0xCE4B)
 }
@@ -142,7 +145,7 @@ fn validate_xor_password(password: &str) -> Option<&[u8]> {
 }
 
 fn validate_xor_password_bytes(password: &[u8]) -> Option<&[u8]> {
-    if password.is_empty() || password.len() > 15 {
+    if password.is_empty() || password.len() > MAX_XOR_PASSWORD_BYTES {
         None
     } else {
         Some(password)
@@ -155,8 +158,9 @@ fn xor_ror(byte1: u8, byte2: u8) -> u8 {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use std::collections::BTreeMap;
+
+    use super::*;
 
     #[test]
     fn xor_filepass_verifier_is_not_a_complete_password_oracle() {

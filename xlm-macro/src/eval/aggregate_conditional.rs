@@ -1,13 +1,11 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
-use super::coercion;
 use super::criteria::countif_matches;
 use super::display_utils::format_number;
 use super::reference_utils::expand_range;
 use super::result_utils::{excel_div_zero_error, excel_value_error, partial_text_result};
-use super::{EvalResult, EvalStatus, Interpreter, binder};
+use super::{EvalResult, EvalStatus, Interpreter, binder, coercion};
+use crate::parser::Expr;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum ConditionalAggregateKind {

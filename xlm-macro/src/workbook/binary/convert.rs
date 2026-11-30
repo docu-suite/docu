@@ -1,13 +1,11 @@
 use docu_core::excel::{Sheet, SheetType, normalize_defined_name, parse_binary_defined_name_value};
 
-use crate::error::Result;
-
-use crate::model::Workbook;
-
 use super::super::assembly::add_loaded_cell;
 use super::super::defined_names::BinaryDefinedNameRecovery;
 use super::super::sheet_refs::quote_references_requiring_quotes;
 use super::staging::StagedBinaryWorkbook;
+use crate::error::Result;
+use crate::model::Workbook;
 
 pub(super) fn staged_binary_to_workbook(parsed: StagedBinaryWorkbook) -> Result<Workbook> {
     let sheet_names = parsed

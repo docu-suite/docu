@@ -467,7 +467,7 @@ pub(crate) fn on_go_target_operands(operands: &[u16]) -> &[u16] {
     // Generated Excel fixture evidence shows `On <expr> GoSub/GoTo <labels>`
     // stores a byte count before the label ids.
     if let Some((byte_count, labels)) = operands.split_first() {
-        if usize::from(*byte_count) == labels.len() * 2 {
+        if *byte_count as usize == labels.len() * 2 {
             return labels;
         }
     }

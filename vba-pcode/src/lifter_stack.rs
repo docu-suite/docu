@@ -1,6 +1,9 @@
+use std::mem::take;
+
 use crate::{
     PcodeBinaryOp, PcodeLiftedExpr, PcodeLiftedStatement, PcodeNumericLiteral, PcodeUnaryOp,
 };
+
 pub(crate) fn push_binary_expr(stack: &mut Vec<PcodeLiftedExpr>, op: PcodeBinaryOp) {
     let right = stack.pop().unwrap_or(PcodeLiftedExpr::Unknown);
     let left = stack.pop().unwrap_or(PcodeLiftedExpr::Unknown);
@@ -46,7 +49,7 @@ pub(crate) fn pop_available_args(
     stack: &mut Vec<PcodeLiftedExpr>,
     argc: u16,
 ) -> Vec<PcodeLiftedExpr> {
-    let count = usize::min(usize::from(argc), stack.len());
+    let count = usize::min(argc as usize, stack.len());
     let mut args = (0..count).filter_map(|_| stack.pop()).collect::<Vec<_>>();
     args.reverse();
     args
@@ -169,7 +172,7 @@ pub(crate) fn flush_stack_remainder(
     }
     if !stack.is_empty() {
         statements.push(PcodeLiftedStatement::StackRemainder {
-            values: std::mem::take(stack),
+            values: take(stack),
         });
     }
 }

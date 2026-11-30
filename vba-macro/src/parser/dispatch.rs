@@ -1,7 +1,3 @@
-use crate::ast::{CaseBlock, ElseIfBranch, Statement, StatementKind};
-use crate::diagnostic::Diagnostic;
-use crate::expr::parse_expression;
-
 use super::Parser;
 use super::blocks::{BlockEnd, EndKind};
 use super::control::{
@@ -22,6 +18,9 @@ use super::statements::{
     parse_redim_statement, parse_resume_statement, parse_simple_statement, parse_string_assignment,
 };
 use super::text::{code_without_comment, split_statements, starts_with_keyword, strip_first_word};
+use crate::ast::{CaseBlock, ElseIfBranch, Statement, StatementKind};
+use crate::diagnostic::Diagnostic;
+use crate::expr::parse_expression;
 
 impl Parser {
     pub(super) fn parse_statement(&mut self, line: usize, text: &str) -> Statement {

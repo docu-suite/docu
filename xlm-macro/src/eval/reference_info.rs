@@ -1,13 +1,12 @@
 use docu_core::excel::{CellRef, DefinedNameValue, Value};
 
-use crate::config;
-use crate::parser::{Expr, ExprKind, parse_formula};
-
 use super::display_utils::wrap_str_literal;
 use super::name_utils::defined_name_lookup_candidates;
 use super::reference_utils::format_relative_cell_ref;
 use super::result_utils::{partial_text_result, value_from_text};
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::config;
+use crate::parser::{Expr, ExprKind, parse_formula};
 
 impl Interpreter {
     pub(super) fn get_cell_handler(

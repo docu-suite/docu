@@ -2,17 +2,16 @@ use docu_core::excel::{
     DefinedNameValue, Sheet, SheetType, index_to_column, normalize_defined_name,
     parse_sheet_defined_name_cell,
 };
-
-use crate::error::{Result, XlmError};
-use crate::model::Workbook;
+use docu_core::sylk::parse_sylk;
 
 use super::assembly::{LoadedCell, add_loaded_cell};
+use crate::error::{Result, XlmError};
+use crate::model::Workbook;
 
 const SHEET_NAME: &str = "Sheet1";
 
 pub(super) fn load_sylk_bytes(name: &str, raw: &[u8]) -> Result<Workbook> {
-    let parsed = docu_core::sylk::parse_sylk(raw)
-        .map_err(|error| XlmError::InvalidInput(error.to_string()))?;
+    let parsed = parse_sylk(raw).map_err(|error| XlmError::InvalidInput(error.to_string()))?;
     let sheet_type = if parsed.macro_sheet {
         SheetType::Macro
     } else {

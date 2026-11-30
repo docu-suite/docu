@@ -15,7 +15,7 @@ impl ProjectIdentifierPcodeEncoding {
 
     pub(crate) fn primary_id(&self, index: usize) -> Option<u16> {
         if let Some(base) = self.base {
-            return encoded_pcode_id(index.checked_add(usize::from(base))?);
+            return encoded_pcode_id(index.checked_add(base as usize)?);
         }
         let mut encoded = index.checked_add(PROJECT_IDENTIFIER_ID_BASE)?;
         if self.uses_vba7_bias() {

@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::slice::from_ref;
 
 use crate::array_state::{PcodeArrayBounds, PcodeRuntimeArray, array_contains};
 use crate::model::{
@@ -20,8 +21,11 @@ impl PcodeModule {
     ) -> Option<PcodeArrayBounds> {
         // Option Base 1 is encoded by an Option record with op_type 1. OptionBase
         // in an array declaration refers to that module setting.
-        let option_base = i32::from(self.lines.iter().flat_map(|line| &line.instructions).any(
-            |instruction| {
+        let option_base = self
+            .lines
+            .iter()
+            .flat_map(|line| &line.instructions)
+            .any(|instruction| {
                 matches!(
                     instruction.kind,
                     PcodeInstructionKind::Simple {
@@ -30,8 +34,7 @@ impl PcodeModule {
                         ..
                     }
                 )
-            },
-        ));
+            }) as i32;
         array_bounds(operands, option_base, state, names)
     }
 
@@ -64,7 +67,7 @@ impl PcodeModule {
             });
         }
         let dimensions = fixed_operands.get(1).copied().unwrap_or(0);
-        let bounds = (stack_operands.len() == usize::from(dimensions) * 2)
+        let bounds = (stack_operands.len() == dimensions as usize * 2)
             .then(|| self.pcode_array_bounds(stack_operands, state, names))
             .flatten();
         let Some(bounds) = bounds else {
@@ -181,7 +184,7 @@ fn array_bounds(
         .map(|pair| {
             let evaluate = |expr: &PcodeLiftedExpr| {
                 evaluate_pcode_array_indices(
-                    std::slice::from_ref(expr),
+                    from_ref(expr),
                     &state.string_states,
                     &state.scalar_states,
                     &state.array_states,

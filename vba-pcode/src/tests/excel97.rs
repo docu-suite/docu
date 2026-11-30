@@ -1,4 +1,5 @@
 use super::*;
+use crate::lifter::lift_line;
 
 const BLOCK: usize = 0x90;
 const DATA: usize = BLOCK + 14;
@@ -169,7 +170,7 @@ fn excel97_nested_calls_preserve_the_receiver_and_outer_named_argument() {
             St { id: 0x200 },
         ],
     );
-    let line = crate::lifter::lift_line(&line, Some(5));
+    let line = lift_line(&line, Some(5));
     assert_eq!(line.statements.len(), 1);
     assert_eq!(
         render_lifted_statement_with_names(&line.statements[0], &names),
@@ -183,7 +184,7 @@ fn excel97_nested_calls_preserve_the_receiver_and_outer_named_argument() {
             argc: 0,
         }],
     );
-    let statement = crate::lifter::lift_line(&statement, Some(5));
+    let statement = lift_line(&statement, Some(5));
     assert_eq!(
         render_lifted_statement_with_names(&statement.statements[0], &names),
         ".Inside"

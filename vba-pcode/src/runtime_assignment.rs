@@ -19,6 +19,7 @@ use crate::preview_values::push_pcode_preview_argument_values;
 use crate::rendering::render_identifier;
 use crate::replay_state::apply_pcode_known_native_assignment;
 use crate::runtime::push_pcode_runtime_operation;
+use crate::runtime_indexed_object::object_reference_type;
 use crate::runtime_model::{PcodeRuntimeOperation, PcodeRuntimeOperationKind};
 use crate::runtime_state::PcodeRuntimeState;
 use crate::string_functions::{
@@ -32,8 +33,9 @@ use crate::value_eval::{
 use crate::value_scalar::{
     evaluate_pcode_runtime_scalar_expr_with_arrays, evaluate_pcode_scalar_function_call,
 };
-use crate::value_state::set_pcode_string_state;
-use crate::value_state::{pcode_runtime_call_expr_args, pcode_runtime_call_expr_callee};
+use crate::value_state::{
+    pcode_runtime_call_expr_args, pcode_runtime_call_expr_callee, set_pcode_string_state,
+};
 
 pub(crate) struct PcodeAssignmentRuntimeContext<'a> {
     pub(crate) operations: &'a mut Vec<PcodeRuntimeOperation>,
@@ -125,9 +127,7 @@ pub(crate) fn try_pcode_object_assignment(
         return true;
     }
 
-    if let Some(object_type) =
-        crate::runtime_indexed_object::object_reference_type(value, context.state, context.names)
-    {
+    if let Some(object_type) = object_reference_type(value, context.state, context.names) {
         let source = render_pcode_preview_expr(
             value,
             &context.state.string_states,

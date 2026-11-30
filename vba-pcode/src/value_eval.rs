@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::iter::repeat_n;
 
 use base64::Engine;
 
@@ -348,7 +349,7 @@ fn evaluate_pcode_runtime_string_call(
         "chrb" => {
             let code =
                 evaluate_pcode_runtime_i64(args.first()?, string_states, scalar_states, names)?;
-            Some(char::from(code as u8).to_string())
+            Some((code as u8 as char).to_string())
         }
         "cstr" => {
             evaluate_pcode_runtime_scalar_expr(args.first()?, string_states, scalar_states, names)
@@ -491,7 +492,7 @@ fn evaluate_pcode_runtime_string_call(
                 evaluate_pcode_runtime_i64(args.get(1)?, string_states, scalar_states, names)
                     .and_then(|value| char::from_u32((value as i32 as u32) & 0xffff))
             })?;
-            Some(std::iter::repeat_n(fill, count).collect())
+            Some(repeat_n(fill, count).collect())
         }
         _ => None,
     }

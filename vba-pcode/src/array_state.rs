@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::mem::take;
 
 use crate::runtime_model::PcodeRuntimeScalar;
 
@@ -115,7 +116,7 @@ impl PcodeRuntimeArray {
         match self {
             Self::Dense(values) => {
                 let bounds = vec![(0, values.len() as i32 - 1)];
-                let mut known: BTreeMap<_, _> = std::mem::take(values)
+                let mut known: BTreeMap<_, _> = take(values)
                     .into_iter()
                     .enumerate()
                     .map(|(i, value)| (vec![i as i32], value))
@@ -149,7 +150,7 @@ impl PcodeRuntimeArray {
                 let [(lower, upper)] = bounds.as_slice() else {
                     return None;
                 };
-                let len = i64::from(*upper) - i64::from(*lower) + 1;
+                let len = *upper as i64 - *lower as i64 + 1;
                 if usize::try_from(len).ok()? != values.len() {
                     return None;
                 }

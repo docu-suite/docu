@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use docu::{
     DocumentEmulationOptions, DocumentRuntime, FILE_INFO_PROTO, FileInfoOptions,
     PreparedPcodeModule, TRACE_PROTO, VbaExecutionSource, module_output_path,
@@ -51,13 +53,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         warnings: Vec::new(),
     };
     let runtime_modules = runtime_modules_for_project(&vba_project, 0);
-    let module_path = module_output_path(std::path::Path::new("out"), 0, 0, &vba_module);
+    let module_path = module_output_path(Path::new("out"), 0, 0, &vba_module);
     let _prepare_pcode: fn(
         &VbaProject,
         &VbaModule,
         &VbaPcodeInspection,
         Option<&DocumentRuntime>,
-    ) -> Result<PreparedPcodeModule, Box<dyn std::error::Error>> = prepare_module_pcode_artifacts;
+    ) -> docu::DocuResult<PreparedPcodeModule> = prepare_module_pcode_artifacts;
     let emulation = render_document_emulation_bytes_output(
         "sample.rtf",
         "sample.rtf",

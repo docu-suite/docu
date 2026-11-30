@@ -1,6 +1,6 @@
-use std::env;
-use std::fs;
+use std::cmp::Reverse;
 use std::path::{Path, PathBuf};
+use std::{env, fs};
 
 use docu_core::vba::extract_vba_projects;
 use vba_macro::{ParseOptions, parse_module};
@@ -72,7 +72,7 @@ fn main() {
         }
     }
 
-    reports.sort_by_key(|report| std::cmp::Reverse(report.score));
+    reports.sort_by_key(|report| Reverse(report.score));
 
     println!("scanned {file_count} files under {}", root.display());
     println!("no VBA: {no_vba}");

@@ -1,4 +1,5 @@
 use crate::{PcodeBinaryOp, PcodeUnaryOp};
+
 pub(crate) fn is_multibyte_opcode_start(opcode: u16) -> bool {
     matches!(
         opcode,

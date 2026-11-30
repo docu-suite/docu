@@ -4,6 +4,7 @@ use docu_core::vba::{VbaExtractionOptions, VbaProject, extract_vba_projects_byte
 use pyo3::prelude::*;
 use pyo3::types::PyBytes;
 use serde_json::json;
+use vba_macro::ModuleRuntimeSource;
 
 use super::{core_error, error, model};
 
@@ -202,7 +203,7 @@ fn emulate_vba<'py>(
         }
         let modules: Vec<_> = sources
             .into_iter()
-            .map(|(name, source)| vba_macro::ModuleRuntimeSource::parse(name, source, None))
+            .map(|(name, source)| ModuleRuntimeSource::parse(name, source, None))
             .collect();
         Ok::<_, PyErr>(vba_macro::emulate(&modules, &options))
     })?;

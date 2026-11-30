@@ -1,6 +1,7 @@
 use std::io::Write;
 
 use super::*;
+use crate::report::render_document_summary;
 
 const WORD6_CLSID: &str = "00020900-0000-0000-C000-000000000046";
 const WORD8_CLSID: &str = "00020906-0000-0000-C000-000000000046";
@@ -81,7 +82,7 @@ fn cfb_root_clsid_conflicts_warn_in_both_modes_without_overriding_content() {
                 format.family(),
             );
             assert_eq!(summary.warnings.as_slice(), std::slice::from_ref(&expected));
-            let report = crate::report::render_document_summary("sample", &summary);
+            let report = render_document_summary("sample", &summary);
             assert!(report.contains(&format!("Warnings\n  - {expected}\n")));
         }
     }

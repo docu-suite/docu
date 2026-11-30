@@ -281,7 +281,8 @@ fn collect_string(value: &str, tokens: &mut BTreeSet<String>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pcode_bridge::{decode_module_pcode, name_map_for_pcode, tests::module_with_pcode};
+    use crate::pcode_bridge::tests::module_with_pcode;
+    use crate::pcode_bridge::{decode_module_pcode, name_map_for_pcode};
 
     #[test]
     fn unresolved_operands_are_not_names_missing_from_source() {

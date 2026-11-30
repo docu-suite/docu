@@ -1,9 +1,8 @@
 use docu_core::excel::CellRef;
 
-use crate::parser::{Expr, ExprKind, ParsedCellRef};
-
 use super::display_utils::unwrap_str_literal;
 use super::reference_utils::format_relative_cell_ref;
+use crate::parser::{Expr, ExprKind, ParsedCellRef};
 
 pub(super) fn arg_type_accepts_reference(arg_type: Option<u32>) -> bool {
     arg_type.map(|value| value & 0x08 != 0).unwrap_or(false)

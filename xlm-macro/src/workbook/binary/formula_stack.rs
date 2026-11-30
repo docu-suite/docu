@@ -1,8 +1,14 @@
+//! BIFF and XLSB store operands before their operators. To reconstruct formula text,
+//! the stack tracks each operand's start in the output string.
+//! See the formula descriptions in [MS-XLS] and [MS-XLSB], section 2.2.2.
+//!
+//! [MS-XLS]: https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xls/e7625cc8-3da9-4154-b449-49cf1bbd9703
+//! [MS-XLSB]: https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xlsb/220abf5e-f561-4333-9fe0-7ac590ed4ad5
+
 use std::fmt::Write;
 
-use crate::error::{Result, XlmError};
-
 use super::formula_support::{ensure, read_u16, stack_error, unsupported_etpg};
+use crate::error::{Result, XlmError};
 
 pub(super) fn parse_biff_attr(
     rgce: &mut &[u8],

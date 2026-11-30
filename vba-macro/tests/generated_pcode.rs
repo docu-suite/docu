@@ -1,6 +1,9 @@
+use std::env::{temp_dir, var_os};
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 #[test]
 #[ignore = "compiles generated VBA fixtures through Excel and scans temporary p-code traces"]
@@ -9,15 +12,15 @@ fn generated_excel_pcode_traces_have_no_stale_opcode_rendering() {
     let workspace = manifest_dir
         .parent()
         .expect("vba-macro crate should live inside workspace");
-    let fixture_root = std::env::var_os("VBA_PCODE_FIXTURE_ROOT")
+    let fixture_root = var_os("VBA_PCODE_FIXTURE_ROOT")
         .map(PathBuf::from)
         .unwrap_or_else(|| manifest_dir.join("tests/generated/generic"));
-    let workbook_base = std::env::var_os("VBA_PCODE_WORKBOOK_ROOT")
+    let workbook_base = var_os("VBA_PCODE_WORKBOOK_ROOT")
         .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join("docu-generated-vba-workbooks-pcode"));
-    let pcode_base = std::env::var_os("VBA_PCODE_OUTPUT_ROOT")
+        .unwrap_or_else(|| temp_dir().join("docu-generated-vba-workbooks-pcode"));
+    let pcode_base = var_os("VBA_PCODE_OUTPUT_ROOT")
         .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join("docu-generated-vba-pcode-probes"));
+        .unwrap_or_else(|| temp_dir().join("docu-generated-vba-pcode-probes"));
 
     // Never clear caller-owned directories; preserve each run for inspection.
     let workbook_root = create_run_dir(&workbook_base).expect("create workbook run directory");
@@ -78,27 +81,27 @@ fn generated_excel_pcode_traces_have_no_stale_opcode_rendering() {
 
 fn create_run_dir(base: &Path) -> std::io::Result<PathBuf> {
     fs::create_dir_all(base)?;
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_nanos();
     for attempt in 0..100 {
         let path = base.join(format!("run-{}-{stamp}-{attempt}", std::process::id()));
         match fs::create_dir(&path) {
             Ok(()) => return Ok(path),
-            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) if error.kind() == ErrorKind::AlreadyExists => continue,
             Err(error) => return Err(error),
         }
     }
     Err(std::io::Error::new(
-        std::io::ErrorKind::AlreadyExists,
+        ErrorKind::AlreadyExists,
         "unable to allocate run directory",
     ))
 }
 
 #[test]
 fn output_runs_preserve_existing_files() {
-    let base = create_run_dir(&std::env::temp_dir()).unwrap();
+    let base = create_run_dir(&temp_dir()).unwrap();
     let sentinel = base.join("existing.txt");
     fs::write(&sentinel, "keep").unwrap();
     let first = create_run_dir(&base).unwrap();

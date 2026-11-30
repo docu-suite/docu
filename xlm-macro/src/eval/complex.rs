@@ -1,8 +1,5 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
-use super::coercion;
 use super::complex_value::{
     ComplexValue, complex_cos, complex_exp, complex_from_value, complex_ln, complex_log2,
     complex_log10, complex_sin, complex_sqrt, complex_text_result,
@@ -11,7 +8,8 @@ use super::display_utils::format_number;
 use super::result_utils::{
     excel_div_zero_error, excel_num_error, excel_value_error, partial_text_result,
 };
-use super::{EvalResult, EvalStatus, Interpreter, binder};
+use super::{EvalResult, EvalStatus, Interpreter, binder, coercion};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn complex_handler(

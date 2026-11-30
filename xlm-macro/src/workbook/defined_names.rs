@@ -133,9 +133,8 @@ mod tests {
     use docu_core::excel::{DefinedNameValue, parse_cell_addr};
     use docu_core::ooxml::SpreadsheetDefinedName;
 
-    use crate::model::Workbook;
-
     use super::{BinaryDefinedNameRecovery, parse_spreadsheet_defined_names};
+    use crate::model::Workbook;
 
     #[test]
     fn recovers_mangled_binary_auto_labels() {

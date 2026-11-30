@@ -210,7 +210,7 @@ pub(crate) fn decode_known_instruction(
         }
         if matches!(opcode, 0x00cd | 0x00ce) && bytes.len() >= 4 {
             let byte_count = read_u16_code(&bytes[2..4], big_endian);
-            let label_bytes = usize::from(byte_count);
+            let label_bytes = byte_count as usize;
             if label_bytes % 2 == 0 {
                 let instruction_len = 4usize.checked_add(label_bytes)?;
                 if instruction_len <= bytes.len() {
@@ -369,7 +369,7 @@ pub(crate) fn decode_known_instruction(
         let length = read_u16_code(&bytes[2..4], big_endian) as usize;
         let payload_start = 4usize;
         let payload_end = payload_start.saturating_add(length);
-        let instruction_len = payload_end + usize::from(length % 2 != 0);
+        let instruction_len = payload_end + (length % 2 != 0) as usize;
         if instruction_len <= bytes.len() {
             return Some((
                 PcodeInstructionKind::LineCont {
@@ -428,7 +428,7 @@ pub(crate) fn decode_known_instruction(
         let length = read_u16_code(&bytes[2..4], big_endian);
         let text_start = 4usize;
         let text_end = text_start.saturating_add(length as usize);
-        let instruction_len = text_end + usize::from(length % 2 != 0);
+        let instruction_len = text_end + (length % 2 != 0) as usize;
         if instruction_len <= bytes.len() {
             let text = decode_codepage_text(&bytes[text_start..text_end], codepage);
             return Some((PcodeInstructionKind::LitStr { text }, instruction_len));
@@ -438,7 +438,7 @@ pub(crate) fn decode_known_instruction(
         let length = read_u16_code(&bytes[2..4], big_endian);
         let text_start = 4usize;
         let text_end = text_start.saturating_add(length as usize);
-        let instruction_len = text_end + usize::from(length % 2 != 0);
+        let instruction_len = text_end + (length % 2 != 0) as usize;
         if instruction_len <= bytes.len() {
             let text = decode_codepage_text(&bytes[text_start..text_end], codepage);
             return Some((PcodeInstructionKind::LitStrLong { text }, instruction_len));
@@ -449,7 +449,7 @@ pub(crate) fn decode_known_instruction(
         let length = read_u16_code(&bytes[4..6], big_endian);
         let text_start = 6usize;
         let text_end = text_start.saturating_add(length as usize);
-        let instruction_len = text_end + usize::from(length % 2 != 0);
+        let instruction_len = text_end + (length % 2 != 0) as usize;
         if instruction_len <= bytes.len() {
             let text = decode_codepage_text(&bytes[text_start..text_end], codepage);
             return Some((
@@ -462,7 +462,7 @@ pub(crate) fn decode_known_instruction(
         let length = read_u16_code(&bytes[2..4], big_endian);
         let text_start = 4usize;
         let text_end = text_start.saturating_add(length as usize);
-        let instruction_len = text_end + usize::from(length % 2 != 0);
+        let instruction_len = text_end + (length % 2 != 0) as usize;
         if instruction_len <= bytes.len() {
             let name = if opcode == Some(0x00e6) {
                 "Reparse"
@@ -519,10 +519,10 @@ fn parse_numeric_literal(
             })
         }
         "LitOI2" if bytes.len() == 2 => Some(PcodeNumericLiteral::Integer {
-            value: i64::from(read_u16_code(bytes, big_endian)),
+            value: read_u16_code(bytes, big_endian) as i64,
         }),
         "LitOI4" if bytes.len() == 4 => Some(PcodeNumericLiteral::Integer {
-            value: i64::from(read_u32_code(bytes, big_endian)),
+            value: read_u32_code(bytes, big_endian) as i64,
         }),
         "LitR4" if bytes.len() == 4 => {
             let value = f32::from_bits(read_u32_code(bytes, big_endian));

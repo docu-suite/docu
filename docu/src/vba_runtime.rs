@@ -1,4 +1,6 @@
-use docu_core::vba::VbaProject;
+use docu_core::vba::{
+    VbaExtractionOptions, VbaModule, VbaProject, extract_vba_projects_bytes_with_options,
+};
 use vba_macro::{EmulationFlowKind, EmulationOptions, emulate};
 
 use crate::embedded_runtime::embedded_package_bytes;
@@ -14,6 +16,7 @@ use crate::vba_project::{
     project_has_source_auto_entrypoint, runtime_modules_for_project, vba_project_source_text,
 };
 use crate::vba_trace_bridge::push_vba_record;
+use crate::{DocuError, DocuResult};
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -68,37 +71,30 @@ pub(crate) fn emulate_vba_document(
     runtime: &DocumentRuntime,
     options: &VbaDocumentEmulationOptions<'_>,
     doc_label: &str,
-) -> Result<VbaTraceOutcome, Box<dyn std::error::Error>> {
+) -> DocuResult<VbaTraceOutcome> {
     let mut outcome = VbaTraceOutcome::default();
     let summary = runtime.summary();
     if !summary.vba_project {
         return Ok(outcome);
     }
 
-    let vba_options = docu_core::vba::VbaExtractionOptions {
+    let vba_options = VbaExtractionOptions {
         project_codepage_hint: summary.metadata.codepage,
     };
-    let mut projects = docu_core::vba::extract_vba_projects_bytes_with_options(
-        runtime.file_name(),
-        runtime.raw(),
-        &vba_options,
-    )?;
+    let mut projects =
+        extract_vba_projects_bytes_with_options(runtime.file_name(), runtime.raw(), &vba_options)?;
     let embedded_package = embedded_package_bytes(runtime.raw());
     if projects.is_empty()
         && let Some(package) = embedded_package.as_deref()
     {
-        projects = docu_core::vba::extract_vba_projects_bytes_with_options(
-            "Package",
-            package,
-            &vba_options,
-        )?;
+        projects = extract_vba_projects_bytes_with_options("Package", package, &vba_options)?;
     }
     if projects.is_empty() {
         if options.strict {
-            return Err(
+            return Err(DocuError::Strict(
                 "strict VBA extraction failed: VBA project signal found, but no project extracted"
                     .into(),
-            );
+            ));
         }
         output.push_document_event_at(
             doc_label,
@@ -245,7 +241,7 @@ fn selected_vba_execution_source(
     }
 }
 
-fn has_pcode_body(module: &docu_core::vba::VbaModule) -> bool {
+fn has_pcode_body(module: &VbaModule) -> bool {
     module.pcode.as_ref().is_some_and(|cache| {
         cache.lines.iter().any(|line| {
             line.length != 0

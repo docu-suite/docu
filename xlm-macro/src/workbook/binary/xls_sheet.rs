@@ -12,9 +12,7 @@ use docu_core::biff::{
     parse_biff_number_cell, parse_biff_rk_cell, parse_biff_row_height,
     parse_biff_shared_string_cell, parse_biff_string,
 };
-use docu_core::excel::CellFormat;
-
-use crate::error::{Result, XlmError};
+use docu_core::excel::{CellFormat, format_twips_as_quarter_points};
 
 use super::biff_metadata::{
     apply_biff_row_heights, build_biff_row_attributes, default_biff_cell_attributes,
@@ -26,6 +24,7 @@ use super::staging::{
     StagedBinaryCell, set_staged_binary_cell_attribute, set_staged_binary_cell_formula,
     set_staged_binary_cell_value,
 };
+use crate::error::{Result, XlmError};
 
 pub(super) struct ParsedBiffSheetData {
     pub(super) cells: BTreeMap<String, StagedBinaryCell>,
@@ -182,7 +181,7 @@ pub(super) fn parse_sheet(
         cells,
         row_attributes: build_biff_row_attributes(&row_heights),
         default_cell_attributes: default_biff_cell_attributes(xfs, fonts),
-        default_height: default_row_height.map(docu_core::excel::format_twips_as_quarter_points),
+        default_height: default_row_height.map(format_twips_as_quarter_points),
     })
 }
 

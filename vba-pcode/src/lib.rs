@@ -1,3 +1,5 @@
+//! Decoding, lifting and emulation of compiled VBA P-code.
+
 pub(crate) use object_model::*;
 pub(crate) use preview::*;
 pub(crate) use preview_host::*;
@@ -8,6 +10,7 @@ pub(crate) use value_array::*;
 pub(crate) use value_coercion::*;
 pub(crate) use value_eval::*;
 pub(crate) use value_scalar::*;
+
 mod array_state;
 mod control_flow;
 mod control_loop;
@@ -59,6 +62,7 @@ mod runtime_redim;
 mod runtime_scope;
 mod runtime_selection;
 pub use runtime_scope::{PcodeProjectScope, PcodeScopeParameter, PcodeScopeProcedure};
+
 mod runtime_state;
 mod string_base64;
 mod string_functions;

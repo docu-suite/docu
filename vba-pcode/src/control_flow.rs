@@ -21,6 +21,7 @@ use crate::model::{
     PcodeBasicBlock, PcodeBlockEdge, PcodeBlockEdgeKind, PcodeControlKind, PcodeControlLine,
     PcodeControlRecord, PcodeLiftedLine, PcodeLiftedStatement, PcodeProcedureRange,
 };
+
 pub(crate) fn collect_procedure_ranges(lines: &[PcodeLiftedLine]) -> Vec<PcodeProcedureRange> {
     let mut current = None::<(usize, u32)>;
     let mut ranges = Vec::new();

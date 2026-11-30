@@ -1,4 +1,7 @@
-use base64::{Engine as _, engine::general_purpose};
+//! Simulated Windows memory and native calls shared by the macro emulators.
+
+use base64::Engine as _;
+use base64::engine::general_purpose;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 

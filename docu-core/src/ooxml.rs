@@ -6,9 +6,24 @@ use flate2::read::DeflateDecoder;
 use serde::Serialize;
 use zip::ZipArchive;
 
-use crate::DocumentFormat;
 use crate::detect::Result;
 use crate::excel::SheetType;
+use crate::{DocuCoreError, DocumentFormat};
+
+/// Common prefix of ZIP record signatures. This alone does not identify a ZIP archive.
+pub const ZIP_RECORD_PREFIX: &[u8; 2] = b"PK";
+
+// ZIP APPNOTE 4.3.7 and 4.3.16: fixed portions of the local header and end record.
+pub(crate) const ZIP_LOCAL_FILE_HEADER_SIGNATURE: &[u8; 4] = b"PK\x03\x04";
+pub(crate) const ZIP_END_OF_CENTRAL_DIRECTORY_SIGNATURE: &[u8; 4] = b"PK\x05\x06";
+const ZIP_LOCAL_FILE_HEADER_BYTES: usize = 30;
+pub(crate) const ZIP_END_OF_CENTRAL_DIRECTORY_BYTES: usize = 22;
+
+// ZIP APPNOTE 4.4.4 and 4.4.5: general purpose bits and compression methods.
+const ZIP_FLAG_ENCRYPTED: u16 = 1 << 0;
+const ZIP_FLAG_DATA_DESCRIPTOR: u16 = 1 << 3;
+const ZIP_METHOD_STORED: u16 = 0;
+const ZIP_METHOD_DEFLATE: u16 = 8;
 
 // [ECMA-376] OPC packages carry a root `[Content_Types].xml` part whose
 // Default and Override elements bind package part names to MIME content types.
@@ -277,7 +292,7 @@ pub fn embedded_package_parts(raw: &[u8]) -> Result<Vec<OoxmlPackageEntry>> {
         let mut bytes = Vec::new();
         reader.take(limit as u64 + 1).read_to_end(&mut bytes)?;
         if bytes.len() > limit {
-            return Err(crate::DocuCoreError::InvalidInput(
+            return Err(DocuCoreError::InvalidInput(
                 "embedded package extraction limit exceeded".into(),
             ));
         }
@@ -370,9 +385,8 @@ pub fn recover_zip_local_file_entries(
 ) -> Vec<ZipLocalFileEntry> {
     let mut entries = Vec::new();
     let mut offset = 0usize;
-    while offset + 30 <= raw.len() {
-        // APPNOTE.TXT local file header signature: 0x04034b50.
-        if read_u32_at(raw, offset) != Some(0x0403_4b50) {
+    while raw.len() - offset >= ZIP_LOCAL_FILE_HEADER_BYTES {
+        if !raw[offset..].starts_with(ZIP_LOCAL_FILE_HEADER_SIGNATURE) {
             offset += 1;
             continue;
         }
@@ -381,7 +395,7 @@ pub fn recover_zip_local_file_entries(
         let compressed_size = read_u32_at(raw, offset + 18).unwrap_or_default() as usize;
         let name_len = read_u16_at(raw, offset + 26).unwrap_or_default() as usize;
         let extra_len = read_u16_at(raw, offset + 28).unwrap_or_default() as usize;
-        let name_start = offset + 30;
+        let name_start = offset + ZIP_LOCAL_FILE_HEADER_BYTES;
         let Some(name_end) = name_start.checked_add(name_len) else {
             break;
         };
@@ -394,15 +408,15 @@ pub fn recover_zip_local_file_entries(
         if data_end > raw.len() {
             break;
         }
-        if flags & 0x0001 != 0 || flags & 0x0008 != 0 || name_end > raw.len() {
-            offset = data_start.max(offset + 4);
+        if flags & (ZIP_FLAG_ENCRYPTED | ZIP_FLAG_DATA_DESCRIPTOR) != 0 {
+            offset = data_start;
             continue;
         }
         let name = String::from_utf8_lossy(&raw[name_start..name_end]).replace('\\', "/");
         let data = &raw[data_start..data_end];
         let bytes = match method {
-            0 => truncate_local_entry_bytes(data.to_vec(), max_entry_bytes),
-            8 => {
+            ZIP_METHOD_STORED => truncate_local_entry_bytes(data.to_vec(), max_entry_bytes),
+            ZIP_METHOD_DEFLATE => {
                 let mut decoder = DeflateDecoder::new(data);
                 let mut bytes = Vec::new();
                 let read = match max_entry_bytes {
@@ -1548,6 +1562,11 @@ pub fn normalize_package_path(path: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::io::{Cursor, Write};
+
+    use zip::ZipArchive;
+    use zip::write::SimpleFileOptions;
+
     use super::{
         CONTENT_TYPES_PART, OoxmlContentTypes, OoxmlPartKind, OoxmlRelationshipKind,
         XLSB_WORKBOOK_CT, XLSM_WORKBOOK_CT, binary_spreadsheet_workbook_path, classify_part,
@@ -1561,9 +1580,6 @@ mod tests {
         resolve_spreadsheet_workbook_sheets, xml_spreadsheet_workbook_path,
     };
     use crate::excel::SheetType;
-    use std::io::{Cursor, Write};
-    use zip::ZipArchive;
-    use zip::write::SimpleFileOptions;
 
     fn local_zip_entry(name: &str, payload: &[u8]) -> Vec<u8> {
         let mut entry = Vec::new();
@@ -1612,6 +1628,23 @@ mod tests {
             Some(SheetType::Unknown("dialog".to_string()))
         );
         assert_eq!(OoxmlRelationshipKind::Chart.spreadsheet_sheet_type(), None);
+    }
+
+    #[test]
+    fn local_entry_recovery_requires_a_local_header_with_inline_unencrypted_data() {
+        let entry = local_zip_entry("a", b"abc");
+        let mut end_record = entry.clone();
+        end_record[..4].copy_from_slice(b"PK\x05\x06");
+        assert!(recover_zip_local_file_entries(&end_record, None).is_empty());
+
+        for flags in [0x0001u16, 0x0008] {
+            let mut flagged = entry.clone();
+            flagged[6..8].copy_from_slice(&flags.to_le_bytes());
+            flagged.extend_from_slice(&entry);
+            let recovered = recover_zip_local_file_entries(&flagged, None);
+            assert_eq!(recovered.len(), 1);
+            assert_eq!(recovered[0].bytes, b"abc");
+        }
     }
 
     #[test]

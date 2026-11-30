@@ -1,9 +1,8 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::result_utils::{excel_div_zero_error, excel_num_error, partial_text_result};
 use super::{EvalResult, EvalStatus, Interpreter, binder, format_number};
+use crate::parser::Expr;
 
 impl Interpreter {
     // https://support.microsoft.com/en-us/office/effect-function-910d4e4c-79e2-4009-95e6-507e04f11bc4

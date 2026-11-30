@@ -1,9 +1,8 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::{Expr, ParsedCellRef};
-
 use super::reference_utils::expand_range;
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::{Expr, ParsedCellRef};
 
 impl Interpreter {
     pub(super) fn eval_arg(

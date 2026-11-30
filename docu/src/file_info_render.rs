@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
@@ -9,13 +10,11 @@ use crate::file_info_model::FileInfoRenderOptions;
 use crate::file_info_structure::FileInfoSnapshot;
 use crate::file_info_tree::{build_document_file_info, render_file_info_yaml};
 use crate::passwords::password_for_bytes;
+use crate::{DocuError, DocuResult};
 
-pub fn render_file_info(
-    path: &Path,
-    options: &FileInfoOptions,
-) -> Result<String, Box<dyn std::error::Error>> {
+pub fn render_file_info(path: &Path, options: &FileInfoOptions) -> DocuResult<String> {
     if !path.exists() {
-        return Err("input file does not exist".into());
+        return Err(DocuError::MissingInput);
     }
     let raw = fs::read(path)?;
     let file_name = path
@@ -29,7 +28,7 @@ pub fn render_file_info_bytes(
     file_name: &str,
     raw: &[u8],
     options: &FileInfoOptions,
-) -> Result<String, Box<dyn std::error::Error>> {
+) -> DocuResult<String> {
     render_file_info_yaml(
         &analyze_file_info_bytes(file_name, raw, options)?,
         options.full,
@@ -41,7 +40,7 @@ pub fn analyze_file_info_bytes(
     file_name: &str,
     raw: &[u8],
     options: &FileInfoOptions,
-) -> Result<FileInfoSnapshot, Box<dyn std::error::Error>> {
+) -> DocuResult<FileInfoSnapshot> {
     let analysis_options = AnalysisOptions {
         strict: options.strict,
     };
@@ -70,9 +69,9 @@ pub(crate) fn render_analyzed_file_info(
     analysis_options: &AnalysisOptions,
     password: Option<&str>,
     offsets: bool,
-    passwords: Arc<std::collections::BTreeMap<String, String>>,
+    passwords: Arc<BTreeMap<String, String>>,
     full: bool,
-) -> Result<String, Box<dyn std::error::Error>> {
+) -> DocuResult<String> {
     let report = build_document_file_info(
         file_name,
         raw,

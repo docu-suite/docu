@@ -1,3 +1,5 @@
+use std::mem::replace;
+
 use crate::model::{PcodeLiftedLine, PcodeLiftedStatement as Stmt};
 
 #[derive(Default)]
@@ -37,7 +39,7 @@ impl<T: Clone> BranchStates<T> {
             && line >= b.alternate
             && b.then_state.is_none()
         {
-            b.then_state = Some(std::mem::replace(state, b.before.clone()));
+            b.then_state = Some(replace(state, b.before.clone()));
         }
     }
 }

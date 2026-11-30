@@ -4,9 +4,10 @@ use crate::control_flow::{
     PcodeLoopKind, collect_loop_ranges, collect_structured_else_skip_targets,
     collect_structured_if_false_targets, is_structured_if_condition,
 };
+use crate::host_api::normalize_pcode_runtime_call_name;
 use crate::input::{PcodeProcedureContext, PcodeProcedureName};
 use crate::loop_replay::*;
-use crate::model::{PcodeLiftedStatement, PcodeModule};
+use crate::model::{PcodeAssignmentKind, PcodeLiftedStatement, PcodeModule};
 use crate::name_map::PcodeNameMap;
 use crate::object_model::{
     pcode_call_target_contexts, pcode_module_me_object_type,
@@ -20,12 +21,17 @@ use crate::runtime_assignment::{
     PcodeAssignmentRuntimeContext, process_pcode_value_assignment, try_pcode_assigned_native_call,
     try_pcode_object_assignment,
 };
+use crate::runtime_branches::{BranchStates, has_nonlocal_exit};
 use crate::runtime_declarations::PcodeModuleDeclarations;
 use crate::runtime_host_call::{
     PcodeHostCallRuntimeContext, try_pcode_call_host_action, try_pcode_member_call_host_action,
     try_pcode_targeted_member_call_host_action, try_pcode_with_member_call_host_action,
 };
+use crate::runtime_indexed_object::{
+    process_indexed_object_assignment, process_indexed_value_assignment,
+};
 use crate::runtime_model::{PcodeRuntimeOperation, PcodeRuntimeOperationKind};
+use crate::runtime_scope::ReplayExpression;
 use crate::runtime_selection::annotate_pcode_local_procedure_calls;
 use crate::runtime_state::{PcodeRuntimeState, pcode_array_reset_targets};
 use crate::string_functions::*;
@@ -90,7 +96,7 @@ impl PcodeModule {
         known_string_function_names.extend(
             project_functions
                 .iter()
-                .map(|name| crate::host_api::normalize_pcode_runtime_call_name(name)),
+                .map(|name| normalize_pcode_runtime_call_name(name)),
         );
         let scheduled_lines = scheduled_execution_lines(&self.control_flow_summary());
         let loop_ranges = collect_loop_ranges(&lifted_lines);
@@ -98,7 +104,7 @@ impl PcodeModule {
         let else_skip_targets = collect_structured_else_skip_targets(&lifted_lines);
         let mut uncertain_return = false;
         let mut uncertain_writes = BTreeSet::new();
-        let mut branch_states = crate::runtime_branches::BranchStates::default();
+        let mut branch_states = BranchStates::default();
         let mut skip_until_line = None::<usize>;
         let mut proven_true_else_lines = BTreeSet::<usize>::new();
 
@@ -151,7 +157,7 @@ impl PcodeModule {
                     }
                     continue;
                 }
-                let replay = crate::runtime_scope::ReplayExpression {
+                let replay = ReplayExpression {
                     scope,
                     module: &self.module_name,
                     procedure: active_procedure,
@@ -260,7 +266,7 @@ impl PcodeModule {
                         let observed_copy =
                             observed && matches!(value, crate::model::PcodeLiftedExpr::Id { .. });
                         if (observed_copy || replay.scalar_replay_read(value, &state) == Some(true))
-                            && *assignment == crate::model::PcodeAssignmentKind::St
+                            && *assignment == PcodeAssignmentKind::St
                         {
                             let expression = replay.render(value, &state);
                             state.replay_values.insert(*target);
@@ -293,8 +299,7 @@ impl PcodeModule {
                         ) {
                             continue;
                         }
-                        if *assignment == crate::model::PcodeAssignmentKind::Set
-                            && replay.is_function_read(value)
+                        if *assignment == PcodeAssignmentKind::Set && replay.is_function_read(value)
                         {
                             // The value call has already been scheduled. Its unmodelled object return
                             // must not become a second call when the assignment is rendered.
@@ -356,12 +361,10 @@ impl PcodeModule {
                         }
                     }
                     PcodeLiftedStatement::IndexedMemberAssign { id, args, value } => {
-                        crate::runtime_indexed_object::process_indexed_value_assignment(
-                            &mut state, *id, args, value, &names,
-                        );
+                        process_indexed_value_assignment(&mut state, *id, args, value, &names);
                     }
                     PcodeLiftedStatement::IndexedSet { id, args, value } => {
-                        crate::runtime_indexed_object::process_indexed_object_assignment(
+                        process_indexed_object_assignment(
                             &mut PcodeAssignmentRuntimeContext {
                                 operations: &mut operations,
                                 module_name: &self.module_name,
@@ -687,11 +690,8 @@ impl PcodeModule {
                                         .copied()
                                         .unwrap_or(alternate);
                                     // Non-local exits need a control-flow join beyond this structured region.
-                                    let nonlocal = crate::runtime_branches::has_nonlocal_exit(
-                                        &lifted_lines,
-                                        line.index,
-                                        end,
-                                    );
+                                    let nonlocal =
+                                        has_nonlocal_exit(&lifted_lines, line.index, end);
                                     if !nonlocal && alternate > line.index {
                                         branch_states.enter(alternate, end, &state);
                                         push_pcode_runtime_operation(

@@ -1,6 +1,8 @@
-use super::{core_error, model};
+use docu_core::cfb::{inspect_layout, read_named_stream};
 use pyo3::prelude::*;
 use pyo3::types::PyBytes;
+
+use super::{core_error, model};
 
 type ChildBytes<'py> = (String, Option<String>, Bound<'py, PyBytes>);
 
@@ -21,18 +23,14 @@ fn embedded_objects<'py>(
 #[pyfunction]
 fn read_stream<'py>(py: Python<'py>, data: &[u8], path: &str) -> PyResult<Bound<'py, PyBytes>> {
     let bytes = py
-        .detach(|| docu_core::cfb::read_named_stream(data, path))
+        .detach(|| read_named_stream(data, path))
         .map_err(core_error)?;
     Ok(PyBytes::new(py, &bytes))
 }
 
 #[pyfunction]
 fn cfb_layout<'py>(py: Python<'py>, data: &[u8]) -> PyResult<Bound<'py, PyAny>> {
-    model(
-        py,
-        &py.detach(|| docu_core::cfb::inspect_layout(data))
-            .map_err(core_error)?,
-    )
+    model(py, &py.detach(|| inspect_layout(data)).map_err(core_error)?)
 }
 
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {

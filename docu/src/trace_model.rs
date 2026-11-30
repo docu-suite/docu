@@ -7,8 +7,6 @@
 
 use docu_win_rt::WindowsCall;
 
-use crate::trace_windows::WindowsRuntimeCall;
-
 pub use crate::trace_context::{
     DocumentContext, TraceContext, VbaContext, VbaPcodeContext, WindowsRuntimeContext, XlmContext,
 };
@@ -17,6 +15,7 @@ pub use crate::trace_detail::{
     RuntimeWarning, TraceDetail, UnresolvedValue,
 };
 pub use crate::trace_status::TraceStatus;
+use crate::trace_windows::WindowsRuntimeCall;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Trace {

@@ -1,17 +1,21 @@
 use std::io::{Cursor, Read};
+use std::str::from_utf8;
 
 use aes::cipher::generic_array::GenericArray;
 use aes::cipher::{BlockDecrypt, KeyInit};
 use aes::{Aes128, Aes192, Aes256};
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use cbc::cipher::{BlockDecryptMut, KeyIvInit, block_padding::NoPadding};
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
+use cbc::cipher::block_padding::NoPadding;
+use cbc::cipher::{BlockDecryptMut, KeyIvInit};
 use roxmltree::Document;
 use sha1::{Digest, Sha1};
 use sha2::{Sha256, Sha384, Sha512};
 
+use super::common::{read_u16_at, read_u32_at, read_u64_at};
+use crate::cfb::{looks_like_cfb, recover_cfb_streams};
 use crate::detect::{DocuCoreError, Result};
-
-use super::common::{looks_like_cfb, looks_like_zip, read_u16_at, read_u32_at, read_u64_at};
+use crate::ooxml::ZIP_LOCAL_FILE_HEADER_SIGNATURE;
 
 // [MS-OFFCRYPTO] 2.3.4.5 ECMA-376 Document Encryption wraps an OPC package in
 // a CFB container with `EncryptionInfo` and `EncryptedPackage` streams.
@@ -25,6 +29,20 @@ const OOXML_AGILE_HEADER_FLAGS: u32 = 0x40;
 const OOXML_AGILE_BLOCK_SIZE: usize = 16;
 const OOXML_AGILE_ENCRYPTED_KEY_VALUE_BLOCK_KEY: [u8; 8] =
     [0x14, 0x6E, 0x0B, 0xE7, 0xAB, 0xAC, 0xD0, 0xD6];
+
+// [MS-OFFCRYPTO] 2.3.4.11 and 2.3.4.12: extend short Agile keys and IVs to their target size.
+// https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-offcrypto/74d60145-a0f0-44be-99ce-c65d211b4eb7
+// https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-offcrypto/11672b8c-b9f0-4bb7-9b2d-3f1695286436
+const AGILE_KEY_AND_IV_PADDING_BYTE: u8 = 0x36;
+
+// [MS-OFFCRYPTO] 2.3.4.7: Standard hashes the password, then XORs the final
+// digest into two differently padded buffers before hashing each buffer.
+// https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-offcrypto/84f1cce1-1e82-4e05-bc8e-91456ad44823
+const STANDARD_PASSWORD_HASH_ROUNDS: u32 = 50_000;
+const STANDARD_KEY_PAD_BYTES: usize = 64;
+const STANDARD_X1_PAD_BYTE: u8 = 0x36;
+const STANDARD_X2_PAD_BYTE: u8 = 0x5C;
+
 type Aes128CbcDec = cbc::Decryptor<Aes128>;
 type Aes192CbcDec = cbc::Decryptor<Aes192>;
 type Aes256CbcDec = cbc::Decryptor<Aes256>;
@@ -49,7 +67,7 @@ pub fn decrypt_ooxml_package(
     let mut errors = Vec::new();
     for candidate in ooxml_password_candidates(password) {
         match decrypt_ooxml_encrypted_package(&info, &encrypted_package, candidate) {
-            Ok(package) if looks_like_zip(&package) => {
+            Ok(package) if package.starts_with(ZIP_LOCAL_FILE_HEADER_SIGNATURE) => {
                 return Ok(Some(DecryptedOoxmlPackage {
                     package,
                     password: candidate.to_string(),
@@ -137,7 +155,7 @@ fn read_ooxml_encryption_streams(raw: &[u8]) -> Result<Option<(Vec<u8>, Vec<u8>)
             // sha256: 2c085a1f806f8e03a2327b0cb6cb1dd8d1da132bc09f06f6b94cefff5c023cbc
             let mut encryption_info = None;
             let mut encrypted_package = None;
-            for stream in crate::cfb::recover_cfb_streams(raw) {
+            for stream in recover_cfb_streams(raw) {
                 match stream.path.as_str() {
                     OOXML_ENCRYPTION_INFO_STREAM => encryption_info = Some(stream.data),
                     OOXML_ENCRYPTED_PACKAGE_STREAM => encrypted_package = Some(stream.data),
@@ -195,7 +213,7 @@ fn parse_ooxml_encryption_info(data: &[u8]) -> Result<OoxmlEncryptionInfo> {
 
 fn parse_ooxml_agile_encryption_info_payload(data: &[u8]) -> Result<OoxmlAgileInfo> {
     // [MS-OFFCRYPTO] Agile EncryptionInfo payload after the header is XML.
-    let xml = std::str::from_utf8(&data[8..]).map_err(|error| {
+    let xml = from_utf8(&data[8..]).map_err(|error| {
         DocuCoreError::InvalidInput(format!(
             "OOXML Agile EncryptionInfo XML is not UTF-8: {error}"
         ))
@@ -388,7 +406,7 @@ fn decrypt_ooxml_agile_encrypted_package(
         let mut iv_input = Vec::with_capacity(info.key_data_salt.len() + 4);
         iv_input.extend_from_slice(&info.key_data_salt);
         iv_input.extend_from_slice(&(block as u32).to_le_bytes());
-        let iv = normalize_key(
+        let iv = resize_agile_key_material(
             &ooxml_agile_hash(&info.key_data_hash_algorithm, &iv_input)?,
             OOXML_AGILE_BLOCK_SIZE,
         );
@@ -489,7 +507,7 @@ fn ooxml_agile_encryption_key(
     input.extend_from_slice(hash);
     input.extend_from_slice(block_key);
     let key = ooxml_agile_hash(hash_algorithm, &input)?;
-    Ok(normalize_key(&key, key_bits / 8))
+    Ok(resize_agile_key_material(&key, key_bits / 8))
 }
 
 fn ooxml_standard_key(info: &OoxmlStandardInfo, password: &str) -> Result<Vec<u8>> {
@@ -501,7 +519,7 @@ fn ooxml_standard_key(info: &OoxmlStandardInfo, password: &str) -> Result<Vec<u8
     input.extend_from_slice(&info.verifier.salt);
     input.extend_from_slice(&password_utf16);
     let mut hash = Sha1::digest(&input).to_vec();
-    for round in 0..50_000u32 {
+    for round in 0..STANDARD_PASSWORD_HASH_ROUNDS {
         let mut round_input = Vec::with_capacity(4 + hash.len());
         round_input.extend_from_slice(&round.to_le_bytes());
         round_input.extend_from_slice(&hash);
@@ -511,8 +529,8 @@ fn ooxml_standard_key(info: &OoxmlStandardInfo, password: &str) -> Result<Vec<u8
     final_input.extend_from_slice(&hash);
     final_input.extend_from_slice(&0u32.to_le_bytes());
     let final_hash = Sha1::digest(&final_input);
-    let x1 = ooxml_standard_pad_hash(&final_hash, 0x36);
-    let x2 = ooxml_standard_pad_hash(&final_hash, 0x5C);
+    let x1 = ooxml_standard_pad_hash(&final_hash, STANDARD_X1_PAD_BYTE);
+    let x2 = ooxml_standard_pad_hash(&final_hash, STANDARD_X2_PAD_BYTE);
     let mut key = Vec::with_capacity(x1.len() + x2.len());
     key.extend_from_slice(&x1);
     key.extend_from_slice(&x2);
@@ -521,11 +539,11 @@ fn ooxml_standard_key(info: &OoxmlStandardInfo, password: &str) -> Result<Vec<u8
 }
 
 fn ooxml_standard_pad_hash(hash: &[u8], pad: u8) -> Vec<u8> {
-    let mut buffer = vec![pad; 64];
+    let mut buffer = [pad; STANDARD_KEY_PAD_BYTES];
     for (index, byte) in hash.iter().enumerate() {
         buffer[index] ^= byte;
     }
-    Sha1::digest(&buffer).to_vec()
+    Sha1::digest(buffer).to_vec()
 }
 
 fn ooxml_standard_verify_key(info: &OoxmlStandardInfo, key: &[u8]) -> Result<bool> {
@@ -662,10 +680,9 @@ fn attr_base64(node: roxmltree::Node<'_, '_>, name: &str) -> Result<Vec<u8>> {
     })
 }
 
-fn normalize_key(key: &[u8], len: usize) -> Vec<u8> {
-    let mut result = key.to_vec();
-    result.resize(len, 0x36);
-    result.truncate(len);
+fn resize_agile_key_material(material: &[u8], target_bytes: usize) -> Vec<u8> {
+    let mut result = material.to_vec();
+    result.resize(target_bytes, AGILE_KEY_AND_IV_PADDING_BYTE);
     result
 }
 
@@ -731,5 +748,21 @@ impl OoxmlAgileCipherParams {
             && self.cipher_algorithm == other.cipher_algorithm
             && self.cipher_chaining == other.cipher_chaining
             && self.hash_algorithm == other.hash_algorithm
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::resize_agile_key_material;
+
+    #[test]
+    fn agile_material_is_padded_unchanged_or_truncated_to_the_requested_size() {
+        let material = [0xAB, 0xCD];
+        assert_eq!(
+            resize_agile_key_material(&material, 4),
+            [0xAB, 0xCD, 0x36, 0x36]
+        );
+        assert_eq!(resize_agile_key_material(&material, 2), material);
+        assert_eq!(resize_agile_key_material(&material, 1), [0xAB]);
     }
 }

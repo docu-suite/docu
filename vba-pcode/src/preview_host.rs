@@ -30,6 +30,7 @@ use crate::{
     evaluate_pcode_runtime_scalar_expr_with_arrays, evaluate_pcode_runtime_string_expr_with_arrays,
     evaluate_pcode_string_function_call,
 };
+
 pub(crate) fn push_pcode_preview_host_action(
     operations: &mut Vec<PcodeRuntimeOperation>,
     module_name: &str,

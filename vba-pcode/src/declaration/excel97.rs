@@ -1,6 +1,7 @@
+use std::collections::BTreeSet;
+
 use super::{PcodeDeclarationContext, PcodeNameMap, pcode_type_name, read_u16_at, read_u32_at};
 use crate::{PcodeInstructionKind, PcodeModule, PcodeModuleInput, PcodeOwnedProcedureContext};
-use std::collections::BTreeSet;
 
 pub(crate) struct Excel97Procedure {
     pub(crate) context: PcodeOwnedProcedureContext,
@@ -28,7 +29,7 @@ impl PcodeDeclarationContext {
         {
             return None;
         }
-        let count = usize::from(read_u16_at(prefix, line_table.checked_add(4)?, false)?);
+        let count = read_u16_at(prefix, line_table.checked_add(4)?, false)? as usize;
         if Some(count) != input.line_count
             || line_table.checked_add(16 + count * 12)? != prefix.len()
         {

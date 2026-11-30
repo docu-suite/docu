@@ -1,16 +1,18 @@
+use docu_core::sylk::parse_sylk;
 use docu_core::{AnalysisOptions, DocumentFormat, DocumentSummary};
 
 use crate::file_info_model::SylkStructure;
+use crate::{DocuError, DocuResult};
 
 pub(crate) fn build_sylk_structure(
     raw: &[u8],
     summary: &DocumentSummary,
     options: &AnalysisOptions,
-) -> Result<Option<SylkStructure>, Box<dyn std::error::Error>> {
+) -> DocuResult<Option<SylkStructure>> {
     if summary.format != DocumentFormat::Sylk {
         return Ok(None);
     }
-    match docu_core::sylk::parse_sylk(raw) {
+    match parse_sylk(raw) {
         Ok(workbook) => Ok(Some(SylkStructure {
             creator: workbook.creator,
             macro_sheet: workbook.macro_sheet,
@@ -25,9 +27,10 @@ pub(crate) fn build_sylk_structure(
             names: workbook.names.len(),
             record_counts: workbook.record_counts,
         })),
-        Err(error) if options.strict => {
-            Err(format!("strict SYLK structure parse failed: {error}").into())
-        }
+        Err(error) if options.strict => Err(DocuError::strict_failure(
+            "strict SYLK structure parse failed",
+            error,
+        )),
         Err(_) => Ok(None),
     }
 }

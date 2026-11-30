@@ -1,3 +1,5 @@
+use std::array::from_fn;
+
 use super::*;
 use crate::runtime_declarations::PcodeModuleDeclarations;
 use crate::runtime_state::PcodeRuntimeState;
@@ -11,7 +13,7 @@ fn declaration(
         opcode: 0xf2,
         op_type,
         name: "VarDefn",
-        value: u32::from(id - 0x0200) * 8,
+        value: (id - 0x0200) as u32 * 8,
     });
     operands
 }
@@ -19,7 +21,7 @@ fn declaration(
 fn module(lines: Vec<Vec<PcodeInstructionKind>>) -> PcodeModule {
     let mut indirect_table = vec![0; 128];
     for id in (0x0200u16..=0x020e).step_by(2) {
-        let offset = usize::from(id - 0x0200) * 8;
+        let offset = (id - 0x0200) as usize * 8;
         indirect_table[offset + 2..offset + 4].copy_from_slice(&id.to_le_bytes());
     }
     PcodeModule {
@@ -524,7 +526,7 @@ fn fixed_array_declarations_keep_proven_bounds_and_complete_byte_values() {
         for (offset, value) in b"test".iter().enumerate() {
             lines.push(vec![
                 PcodeInstructionKind::LitDI2 {
-                    value: i16::from(*value),
+                    value: *value as i16,
                 },
                 PcodeInstructionKind::LitDI2 {
                     value: lower + offset as i16,
@@ -773,7 +775,7 @@ fn vba7_high_index_constant_names_keep_their_compiled_values() {
         0x00, 0x01, 0x00, 0xf2, 0x08, 0x98, 0x00, 0x00, 0x00, 0x5d, 0x44, 0xac, 0x00, 0x02, 0x00,
         0xf2, 0x08, 0xb0, 0x00, 0x00, 0x00,
     ];
-    let lines: [_; 3] = std::array::from_fn(|index| PcodeLineInput {
+    let lines: [_; 3] = from_fn(|index| PcodeLineInput {
         index,
         flags: 0,
         length: 12,

@@ -5,19 +5,19 @@ use docu_core::excel::{
 };
 use docu_win_rt::virtual_alloc_region_size;
 
-use crate::env::EnvironmentConfig;
-use crate::model::Workbook;
-use crate::parser::parse_formula;
-use crate::semantics::function_spec;
-
+use super::native_signature::NativePrototype;
 use super::{
     DiagnosticFlag, EvalResult, EvalStatus, InterpretationRecord, Interpreter, PendingSideEffect,
     binder, coercion, evaluate_binary_result, format_number, formula_source_display_text,
     formula_source_install_text, has_explicit_evaluator_handler, has_loop,
-    native_signature::NativePrototype, partial_formula_source_installs_as_formula,
-    runtime_defined_name_key, runtime_defined_name_uses_recovery,
-    should_install_partial_formula_source, unwrap_str_literal, wrap_str_literal,
+    partial_formula_source_installs_as_formula, runtime_defined_name_key,
+    runtime_defined_name_uses_recovery, should_install_partial_formula_source, unwrap_str_literal,
+    wrap_str_literal,
 };
+use crate::env::EnvironmentConfig;
+use crate::model::Workbook;
+use crate::parser::parse_formula;
+use crate::semantics::function_spec;
 
 #[test]
 fn wraps_and_unwraps_strings() {

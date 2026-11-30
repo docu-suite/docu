@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::str::from_utf8;
 
 use base64::Engine;
 use docu_win_rt::{WindowsCall, WindowsRuntime, WindowsStatus, WindowsValue};
@@ -12,10 +13,10 @@ use crate::ast::{
 use crate::emulator_support::{normalize_name, split_sheet_addr};
 use crate::env::{VbaEnvironment, VbaEnvironmentConfig};
 use crate::expr::{Expression, ExpressionArgument, ExpressionKind, LiteralKind};
-use crate::host_data::document_property_key;
-use crate::{Module, parse_module};
-
 pub use crate::host_data::HostData;
+use crate::host_data::document_property_key;
+use crate::triage::AUTO_ENTRYPOINTS;
+use crate::{Module, ParseOptions, parse_module};
 
 const TRACE_STRING_PREVIEW_CHARS: usize = 4096;
 
@@ -34,7 +35,7 @@ impl ModuleRuntimeSource {
         codepage: Option<u16>,
     ) -> Self {
         let source = source.into();
-        let module = parse_module(&source, &crate::ParseOptions::default());
+        let module = parse_module(&source, &ParseOptions::default());
         Self {
             path: path.into(),
             source,
@@ -639,7 +640,7 @@ impl<'a> Runtime<'a> {
     fn run(&mut self) {
         let explicit_entrypoints = !self.options.entrypoints.is_empty();
         let entrypoints = if !explicit_entrypoints {
-            crate::triage::AUTO_ENTRYPOINTS
+            AUTO_ENTRYPOINTS
                 .into_iter()
                 .map(ToString::to_string)
                 .collect::<Vec<_>>()
@@ -2570,7 +2571,7 @@ impl<'a> Runtime<'a> {
         let bytes = parse_hex_byte_string(&hex)?;
         let mut values = Vec::with_capacity(existing.len() + bytes.len());
         values.extend(existing.iter().cloned());
-        values.extend(bytes.into_iter().map(|byte| Value::Number(f64::from(byte))));
+        values.extend(bytes.into_iter().map(|byte| Value::Number(byte as f64)));
         Some(Value::Array(values))
     }
 
@@ -3626,7 +3627,7 @@ fn parse_hex_byte_string(value: &str) -> Option<Vec<u8>> {
     }
     let mut bytes = Vec::with_capacity(hex.len() / 2);
     for pair in hex.as_bytes().chunks_exact(2) {
-        let text = std::str::from_utf8(pair).ok()?;
+        let text = from_utf8(pair).ok()?;
         bytes.push(u8::from_str_radix(text, 16).ok()?);
     }
     Some(bytes)
@@ -3904,7 +3905,7 @@ fn value_from_byref_bytes(bytes: &[u8]) -> Option<Value> {
     }
     let mut value = 0u64;
     for (shift, byte) in bytes.iter().enumerate() {
-        value |= u64::from(*byte) << (shift * 8);
+        value |= (*byte as u64) << (shift * 8);
     }
     Some(Value::Number(value as f64))
 }

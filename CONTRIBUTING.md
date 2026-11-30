@@ -1,5 +1,7 @@
 # Contributing
 
+For Rust changes, start with the [Rust style guide](docs/rust-style.md). It covers how we name format fields, read untrusted bytes, model uncertainty, and document exceptions.
+
 ## Setup
 
 Use Rust 1.99 or newer. The repository pins the tested 1.99.0 toolchain with rustfmt and Clippy; rustup installs it automatically. Keep Cargo.lock checked in for reproducible suite builds.

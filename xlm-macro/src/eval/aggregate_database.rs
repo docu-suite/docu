@@ -1,15 +1,13 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
-use super::coercion;
 use super::criteria::countif_matches;
 use super::display_utils::unwrap_str_literal;
 use super::result_utils::{
     excel_div_zero_error, excel_num_error, excel_value_error, number_result, partial_text_result,
 };
 use super::statistics_descriptive::variance_from_numbers;
-use super::{EvalResult, EvalStatus, Interpreter, binder};
+use super::{EvalResult, EvalStatus, Interpreter, binder, coercion};
+use crate::parser::Expr;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum DatabaseFunctionKind {

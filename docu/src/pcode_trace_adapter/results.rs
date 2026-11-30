@@ -96,6 +96,7 @@ impl CallResults {
 #[cfg(test)]
 mod tests {
     use super::*;
+
     #[test]
     fn a_display_preview_is_not_used_as_the_host_call_buffer() {
         let mut r = CallResults::default();

@@ -1,12 +1,13 @@
-use docu_core::excel::{CellRef, Value, format_cell_ref};
+use std::mem::take;
 
-use crate::env_value::EnvValue;
+use docu_core::excel::{CellRef, Value, format_cell_ref};
 
 use super::display_utils::extract_strings;
 use super::types::{
     BranchFrame, DiagnosticFlag, EvalResult, EvalStatus, FunctionCallFrame, InterpretationRecord,
 };
 use super::{Interpreter, binder};
+use crate::env_value::EnvValue;
 
 impl Interpreter {
     pub(super) fn handle_record(
@@ -30,7 +31,7 @@ impl Interpreter {
         parent_result: &EvalResult,
         indent: usize,
     ) -> bool {
-        let pending = std::mem::take(&mut self.pending_side_effects);
+        let pending = take(&mut self.pending_side_effects);
         let mut emitted_for_parent_cell = false;
         for effect in pending {
             let same_cell = effect.cell == *parent_cell;
@@ -59,7 +60,7 @@ impl Interpreter {
         current: &CellRef,
         indent: usize,
     ) {
-        let pending = std::mem::take(&mut self.pending_environment_records);
+        let pending = take(&mut self.pending_environment_records);
         for text in pending {
             self.push_filtered_record(
                 records,
@@ -76,7 +77,7 @@ impl Interpreter {
         current: &CellRef,
         indent: usize,
     ) {
-        let pending = std::mem::take(&mut self.pending_external_function_records);
+        let pending = take(&mut self.pending_external_function_records);
         for text in pending {
             self.push_filtered_record(
                 records,
@@ -97,7 +98,7 @@ impl Interpreter {
         current: &CellRef,
         indent: usize,
     ) {
-        let pending = std::mem::take(&mut self.pending_unresolved_value_records);
+        let pending = take(&mut self.pending_unresolved_value_records);
         for text in pending {
             let emit_key = format!("emit:{}:{}", current, unresolved_value_category(&text));
             if !self.unresolved_value_seen.insert(emit_key) {
@@ -118,7 +119,7 @@ impl Interpreter {
         current: &CellRef,
         indent: usize,
     ) {
-        let pending = std::mem::take(&mut self.pending_semantic_records);
+        let pending = take(&mut self.pending_semantic_records);
         for text in pending {
             self.push_filtered_record(
                 records,

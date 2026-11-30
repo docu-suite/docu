@@ -1,17 +1,20 @@
 #![allow(dead_code)]
 
-use std::fs;
+use std::collections::BTreeMap;
+use std::env::var;
 use std::io::{Cursor, Read};
 use std::path::{Path, PathBuf};
+use std::str::from_utf8;
 use std::sync::Arc;
-use std::thread;
+use std::{fs, thread};
 
-use docu_core::DocumentMetadata;
+use docu_core::crypto::decrypt_ooxml_package;
 use docu_core::spreadsheet::extract_ooxml_workbook_cells_bytes;
 use docu_core::vba::{
     VbaExtractionOptions, extract_vba_projects_bytes_with_options, safe_module_file_name,
 };
 use docu_core::word::extract_word_document_text_bytes;
+use docu_core::{ContainerKind, DocumentMetadata};
 use serde::{Deserialize, Serialize};
 use vba_macro::ast::{
     CaseClause, FileRecordRange, FileSystemOperation, ForControl, LoopCondition, SettingsOperation,
@@ -58,7 +61,7 @@ pub fn case_dirs(kind: &str) -> Vec<PathBuf> {
     );
     let mut dirs = Vec::new();
     collect_case_dirs(&root, kind, &mut dirs);
-    if let Ok(filter) = std::env::var(PUBLIC_CASE_FILTER_ENV) {
+    if let Ok(filter) = var(PUBLIC_CASE_FILTER_ENV) {
         dirs.retain(|dir| {
             dir.file_name()
                 .and_then(|name| name.to_str())
@@ -121,7 +124,7 @@ where
 }
 
 fn test_jobs() -> usize {
-    std::env::var("DOCU_TEST_JOBS")
+    var("DOCU_TEST_JOBS")
         .ok()
         .and_then(|value| value.parse::<usize>().ok())
         .filter(|value| *value > 0)
@@ -387,7 +390,7 @@ fn public_struct_has_vba_project(path: &Path) -> bool {
 pub fn regenerate_scripts(case_dir: &Path) {
     let (case_name, mut sample) = read_sample_bytes(case_dir);
     if docu_core::analyze_document_bytes(&case_name, &sample)
-        .is_ok_and(|summary| summary.container == docu_core::ContainerKind::OoxmlEncryptedPackage)
+        .is_ok_and(|summary| summary.container == ContainerKind::OoxmlEncryptedPackage)
     {
         let metadata = case_metadata(case_dir);
         let password = metadata
@@ -395,7 +398,7 @@ pub fn regenerate_scripts(case_dir: &Path) {
             .and_then(|metadata| metadata.passwords.as_ref())
             .and_then(|passwords| passwords.get(&case_name))
             .map(String::as_str);
-        sample = docu_core::crypto::decrypt_ooxml_package(&sample, password)
+        sample = decrypt_ooxml_package(&sample, password)
             .unwrap_or_else(|error| panic!("unable to decrypt VBA input {case_name}: {error}"))
             .expect("encrypted package was identified")
             .package;
@@ -405,7 +408,7 @@ pub fn regenerate_scripts(case_dir: &Path) {
         .unwrap_or_else(|error| panic!("unable to extract VBA from {case_name}: {error}"));
     let scripts_dir = scripts_dir(case_dir);
     let standalone = if projects.is_empty() {
-        std::str::from_utf8(&sample).ok().filter(|source| {
+        from_utf8(&sample).ok().filter(|source| {
             !source.contains('\0')
                 && parse_module(source, &ParseOptions::default())
                     .items
@@ -621,7 +624,7 @@ struct CaseMetadata {
     source: Option<String>,
     codepage: Option<u16>,
     emulator_entrypoints: Option<Vec<String>>,
-    passwords: Option<std::collections::BTreeMap<String, String>>,
+    passwords: Option<BTreeMap<String, String>>,
 }
 
 fn case_metadata(case_dir: &Path) -> Option<CaseMetadata> {

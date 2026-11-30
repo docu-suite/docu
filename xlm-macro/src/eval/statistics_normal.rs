@@ -1,7 +1,5 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::display_utils::format_number;
 use super::result_utils::{
     excel_div_zero_error, excel_na_error, excel_num_error, excel_value_error, number_result,
@@ -9,6 +7,7 @@ use super::result_utils::{
 };
 use super::statistics_distribution::{inverse_normal_cdf, normal_cdf, normal_pdf};
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn standardize_handler(

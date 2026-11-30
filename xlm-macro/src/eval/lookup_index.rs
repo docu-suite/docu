@@ -1,10 +1,9 @@
 use docu_core::excel::{CellRef, RangeRef, Value, column_to_index, index_to_column};
 
-use crate::parser::{Expr, ParsedCellRef};
-
 use super::reference_utils::format_relative_cell_ref;
 use super::result_utils::{excel_ref_error, partial_text_result};
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::{Expr, ParsedCellRef};
 
 impl Interpreter {
     pub(super) fn index_handler(

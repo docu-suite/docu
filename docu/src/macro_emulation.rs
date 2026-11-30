@@ -1,3 +1,4 @@
+use crate::DocuResult;
 use crate::emul_model::DocumentEmulationOptions;
 use crate::runtime::DocumentRuntime;
 use crate::trace_model::Trace;
@@ -9,7 +10,7 @@ pub(crate) fn emulate_macro_engines(
     runtime: &DocumentRuntime,
     options: &DocumentEmulationOptions,
     doc_label: &str,
-) -> Result<(), Box<dyn std::error::Error>> {
+) -> DocuResult<()> {
     let mut vba_trace = Trace::document();
     let vba_outcome = emulate_vba_document(
         &mut vba_trace,

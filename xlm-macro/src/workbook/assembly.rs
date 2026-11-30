@@ -27,9 +27,8 @@ pub(super) fn add_loaded_cell(sheet: &mut Sheet, loaded: LoadedCell) {
 mod tests {
     use docu_core::excel::{Sheet, SheetType};
 
-    use crate::model::Workbook;
-
     use super::{LoadedCell, add_loaded_cell};
+    use crate::model::Workbook;
 
     #[test]
     fn inserts_macro_and_worksheet_sheets() {

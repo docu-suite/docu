@@ -1,6 +1,8 @@
 use docu_core::crypto::decrypt_ooxml_package;
 use docu_core::{AnalysisOptions, ContainerKind, DocumentSummary};
 
+use crate::{DocuError, DocuResult};
+
 pub(crate) struct EffectiveDocument {
     pub(crate) file_name: String,
     pub(crate) raw: Vec<u8>,
@@ -17,7 +19,7 @@ pub(crate) fn effective_document(
     summary: &DocumentSummary,
     options: &AnalysisOptions,
     password: Option<&str>,
-) -> Result<EffectiveDocument, Box<dyn std::error::Error>> {
+) -> DocuResult<EffectiveDocument> {
     if summary.container == ContainerKind::OoxmlEncryptedPackage {
         match decrypt_ooxml_package(raw, password) {
             Ok(Some(decrypted)) => {
@@ -35,7 +37,10 @@ pub(crate) fn effective_document(
             }
             Ok(None) => {}
             Err(error) if options.strict => {
-                return Err(format!("strict encrypted OOXML decrypt failed: {error}").into());
+                return Err(DocuError::strict_failure(
+                    "strict encrypted OOXML decrypt failed",
+                    error,
+                ));
             }
             Err(_) => {}
         }

@@ -1,6 +1,7 @@
 //! Static source evidence. A token or literal is not evidence that a procedure executed.
-use serde::Serialize;
 use std::net::Ipv4Addr;
+
+use serde::Serialize;
 
 use crate::{ModuleItem, TokenKind, lex, parse_module};
 
@@ -100,6 +101,7 @@ pub fn scan_source(source: &str) -> Vec<SourceEvidence> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
     #[test]
     fn separates_declared_entrypoints_from_comments_and_string_mentions() {
         let source = "Sub AutoOpen()\n' CreateObject https://ignored.invalid\nMsgBox \"Shell 192.0.2.1\"\nEnd Sub";

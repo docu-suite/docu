@@ -1,6 +1,8 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::f64::consts::PI;
 use std::time::{Duration, Instant};
 
+use docu_core::excel::{CellRef, RangeRef, Value, parse_cell_addr};
 use docu_win_rt::{MemoryRecord, WindowsCall, WindowsRuntime};
 
 use crate::env::{EmulationEnvironment, EnvironmentConfig};
@@ -10,7 +12,6 @@ use crate::semantics::{
     function_spec, is_lightweight_command_noop, resolve_function_name,
     resolve_function_name_details,
 };
-use docu_core::excel::{CellRef, RangeRef, Value, parse_cell_addr};
 
 mod aggregate;
 mod aggregate_conditional;
@@ -101,21 +102,20 @@ mod values;
 
 use self::aggregate_conditional::ConditionalAggregateKind;
 use self::aggregate_database::DatabaseFunctionKind;
+use self::date_time::DatePart;
 pub(crate) use self::display_utils::{format_number, unwrap_str_literal, wrap_str_literal};
+use self::expr_utils::function_name_literal;
 use self::finance_types::{
     BondPriceKind, BondYieldKind, CouponKind, DiscountSecurityKind, DurationKind,
     FinancialValueKind, OddCouponKind, TbillKind,
 };
+use self::flow_utils::{has_loop, should_suppress_parent_after_side_effect};
 use self::formula_source::{
     formula_source_display_text, formula_source_install_parts, formula_source_install_text,
     formula_source_parts_have_expressions, partial_formula_source_installs_as_formula,
     should_install_partial_formula_source, value_source_display_text,
 };
 pub use self::handler_inventory::has_explicit_evaluator_handler;
-
-use self::date_time::DatePart;
-use self::expr_utils::function_name_literal;
-use self::flow_utils::{has_loop, should_suppress_parent_after_side_effect};
 use self::math::SumSquaresKind;
 use self::math_bessel::BesselKind;
 use self::name_utils::{
@@ -1415,8 +1415,8 @@ impl Interpreter {
             "LCM" => handler_bound_text_then_flag!(gcd_lcm_handler, true),
             "PI" => EvalResult::new(
                 EvalStatus::FullEvaluation,
-                Value::Number(std::f64::consts::PI),
-                format_number(std::f64::consts::PI),
+                Value::Number(PI),
+                format_number(PI),
             ),
             "SIGN" => handler_bound_text!(sign_handler),
             "GESTEP" => handler_bound_text!(gestep_handler),

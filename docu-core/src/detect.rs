@@ -1,28 +1,52 @@
+//! Format detection and recursive collection of document evidence.
+
+mod format;
+mod summary;
+
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt;
 use std::fs::File;
 use std::io::{Cursor, Read};
 use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, Utc};
 use encoding_rs::Encoding;
-use serde::Serialize;
 use zip::ZipArchive;
 
+pub use self::format::{ContainerKind, DocumentFormat, OfficeFamily};
+pub use self::summary::{AnalysisOptions, DocumentMetadata, DocumentSignals, DocumentSummary};
+use self::summary::{merge_child_recursive_signals, seed_recursive_signals_from_current};
 use crate::biff::{
     BiffRecordIter, BiffTextEncoding, BiffVersion, RECORD_CODE_PAGE, RECORD_EXTERN_NAME,
     RECORD_SUPBOOK, has_biff_workbook_stream, looks_like_raw_biff_workbook, parse_biff_codepage,
     parse_biff_extern_name_record, parse_biff_string, parse_biff_version,
     read_biff_workbook_stream, scan_biff_workbook_stream_flags,
 };
-use crate::ooxml::{is_zip_checksum_error, is_zip_read_recoverable_as_missing};
+use crate::cfb::{looks_like_cfb, recover_cfb_streams, root_storage_clsid};
+use crate::dde::{DdePayload, parse_dde_field_instructions, parse_dde_reference};
+pub use crate::error::{DocuCoreError, Result};
+use crate::internet_shortcut::{looks_like_internet_shortcut_text, parse_internet_shortcut};
+use crate::mime::{MimePart, analyze_internet_message, looks_like_internet_message};
+use crate::ole::parse_ole_object;
+use crate::onenote::{analyze_onenote_bytes, looks_like_onenote};
+use crate::ooxml::{
+    CONTENT_TYPES_PART, ZIP_RECORD_PREFIX, ZipLocalFileEntry, has_office_main_part,
+    is_zip_checksum_error, is_zip_read_recoverable_as_missing, parse_relationships,
+    recover_zip_local_file_entries,
+};
+use crate::rtf::{
+    analyze_rtf_bytes, extract_field_instructions, extract_objdata, has_tolerated_short_rtf_header,
+};
+use crate::shell_link::looks_like_shell_link;
+use crate::sylk::{looks_like_sylk, parse_sylk};
+use crate::tnef::looks_like_tnef;
+use crate::vba::{
+    VbaExtractionOptions, extract_vba_projects_bytes_with_options, is_ooxml_embedded_document_name,
+    powerpoint_cfb_has_vba_project,
+};
+use crate::word::extract_word_document_text_bytes;
 use crate::xlsb::{XlsbRecordIter, decode_xlsb_wide_string};
-use crate::{DdeFormat, DdeIndicator, DdeKind, ExploitIndicator, UnsupportedFeature};
+use crate::{DdeFormat, DdeIndicator, DdeKind, ExploitIndicator, UnsupportedFeature, exploit};
 
-// [MS-CFB] 2.2 Compound File Header signature.
-const CFB_MAGIC: &[u8] = &[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
-// [ECMA-376] OPC packages are ZIP containers with Office content-type parts.
-const ZIP_MAGIC: &[u8] = &[0x50, 0x4B];
 const MAX_SCAN_BYTES: usize = 1024 * 1024;
 const XLSB_BRT_BEGIN_SUP_BOOK: u16 = 0x0168;
 const XLSB_BRT_BEGIN_DDE_ITEM: u16 = 0x0241;
@@ -31,453 +55,6 @@ const XLSB_EXTERNAL_REFERENCE_DDE: u16 = 0x0001;
 // [MS-OLEPS] SummaryInformation and DocumentSummaryInformation property sets.
 const SUMMARY_INFORMATION_STREAM: &str = "/\u{0005}SummaryInformation";
 const DOCUMENT_SUMMARY_INFORMATION_STREAM: &str = "/\u{0005}DocumentSummaryInformation";
-#[derive(Debug, thiserror::Error)]
-pub enum DocuCoreError {
-    #[error("I/O error: {0}")]
-    Io(#[from] std::io::Error),
-    #[error("ZIP error: {0}")]
-    Zip(#[from] zip::result::ZipError),
-    #[error("XML parse error: {0}")]
-    Xml(#[from] roxmltree::Error),
-    #[error("invalid input: {0}")]
-    InvalidInput(String),
-    #[error("unsupported: {0}")]
-    Unsupported(String),
-}
-
-pub type Result<T> = std::result::Result<T, DocuCoreError>;
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ContainerKind {
-    Cfb,
-    OleObject,
-    Biff,
-    OoxmlZip,
-    OoxmlEncryptedPackage,
-    OneNote,
-    Xml,
-    Rtf,
-    Text,
-    Csv,
-    Zip,
-    Unknown,
-}
-
-impl ContainerKind {
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Cfb => "CFB compound file",
-            Self::OleObject => "MS-OLEDS OLE object",
-            Self::Biff => "BIFF workbook stream",
-            Self::OoxmlZip => "OPC/OOXML ZIP package",
-            Self::OoxmlEncryptedPackage => "encrypted OOXML package in CFB",
-            Self::OneNote => "OneNote revision store file",
-            Self::Xml => "XML document",
-            Self::Rtf => "RTF document",
-            Self::Text => "text document",
-            Self::Csv => "text/CSV-like document",
-            Self::Zip => "ZIP archive",
-            Self::Unknown => "unknown",
-        }
-    }
-}
-
-impl fmt::Display for ContainerKind {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(self.label())
-    }
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum OfficeFamily {
-    Excel,
-    Word,
-    PowerPoint,
-    Publisher,
-    Outlook,
-    OneNote,
-    Unknown,
-}
-
-impl OfficeFamily {
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Excel => "Excel",
-            Self::Word => "Word",
-            Self::PowerPoint => "PowerPoint",
-            Self::Publisher => "Publisher",
-            Self::Outlook => "Outlook",
-            Self::OneNote => "OneNote",
-            Self::Unknown => "unknown",
-        }
-    }
-}
-
-impl fmt::Display for OfficeFamily {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(self.label())
-    }
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum DocumentFormat {
-    Xls,
-    Xlsb,
-    Xlsm,
-    Xlsx,
-    Xltm,
-    Xltx,
-    Xlam,
-    Sylk,
-    Doc,
-    Docm,
-    Docx,
-    WordXml,
-    Dotm,
-    Dotx,
-    Ppt,
-    Ppa,
-    Ppsm,
-    Ppsx,
-    Potm,
-    Potx,
-    Pptm,
-    Pptx,
-    Ppam,
-    Pub,
-    OutlookMsg,
-    OutlookTemplate,
-    OutlookFileAttachment,
-    InternetMessage,
-    InternetShortcut,
-    ShellLink,
-    OneNoteSection,
-    AutodeskInventorPart,
-    Rtf,
-    VbaSource,
-    OfficeTheme,
-    OfficeThemeOverride,
-    OfficeDrawingRestore,
-    OfficeChartLegacy,
-    OfficePresentationAuxiliary,
-    SpreadsheetXml2003,
-    Csv,
-    Zip,
-    OoxmlEncrypted,
-    OleObject,
-    Xps,
-    Unknown,
-}
-
-impl DocumentFormat {
-    pub fn family(self) -> OfficeFamily {
-        match self {
-            Self::Xls
-            | Self::Xlsb
-            | Self::Xlsm
-            | Self::Xlsx
-            | Self::Xltm
-            | Self::Xltx
-            | Self::Xlam
-            | Self::Sylk
-            | Self::SpreadsheetXml2003 => OfficeFamily::Excel,
-            // RTF 1.9.1 is a word-processing interchange format supported by
-            // Word; classify it with Word-family documents for suite summaries.
-            Self::Doc
-            | Self::Docm
-            | Self::Docx
-            | Self::WordXml
-            | Self::Dotm
-            | Self::Dotx
-            | Self::Rtf => OfficeFamily::Word,
-            Self::Ppt
-            | Self::Ppa
-            | Self::Ppsm
-            | Self::Ppsx
-            | Self::Potm
-            | Self::Potx
-            | Self::Pptm
-            | Self::Pptx
-            | Self::Ppam
-            | Self::OfficePresentationAuxiliary => OfficeFamily::PowerPoint,
-            Self::Pub => OfficeFamily::Publisher,
-            Self::OutlookMsg
-            | Self::OutlookTemplate
-            | Self::OutlookFileAttachment
-            | Self::InternetMessage => OfficeFamily::Outlook,
-            Self::OneNoteSection => OfficeFamily::OneNote,
-            _ => OfficeFamily::Unknown,
-        }
-    }
-
-    pub fn is_excel(self) -> bool {
-        self.family() == OfficeFamily::Excel
-    }
-
-    pub fn extension(self) -> Option<&'static str> {
-        match self {
-            Self::Xls => Some("xls"),
-            Self::Xlsb => Some("xlsb"),
-            Self::Xlsm => Some("xlsm"),
-            Self::Xlsx => Some("xlsx"),
-            Self::Xltm => Some("xltm"),
-            Self::Xltx => Some("xltx"),
-            Self::Xlam => Some("xlam"),
-            Self::Sylk => Some("slk"),
-            Self::Doc => Some("doc"),
-            Self::Docm => Some("docm"),
-            Self::Docx => Some("docx"),
-            Self::WordXml => Some("xml"),
-            Self::Dotm => Some("dotm"),
-            Self::Dotx => Some("dotx"),
-            Self::Ppt => Some("ppt"),
-            Self::Ppa => Some("ppa"),
-            Self::Ppsm => Some("ppsm"),
-            Self::Ppsx => Some("ppsx"),
-            Self::Potm => Some("potm"),
-            Self::Potx => Some("potx"),
-            Self::Pptm => Some("pptm"),
-            Self::Pptx => Some("pptx"),
-            Self::Ppam => Some("ppam"),
-            Self::Pub => Some("pub"),
-            Self::OutlookMsg => Some("msg"),
-            Self::OutlookTemplate => Some("oft"),
-            Self::InternetMessage => Some("eml"),
-            Self::InternetShortcut => Some("url"),
-            Self::ShellLink => Some("lnk"),
-            Self::OneNoteSection => Some("one"),
-            Self::AutodeskInventorPart => Some("ipt"),
-            Self::Rtf => Some("rtf"),
-            Self::VbaSource => Some("vba"),
-            Self::OfficeTheme => Some("thmx"),
-            Self::SpreadsheetXml2003 => Some("xml"),
-            Self::Csv => Some("csv"),
-            Self::Zip => Some("zip"),
-            Self::Xps => Some("xps"),
-            Self::OutlookFileAttachment
-            | Self::OfficeThemeOverride
-            | Self::OfficeDrawingRestore
-            | Self::OfficeChartLegacy
-            | Self::OfficePresentationAuxiliary
-            | Self::OoxmlEncrypted
-            | Self::OleObject
-            | Self::Unknown => None,
-        }
-    }
-
-    pub fn corpus_format_label(self) -> Option<&'static str> {
-        match self {
-            Self::OutlookFileAttachment => Some("outlook-file-attachment"),
-            Self::OfficeTheme => Some("office-theme"),
-            Self::OfficeThemeOverride => Some("office-theme-override"),
-            Self::OfficeDrawingRestore => Some("office-drawing-restore"),
-            Self::OfficeChartLegacy => Some("office-chart-legacy"),
-            Self::OfficePresentationAuxiliary => Some("office-presentation-auxiliary"),
-            Self::SpreadsheetXml2003 => Some("spreadsheet-xml-2003"),
-            Self::WordXml => Some("word-xml"),
-            Self::ShellLink => Some("lnk"),
-            Self::OoxmlEncrypted => Some("encrypted-ooxml"),
-            Self::OleObject => Some("ole-object"),
-            Self::Unknown => None,
-            _ => self.extension(),
-        }
-    }
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Xls => "Excel 97-2003 workbook (.xls)",
-            Self::Xlsb => "Excel binary workbook (.xlsb)",
-            Self::Xlsm => "Excel macro-enabled workbook (.xlsm)",
-            Self::Xlsx => "Excel workbook (.xlsx)",
-            Self::Xltm => "Excel macro-enabled template (.xltm)",
-            Self::Xltx => "Excel template (.xltx)",
-            Self::Xlam => "Excel macro-enabled add-in (.xlam)",
-            Self::Sylk => "Excel SYLK spreadsheet (.slk)",
-            Self::Doc => "Word 97-2003 document (.doc)",
-            Self::Docm => "Word macro-enabled document (.docm)",
-            Self::Docx => "Word document (.docx)",
-            Self::WordXml => "Word XML document",
-            Self::Dotm => "Word macro-enabled template (.dotm)",
-            Self::Dotx => "Word template (.dotx)",
-            Self::Ppt => "PowerPoint 97-2003 presentation (.ppt)",
-            Self::Ppa => "PowerPoint 97-2003 add-in or wizard (.ppa/.pwz)",
-            Self::Ppsm => "PowerPoint macro-enabled slideshow (.ppsm)",
-            Self::Ppsx => "PowerPoint slideshow (.ppsx)",
-            Self::Potm => "PowerPoint macro-enabled template (.potm)",
-            Self::Potx => "PowerPoint template (.potx)",
-            Self::Pptm => "PowerPoint macro-enabled presentation (.pptm)",
-            Self::Pptx => "PowerPoint presentation (.pptx)",
-            Self::Ppam => "PowerPoint macro-enabled add-in (.ppam)",
-            Self::Pub => "Microsoft Publisher document (.pub)",
-            Self::OutlookMsg => "Outlook 97-2003 item file (.msg)",
-            Self::OutlookTemplate => "Outlook 97-2003 item template (.oft)",
-            Self::OutlookFileAttachment => "Outlook file attachment OLE object",
-            Self::InternetMessage => "Internet message (.eml/message-rfc822)",
-            Self::InternetShortcut => "Internet Shortcut (.url)",
-            Self::ShellLink => "Windows Shell Link (.lnk)",
-            Self::OneNoteSection => "OneNote section (.one)",
-            Self::AutodeskInventorPart => "Autodesk Inventor part document (.ipt)",
-            Self::Rtf => "Rich Text Format document (.rtf)",
-            Self::VbaSource => "VBA source module",
-            Self::OfficeTheme => "Office theme package (.thmx)",
-            Self::OfficeThemeOverride => "Office theme override package",
-            Self::OfficeDrawingRestore => "Office drawing restore package",
-            Self::OfficeChartLegacy => "Office chart legacy package",
-            Self::OfficePresentationAuxiliary => "Office presentation auxiliary package",
-            Self::SpreadsheetXml2003 => "Excel 2003 XML spreadsheet",
-            Self::Csv => "CSV-like text",
-            Self::Zip => "ZIP archive",
-            Self::OoxmlEncrypted => "encrypted OOXML package",
-            Self::OleObject => "MS-OLEDS OLE object",
-            Self::Xps => "XML Paper Specification package (.xps)",
-            Self::Unknown => "unknown",
-        }
-    }
-}
-
-impl fmt::Display for DocumentFormat {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(self.label())
-    }
-}
-
-#[derive(Clone, Debug, Serialize)]
-pub struct DocumentSummary {
-    pub file_name: String,
-    pub size: u64,
-    pub metadata: DocumentMetadata,
-    pub container: ContainerKind,
-    pub format: DocumentFormat,
-    pub office_family: OfficeFamily,
-    pub encrypted: bool,
-    pub vba_project: bool,
-    pub xlm_macros: Option<bool>,
-    pub dde_indicators: bool,
-    pub dde: Vec<DdeIndicator>,
-    pub exploits: Vec<ExploitIndicator>,
-    pub embedded_objects: usize,
-    pub external_relationships: usize,
-    pub recursive_signals: DocumentSignals,
-    pub part_count: Option<usize>,
-    pub stream_count: Option<usize>,
-    pub storage_count: Option<usize>,
-    pub warnings: Vec<String>,
-    pub unsupported_features: Vec<UnsupportedFeature>,
-    pub hints: Vec<String>,
-}
-
-#[derive(Clone, Debug, Default, Serialize)]
-pub struct DocumentSignals {
-    pub vba_project: bool,
-    pub xlm_macros: Option<bool>,
-    pub dde_indicators: bool,
-    pub exploit_indicators: bool,
-    pub embedded_objects: usize,
-    pub external_relationships: usize,
-}
-
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub struct AnalysisOptions {
-    pub strict: bool,
-}
-
-#[derive(Clone, Debug, Default, Serialize)]
-pub struct DocumentMetadata {
-    pub codepage: Option<u16>,
-    pub title: Option<String>,
-    pub subject: Option<String>,
-    pub author: Option<String>,
-    pub last_saved_by: Option<String>,
-    pub company: Option<String>,
-    pub manager: Option<String>,
-    pub application: Option<String>,
-    pub created: Option<String>,
-    pub modified: Option<String>,
-}
-
-impl DocumentMetadata {
-    pub fn is_empty(&self) -> bool {
-        self.codepage.is_none()
-            && self.title.is_none()
-            && self.subject.is_none()
-            && self.author.is_none()
-            && self.last_saved_by.is_none()
-            && self.company.is_none()
-            && self.manager.is_none()
-            && self.application.is_none()
-            && self.created.is_none()
-            && self.modified.is_none()
-    }
-}
-
-impl DocumentSummary {
-    fn new(file_name: &str, raw: &[u8]) -> Self {
-        Self {
-            file_name: file_name.to_string(),
-            size: raw.len() as u64,
-            metadata: DocumentMetadata::default(),
-            container: ContainerKind::Unknown,
-            format: DocumentFormat::Unknown,
-            office_family: OfficeFamily::Unknown,
-            encrypted: false,
-            vba_project: false,
-            xlm_macros: None,
-            dde_indicators: false,
-            dde: Vec::new(),
-            exploits: Vec::new(),
-            embedded_objects: 0,
-            external_relationships: 0,
-            recursive_signals: DocumentSignals::default(),
-            part_count: None,
-            stream_count: None,
-            storage_count: None,
-            warnings: Vec::new(),
-            unsupported_features: Vec::new(),
-            hints: Vec::new(),
-        }
-    }
-
-    fn set_format(&mut self, format: DocumentFormat) {
-        self.format = format;
-        self.office_family = format.family();
-    }
-}
-
-fn merge_xlm_signal(target: &mut Option<bool>, source: Option<bool>) {
-    if source == Some(true) {
-        *target = Some(true);
-    } else if target.is_none() {
-        *target = source;
-    }
-}
-
-fn merge_recursive_signals(target: &mut DocumentSignals, source: &DocumentSignals) {
-    target.vba_project |= source.vba_project;
-    merge_xlm_signal(&mut target.xlm_macros, source.xlm_macros);
-    target.dde_indicators |= source.dde_indicators;
-    target.exploit_indicators |= source.exploit_indicators;
-    target.embedded_objects += source.embedded_objects;
-    target.external_relationships += source.external_relationships;
-}
-
-fn merge_child_recursive_signals(parent: &mut DocumentSummary, child: &DocumentSummary) {
-    merge_recursive_signals(&mut parent.recursive_signals, &child.recursive_signals);
-}
-
-fn seed_recursive_signals_from_current(summary: &mut DocumentSummary) {
-    summary.recursive_signals.vba_project |= summary.vba_project;
-    merge_xlm_signal(
-        &mut summary.recursive_signals.xlm_macros,
-        summary.xlm_macros,
-    );
-    summary.recursive_signals.dde_indicators |= summary.dde_indicators;
-    summary.recursive_signals.exploit_indicators |= !summary.exploits.is_empty();
-    summary.recursive_signals.embedded_objects += summary.embedded_objects;
-    summary.recursive_signals.external_relationships += summary.external_relationships;
-}
 
 pub fn analyze_document(path: &Path) -> Result<DocumentSummary> {
     analyze_document_with_options(path, &AnalysisOptions::default())
@@ -509,23 +86,23 @@ pub fn analyze_document_bytes_with_options(
 
     // [MS-ONESTORE] 2.3.1 OneNote revision store files begin with
     // Header.guidFileType `{7B5C52E4-D88C-4DA7-AEB1-5378D02996D3}`.
-    if crate::onenote::looks_like_onenote(raw) {
+    if looks_like_onenote(raw) {
         analyze_onenote(raw, &mut summary, options)?;
     // [MS-CFB] Office binary documents and encrypted OOXML packages use CFB.
-    } else if raw.starts_with(CFB_MAGIC) {
+    } else if looks_like_cfb(raw) {
         analyze_cfb(raw, &mut summary, options)?;
     // [ECMA-376] OOXML and generic packages use ZIP/OPC.
-    } else if raw.starts_with(ZIP_MAGIC) {
+    } else if raw.starts_with(ZIP_RECORD_PREFIX) {
         analyze_zip(raw, &mut summary, options)?;
     // RTF 1.9.1 starts with the `{\rtf` header control sequence.
     } else if looks_like_rtf(raw) {
         analyze_rtf(raw, &mut summary, options);
-    } else if crate::sylk::looks_like_sylk(raw) {
+    } else if looks_like_sylk(raw) {
         analyze_sylk(raw, &mut summary, options)?;
     } else if looks_like_raw_biff_workbook(raw) {
         analyze_raw_biff_workbook(raw, &mut summary);
     // [MS-OLEDS] OLE 1.0 object wrapper bytes, such as RTF `\objdata`.
-    } else if crate::ole::parse_ole_object(raw).is_some() {
+    } else if parse_ole_object(raw).is_some() {
         analyze_ole_object(raw, &mut summary, options);
     } else if looks_like_spreadsheet_xml(raw) {
         summary.container = ContainerKind::Xml;
@@ -546,10 +123,10 @@ pub fn analyze_document_bytes_with_options(
     } else if looks_like_xml(raw) {
         summary.container = ContainerKind::Xml;
         summary.exploits.extend(extract_xml_exploits("xml", raw));
-    } else if crate::mime::looks_like_internet_message(file_name, raw) {
+    } else if looks_like_internet_message(file_name, raw) {
         summary.container = ContainerKind::Text;
         summary.set_format(DocumentFormat::InternetMessage);
-        if let Some(message) = crate::mime::analyze_internet_message(raw) {
+        if let Some(message) = analyze_internet_message(raw) {
             summary.embedded_objects = count_mime_payload_parts(&message.root);
             summary.external_relationships = count_mail_url_indicators(&message);
             summary.exploits = extract_mime_exploits(raw, &message);
@@ -558,25 +135,21 @@ pub fn analyze_document_bytes_with_options(
         summary.container = ContainerKind::Text;
         summary.set_format(DocumentFormat::InternetShortcut);
         let text = String::from_utf8_lossy(&raw[..raw.len().min(MAX_SCAN_BYTES)]);
-        if crate::internet_shortcut::parse_internet_shortcut(&text)
-            .is_some_and(|shortcut| shortcut.mhtml_targets().is_some())
+        if parse_internet_shortcut(&text).is_some_and(|shortcut| shortcut.mhtml_targets().is_some())
         {
             summary.warnings.push("Internet Shortcut routes a remote target through MHTML/x-usc and MSHTML; the remote response was not inspected, so this alone does not establish an exact CVE".to_string());
         }
         summary
             .exploits
-            .extend(crate::exploit::detect_internet_shortcut_exploits(
+            .extend(exploit::detect_internet_shortcut_exploits(
                 "internet-shortcut",
                 &text,
             ));
-    } else if crate::shell_link::looks_like_shell_link(raw) {
+    } else if looks_like_shell_link(raw) {
         summary.set_format(DocumentFormat::ShellLink);
         summary
             .exploits
-            .extend(crate::exploit::detect_shell_link_exploits(
-                "shell-link",
-                raw,
-            ));
+            .extend(exploit::detect_shell_link_exploits("shell-link", raw));
     } else if looks_like_vba_source(file_name, raw) {
         summary.container = ContainerKind::Text;
         summary.set_format(DocumentFormat::VbaSource);
@@ -599,7 +172,7 @@ fn analyze_onenote(
 ) -> Result<()> {
     summary.container = ContainerKind::OneNote;
     summary.set_format(DocumentFormat::OneNoteSection);
-    match crate::onenote::analyze_onenote_bytes(raw, options.strict) {
+    match analyze_onenote_bytes(raw, options.strict) {
         Ok(analysis) => {
             summary.embedded_objects = analysis.file_data_store_objects.len();
             summary.warnings.extend(analysis.warnings);
@@ -612,14 +185,13 @@ fn analyze_onenote(
     Ok(())
 }
 
-fn count_mime_payload_parts(part: &crate::mime::MimePart) -> usize {
-    let current = usize::from(
-        part.filename.is_some()
-            || part
-                .content_disposition
-                .as_deref()
-                .is_some_and(|value| value.to_ascii_lowercase().contains("attachment")),
-    );
+fn count_mime_payload_parts(part: &MimePart) -> usize {
+    let current = (part.filename.is_some()
+        || part
+            .content_disposition
+            .as_deref()
+            .is_some_and(|value| value.to_ascii_lowercase().contains("attachment")))
+        as usize;
     current
         + part
             .parts
@@ -639,7 +211,7 @@ fn count_mail_url_indicators(message: &crate::mime::InternetMessage) -> usize {
     urls.len()
 }
 
-fn collect_mime_urls(part: &crate::mime::MimePart, urls: &mut BTreeSet<String>) {
+fn collect_mime_urls(part: &MimePart, urls: &mut BTreeSet<String>) {
     if looks_like_external_url(&part.content_type) {
         urls.insert(part.content_type.clone());
     }
@@ -664,23 +236,23 @@ fn extract_mime_exploits(
     message: &crate::mime::InternetMessage,
 ) -> Vec<ExploitIndicator> {
     let mut exploits =
-        crate::exploit::detect_mime_text_exploits("mail/message", &String::from_utf8_lossy(raw));
+        exploit::detect_mime_text_exploits("mail/message", &String::from_utf8_lossy(raw));
     collect_decoded_mime_exploits(&message.root, "mail/part", &mut exploits);
     deduplicate_exploits(exploits)
 }
 
 fn collect_decoded_mime_exploits(
-    part: &crate::mime::MimePart,
+    part: &MimePart,
     location: &str,
     exploits: &mut Vec<ExploitIndicator>,
 ) {
     if let Some(decoded) = &part.decoded_data {
-        exploits.extend(crate::exploit::detect_mime_text_exploits(
+        exploits.extend(exploit::detect_mime_text_exploits(
             location,
             &String::from_utf8_lossy(decoded),
         ));
-        if is_tnef_mime_part(part) || crate::tnef::looks_like_tnef(decoded) {
-            exploits.extend(crate::exploit::detect_tnef_exploits(location, decoded));
+        if is_tnef_mime_part(part) || looks_like_tnef(decoded) {
+            exploits.extend(exploit::detect_tnef_exploits(location, decoded));
         }
     }
     for (index, child) in part.parts.iter().enumerate() {
@@ -688,7 +260,7 @@ fn collect_decoded_mime_exploits(
     }
 }
 
-fn is_tnef_mime_part(part: &crate::mime::MimePart) -> bool {
+fn is_tnef_mime_part(part: &MimePart) -> bool {
     let content_type = part
         .content_type
         .split_once(';')
@@ -726,7 +298,7 @@ fn analyze_sylk(
 ) -> Result<()> {
     summary.container = ContainerKind::Text;
     summary.set_format(DocumentFormat::Sylk);
-    match crate::sylk::parse_sylk(raw) {
+    match parse_sylk(raw) {
         Ok(workbook) => {
             let has_auto_name = workbook.names.iter().any(|name| {
                 matches!(
@@ -755,19 +327,19 @@ fn analyze_rtf(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
     summary.container = ContainerKind::Rtf;
     summary.set_format(DocumentFormat::Rtf);
 
-    if crate::rtf::has_tolerated_short_rtf_header(raw) {
+    if has_tolerated_short_rtf_header(raw) {
         summary.warnings.push(
             "RTF header uses truncated `{\\rt` prefix; treating as RTF because `\\object` and `\\objdata` destinations were recovered".to_string(),
         );
     }
 
-    if let Some(rtf) = crate::rtf::analyze_rtf_bytes(raw) {
+    if let Some(rtf) = analyze_rtf_bytes(raw) {
         // RTF 1.9.1 `\object` groups may wrap more than one `\objdata`
         // destination, but `\objdata` is the payload-bearing destination that
         // actually stores embedded OLE bytes.
         summary.embedded_objects = rtf.objdata_groups;
     }
-    for object in crate::rtf::extract_objdata(raw) {
+    for object in extract_objdata(raw) {
         let object_name = format!("rtf/objdata[{}]", object.index.saturating_sub(1));
         if let Ok(child_summary) =
             analyze_document_bytes_with_options(&object_name, &object.bytes, options)
@@ -786,7 +358,7 @@ fn analyze_rtf(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
 fn analyze_ole_object(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOptions) {
     summary.container = ContainerKind::OleObject;
     summary.set_format(DocumentFormat::OleObject);
-    let Some(object) = crate::ole::parse_ole_object(raw) else {
+    let Some(object) = parse_ole_object(raw) else {
         return;
     };
     if object.data.is_empty() {
@@ -805,107 +377,103 @@ fn analyze_ole_object(raw: &[u8], summary: &mut DocumentSummary, options: &Analy
 }
 
 fn extract_rtf_exploits_at(location: &str, raw: &[u8]) -> Vec<ExploitIndicator> {
-    let mut exploits = crate::exploit::detect_rtf_exploits(location, raw);
+    let mut exploits = exploit::detect_rtf_exploits(location, raw);
     let mut ole_dll_sideload_primitives = Vec::new();
-    for object in crate::rtf::extract_objdata(raw) {
+    for object in extract_objdata(raw) {
         let object_location = format!("{location}/objdata[{}]", object.index.saturating_sub(1));
-        exploits.extend(crate::exploit::detect_flash_activex_exploits(
+        exploits.extend(exploit::detect_flash_activex_exploits(
             &object_location,
             &object.bytes,
         ));
-        exploits.extend(crate::exploit::detect_equation_editor_ole_exploits(
+        exploits.extend(exploit::detect_equation_editor_ole_exploits(
             &object_location,
             &object.bytes,
         ));
-        exploits.extend(crate::exploit::detect_mscomctl_cve_2012_0158_ole_exploits(
+        exploits.extend(exploit::detect_mscomctl_cve_2012_0158_ole_exploits(
             &object_location,
             &object.bytes,
         ));
-        exploits.extend(crate::exploit::detect_mscomctl_cve_2012_1856_ole_exploits(
+        exploits.extend(exploit::detect_mscomctl_cve_2012_1856_ole_exploits(
             &object_location,
             &object.bytes,
         ));
-        exploits.extend(crate::exploit::detect_ole2link_cve_2017_0199_exploits(
+        exploits.extend(exploit::detect_ole2link_cve_2017_0199_exploits(
             &object_location,
             &object.bytes,
         ));
-        exploits.extend(crate::exploit::detect_ole2link_cve_2017_8570_exploits(
+        exploits.extend(exploit::detect_ole2link_cve_2017_8570_exploits(
             &object_location,
             &object.bytes,
         ));
-        exploits.extend(crate::exploit::detect_soap_wsdl_cve_2017_8759_ole_exploits(
+        exploits.extend(exploit::detect_soap_wsdl_cve_2017_8759_ole_exploits(
             &object_location,
             &object.bytes,
         ));
-        exploits.extend(
-            crate::exploit::detect_device_moniker_cve_2016_0015_ole_exploits(
-                &object_location,
-                &object.bytes,
-            ),
-        );
-        exploits.extend(crate::exploit::detect_windows_runtime_ole_com_exploits(
+        exploits.extend(exploit::detect_device_moniker_cve_2016_0015_ole_exploits(
             &object_location,
             &object.bytes,
         ));
-        exploits.extend(crate::exploit::detect_wordpad_cve_2023_36563_ole_exploits(
+        exploits.extend(exploit::detect_windows_runtime_ole_com_exploits(
             &object_location,
             &object.bytes,
         ));
-        exploits.extend(crate::exploit::detect_word_cve_2017_11826_ole_exploits(
+        exploits.extend(exploit::detect_wordpad_cve_2023_36563_ole_exploits(
             &object_location,
             &object.bytes,
         ));
-        exploits.extend(
-            crate::exploit::detect_shell_explorer_cve_2026_21509_ole_exploits(
-                &object_location,
-                &object.bytes,
-            ),
-        );
-        ole_dll_sideload_primitives.extend(crate::exploit::collect_ole_dll_sideload_primitives(
+        exploits.extend(exploit::detect_word_cve_2017_11826_ole_exploits(
+            &object_location,
+            &object.bytes,
+        ));
+        exploits.extend(exploit::detect_shell_explorer_cve_2026_21509_ole_exploits(
+            &object_location,
+            &object.bytes,
+        ));
+        ole_dll_sideload_primitives.extend(exploit::collect_ole_dll_sideload_primitives(
             &object_location,
             &object.bytes,
         ));
     }
-    exploits.extend(crate::exploit::detect_ole_dll_sideload_exploits(
+    exploits.extend(exploit::detect_ole_dll_sideload_exploits(
         &ole_dll_sideload_primitives,
     ));
     exploits
 }
 
 fn extract_cfb_exploits(raw: &[u8]) -> Vec<ExploitIndicator> {
-    let mut exploits = crate::exploit::detect_equation_editor_cfb_exploits("cfb", raw);
-    exploits.extend(crate::exploit::detect_flash_activex_exploits("cfb", raw));
-    exploits.extend(crate::exploit::detect_mscomctl_cve_2012_0158_cfb_exploits(
+    let mut exploits = exploit::detect_equation_editor_cfb_exploits("cfb", raw);
+    exploits.extend(exploit::detect_flash_activex_exploits("cfb", raw));
+    exploits.extend(exploit::detect_mscomctl_cve_2012_0158_cfb_exploits(
         "cfb", raw,
     ));
-    exploits.extend(crate::exploit::detect_mscomctl_cve_2012_1856_cfb_exploits(
+    exploits.extend(exploit::detect_mscomctl_cve_2012_1856_cfb_exploits(
         "cfb", raw,
     ));
-    exploits.extend(crate::exploit::detect_cve_2015_0097_local_zone_exploits(
+    exploits.extend(exploit::detect_cve_2015_0097_local_zone_exploits(
         "cfb", raw,
     ));
-    exploits.extend(crate::exploit::detect_ole2link_cve_2017_0199_cfb_exploits(
+    exploits.extend(exploit::detect_ole2link_cve_2017_0199_cfb_exploits(
         "cfb", raw,
     ));
-    exploits.extend(crate::exploit::detect_ole2link_cve_2017_8570_cfb_exploits(
+    exploits.extend(exploit::detect_ole2link_cve_2017_8570_cfb_exploits(
         "cfb", raw,
     ));
-    exploits.extend(crate::exploit::detect_soap_wsdl_cve_2017_8759_cfb_exploits(
+    exploits.extend(exploit::detect_soap_wsdl_cve_2017_8759_cfb_exploits(
         "cfb", raw,
     ));
-    exploits.extend(crate::exploit::detect_device_moniker_cve_2016_0015_cfb_exploits("cfb", raw));
-    exploits.extend(crate::exploit::detect_word_cve_2017_11826_cfb_exploits(
+    exploits.extend(exploit::detect_device_moniker_cve_2016_0015_cfb_exploits(
         "cfb", raw,
     ));
-    exploits.extend(crate::exploit::detect_word_cve_2016_3316_cfb_exploits(
+    exploits.extend(exploit::detect_word_cve_2017_11826_cfb_exploits("cfb", raw));
+    exploits.extend(exploit::detect_word_cve_2016_3316_cfb_exploits("cfb", raw));
+    exploits.extend(exploit::detect_outlook_cve_2023_23397_cfb_exploits(
         "cfb", raw,
     ));
-    exploits.extend(crate::exploit::detect_outlook_cve_2023_23397_cfb_exploits(
+    exploits.extend(exploit::detect_shell_explorer_cve_2026_21509_cfb_exploits(
         "cfb", raw,
     ));
-    exploits.extend(crate::exploit::detect_shell_explorer_cve_2026_21509_cfb_exploits("cfb", raw));
-    let sideload_primitives = crate::exploit::collect_ole_dll_sideload_primitives("cfb", raw);
-    exploits.extend(crate::exploit::detect_ole_dll_sideload_exploits(
+    let sideload_primitives = exploit::collect_ole_dll_sideload_primitives("cfb", raw);
+    exploits.extend(exploit::detect_ole_dll_sideload_exploits(
         &sideload_primitives,
     ));
     exploits
@@ -913,7 +481,7 @@ fn extract_cfb_exploits(raw: &[u8]) -> Vec<ExploitIndicator> {
 
 fn extract_xml_exploits(location: &str, raw: &[u8]) -> Vec<ExploitIndicator> {
     let text = decode_package_text(&raw[..raw.len().min(MAX_SCAN_BYTES)]);
-    crate::exploit::detect_xml_exploits(location, &text)
+    exploit::detect_xml_exploits(location, &text)
 }
 
 fn analyze_cfb(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOptions) -> Result<()> {
@@ -923,7 +491,7 @@ fn analyze_cfb(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
     };
     summary.container = ContainerKind::Cfb;
 
-    let root_clsid = crate::cfb::root_storage_clsid(raw);
+    let root_clsid = root_storage_clsid(raw);
 
     // [MS-OFFCRYPTO] encrypted OOXML stores `EncryptionInfo` and `EncryptedPackage`.
     if compound.is_stream("/EncryptionInfo") && compound.is_stream("/EncryptedPackage") {
@@ -947,17 +515,15 @@ fn analyze_cfb(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
         if !summary.encrypted {
             summary.dde.extend(extract_biff_dde_links(&workbook_bytes));
         }
-        summary
-            .exploits
-            .extend(crate::exploit::detect_biff_exploits(
-                "cfb/Workbook",
-                &workbook_bytes,
-            ));
+        summary.exploits.extend(exploit::detect_biff_exploits(
+            "cfb/Workbook",
+            &workbook_bytes,
+        ));
     } else if compound.is_stream("/WordDocument") {
         summary.set_format(DocumentFormat::Doc);
         summary.encrypted = scan_word_document_encrypted(&mut compound).unwrap_or(false);
         if !summary.encrypted
-            && let Ok(word_text) = crate::word::extract_word_document_text_bytes(raw)
+            && let Ok(word_text) = extract_word_document_text_bytes(raw)
         {
             summary
                 .dde
@@ -1039,10 +605,10 @@ fn analyze_cfb(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
     }
     if !summary.vba_project
         && cfb_paths_have_vba_project_candidate(stream_path_names.iter().map(String::as_str))
-        && crate::vba::extract_vba_projects_bytes_with_options(
+        && extract_vba_projects_bytes_with_options(
             "document",
             raw,
-            &crate::vba::VbaExtractionOptions {
+            &VbaExtractionOptions {
                 project_codepage_hint: summary.metadata.codepage,
             },
         )
@@ -1056,7 +622,7 @@ fn analyze_cfb(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
     }
     if !summary.vba_project
         && summary.format == DocumentFormat::Ppt
-        && crate::vba::powerpoint_cfb_has_vba_project(raw)
+        && powerpoint_cfb_has_vba_project(raw)
     {
         summary.vba_project = true;
     }
@@ -1176,7 +742,7 @@ fn warn_cfb_root_clsid_mismatch(root_clsid: Option<&str>, summary: &mut Document
 }
 
 fn recovered_cfb_streams_have_vba_project(raw: &[u8]) -> bool {
-    let paths = crate::cfb::recover_cfb_streams(raw)
+    let paths = recover_cfb_streams(raw)
         .into_iter()
         .map(|stream| stream.path.to_ascii_lowercase())
         .collect::<Vec<_>>();
@@ -1236,10 +802,10 @@ fn analyze_tolerant_cfb_summary(
     }
     if !summary.vba_project
         && cfb_paths_have_vba_project_candidate(recovered_paths.iter().copied())
-        && crate::vba::extract_vba_projects_bytes_with_options(
+        && extract_vba_projects_bytes_with_options(
             "document",
             raw,
-            &crate::vba::VbaExtractionOptions {
+            &VbaExtractionOptions {
                 project_codepage_hint: summary.metadata.codepage,
             },
         )
@@ -1351,10 +917,8 @@ fn analyze_zip(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
 
     let names = package.names()?;
     // [ECMA-376] OPC packages carry a root `[Content_Types].xml` part.
-    let has_content_types = names
-        .iter()
-        .any(|name| name == crate::ooxml::CONTENT_TYPES_PART);
-    let has_ooxml_parts = has_content_types || crate::ooxml::has_office_main_part(&names);
+    let has_content_types = names.iter().any(|name| name == CONTENT_TYPES_PART);
+    let has_ooxml_parts = has_content_types || has_office_main_part(&names);
     summary.container = if has_ooxml_parts {
         ContainerKind::OoxmlZip
     } else {
@@ -1372,9 +936,7 @@ fn analyze_zip(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
         );
     }
 
-    let content_types = package
-        .read_text(crate::ooxml::CONTENT_TYPES_PART)?
-        .unwrap_or_default();
+    let content_types = package.read_text(CONTENT_TYPES_PART)?.unwrap_or_default();
     summary.set_format(format_from_content_types(&content_types, &names));
     if summary.format == DocumentFormat::Unknown {
         if options.strict {
@@ -1407,20 +969,20 @@ fn analyze_zip(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
         {
             summary
                 .exploits
-                .extend(crate::exploit::detect_flash_activex_exploits(name, &bytes));
+                .extend(exploit::detect_flash_activex_exploits(name, &bytes));
         }
         if lower.ends_with("vbaproject.bin") {
             summary.vba_project = true;
         }
-        if crate::vba::is_ooxml_embedded_document_name(&lower)
+        if is_ooxml_embedded_document_name(&lower)
             && let Some(bytes) = package.read_bytes(name)?
         {
             if let Ok(child_summary) = analyze_document_bytes_with_options(name, &bytes, options) {
                 merge_child_recursive_signals(summary, &child_summary);
-            } else if crate::vba::extract_vba_projects_bytes_with_options(
+            } else if extract_vba_projects_bytes_with_options(
                 name,
                 &bytes,
-                &crate::vba::VbaExtractionOptions {
+                &VbaExtractionOptions {
                     project_codepage_hint: summary.metadata.codepage,
                 },
             )
@@ -1435,15 +997,11 @@ fn analyze_zip(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
         if normalized_lower.contains("/embeddings/")
             && let Some(bytes) = package.read_bytes_limited(name, MAX_SCAN_BYTES)?
         {
-            ole_package_links.extend(crate::exploit::collect_ole_package_link_targets(
-                name, &bytes,
-            ));
-            ole_package_embedded_files.extend(crate::exploit::collect_ole_package_embedded_files(
-                name, &bytes,
-            ));
-            ole_dll_sideload_primitives.extend(
-                crate::exploit::collect_ole_dll_sideload_primitives(name, &bytes),
-            );
+            ole_package_links.extend(exploit::collect_ole_package_link_targets(name, &bytes));
+            ole_package_embedded_files
+                .extend(exploit::collect_ole_package_embedded_files(name, &bytes));
+            ole_dll_sideload_primitives
+                .extend(exploit::collect_ole_dll_sideload_primitives(name, &bytes));
         }
         if normalized_lower.contains("/macrosheets/")
             || normalized_lower.contains("/xlmacrosheets/")
@@ -1457,17 +1015,17 @@ fn analyze_zip(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
     }
     summary
         .exploits
-        .extend(crate::exploit::detect_ole_package_cve_2014_4114_links(
+        .extend(exploit::detect_ole_package_cve_2014_4114_links(
             &ole_package_links,
         ));
     summary
         .exploits
-        .extend(crate::exploit::detect_ole_package_embedded_file_exploits(
+        .extend(exploit::detect_ole_package_embedded_file_exploits(
             &ole_package_embedded_files,
         ));
     summary
         .exploits
-        .extend(crate::exploit::detect_ole_dll_sideload_exploits(
+        .extend(exploit::detect_ole_dll_sideload_exploits(
             &ole_dll_sideload_primitives,
         ));
 
@@ -1483,7 +1041,7 @@ fn analyze_zip(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
         }
         summary.dde.extend(inspection.dde);
 
-        let relationships = crate::ooxml::parse_relationships(name, &text);
+        let relationships = parse_relationships(name, &text);
         let source_parts = relationships
             .iter()
             .filter(|relationship| relationship.source != "/")
@@ -1495,7 +1053,7 @@ fn analyze_zip(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
             };
             summary
                 .exploits
-                .extend(crate::exploit::detect_ooxml_relationship_exploits(
+                .extend(exploit::detect_ooxml_relationship_exploits(
                     &source_part,
                     &source_xml,
                     &relationships,
@@ -1510,7 +1068,7 @@ fn analyze_zip(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
         let text = decode_package_text(&bytes);
         summary
             .exploits
-            .extend(crate::exploit::detect_xml_exploits(name, &text));
+            .extend(exploit::detect_xml_exploits(name, &text));
     }
 
     for name in names.iter().filter(|name| is_ooxml_rtf_part(name)) {
@@ -1532,7 +1090,7 @@ fn analyze_zip(raw: &[u8], summary: &mut DocumentSummary, options: &AnalysisOpti
         };
         summary
             .exploits
-            .extend(crate::exploit::detect_xlsb_exploits(name, &bytes));
+            .extend(exploit::detect_xlsb_exploits(name, &bytes));
     }
 
     for name in names.iter().filter(|name| is_dde_scan_part(name)) {
@@ -1677,12 +1235,12 @@ impl<'a> ZipPackage<'a> {
 }
 
 struct LocalZipPackage {
-    entries: Vec<crate::ooxml::ZipLocalFileEntry>,
+    entries: Vec<ZipLocalFileEntry>,
 }
 
 impl LocalZipPackage {
     fn parse(raw: &[u8]) -> Result<Self> {
-        let entries = crate::ooxml::recover_zip_local_file_entries(raw, Some(MAX_SCAN_BYTES));
+        let entries = recover_zip_local_file_entries(raw, Some(MAX_SCAN_BYTES));
         if entries.is_empty() {
             return Err(DocuCoreError::InvalidInput(
                 "ZIP local file headers could not be recovered".to_string(),
@@ -1715,7 +1273,7 @@ fn analyze_raw_biff_workbook(bytes: &[u8], summary: &mut DocumentSummary) {
     }
     summary
         .exploits
-        .extend(crate::exploit::detect_biff_exploits("biff", bytes));
+        .extend(exploit::detect_biff_exploits("biff", bytes));
 }
 
 fn read_cfb_metadata(
@@ -1855,7 +1413,7 @@ struct RelationshipInspection {
 fn inspect_relationships(rels_name: &str, text: &str) -> RelationshipInspection {
     // [ECMA-376] OPC `.rels` parts describe relationships and TargetMode.
     let parsed_as_xml = roxmltree::Document::parse(text).is_ok();
-    let relationships = crate::ooxml::parse_relationships(rels_name, text);
+    let relationships = parse_relationships(rels_name, text);
     if parsed_as_xml {
         let mut inspection = RelationshipInspection::default();
         for relationship in relationships {
@@ -1887,7 +1445,7 @@ fn inspect_relationships(rels_name: &str, text: &str) -> RelationshipInspection 
                     "{} {}",
                     relationship.id, relationship.relationship_type
                 ));
-                if let Some(payload) = crate::dde::parse_dde_reference(&target) {
+                if let Some(payload) = parse_dde_reference(&target) {
                     indicator = indicator.with_payload(payload);
                 }
                 inspection.dde.push(indicator);
@@ -2016,7 +1574,7 @@ fn parse_biff_dde_supbook(
         let topic = path[separator + 1..].trim().to_string();
         return (!application.is_empty() && !topic.is_empty()).then_some((application, topic));
     }
-    let payload = crate::dde::parse_dde_reference(&path)?;
+    let payload = parse_dde_reference(&path)?;
     Some((payload.application?, payload.topic?))
 }
 
@@ -2028,7 +1586,7 @@ fn biff_dde_indicator(link: &BiffDdeLink, item: Option<String>, location: String
     }
     DdeIndicator::new(DdeFormat::Biff, location, DdeKind::Link)
         .with_expression(expression)
-        .with_payload(crate::dde::DdePayload {
+        .with_payload(DdePayload {
             application: Some(link.application.clone()),
             topic: Some(link.topic.clone()),
             item,
@@ -2121,7 +1679,7 @@ fn xlsb_dde_indicator(
     }
     DdeIndicator::new(DdeFormat::Xlsb, location, DdeKind::Link)
         .with_expression(expression)
-        .with_payload(crate::dde::DdePayload {
+        .with_payload(DdePayload {
             application: Some(application.to_string()),
             topic: Some(topic.to_string()),
             item,
@@ -2130,11 +1688,11 @@ fn xlsb_dde_indicator(
 }
 
 fn extract_rtf_dde_fields(raw: &[u8]) -> Vec<DdeIndicator> {
-    crate::rtf::extract_field_instructions(raw)
+    extract_field_instructions(raw)
         .into_iter()
         .flat_map(|field| {
             let location = format!("rtf/fldinst@{}", field.source_offset);
-            crate::dde::parse_dde_field_instructions(&field.text)
+            parse_dde_field_instructions(&field.text)
                 .into_iter()
                 .map(move |instruction| {
                     DdeIndicator::new(DdeFormat::Rtf, location.clone(), DdeKind::Field)
@@ -2146,7 +1704,7 @@ fn extract_rtf_dde_fields(raw: &[u8]) -> Vec<DdeIndicator> {
 }
 
 fn extract_text_dde_fields(format: DdeFormat, location: &str, text: &str) -> Vec<DdeIndicator> {
-    crate::dde::parse_dde_field_instructions(text)
+    parse_dde_field_instructions(text)
         .into_iter()
         .map(|instruction| {
             DdeIndicator::new(format, location.to_string(), DdeKind::Field)
@@ -2161,7 +1719,7 @@ fn extract_cfb_word_dde_fields(fields: &[crate::word::WordFieldInstruction]) -> 
         .iter()
         .flat_map(|field| {
             let location = format!("/WordDocument#field@{}", field.start_char);
-            crate::dde::parse_dde_field_instructions(&field.text)
+            parse_dde_field_instructions(&field.text)
                 .into_iter()
                 .map(move |instruction| {
                     DdeIndicator::new(DdeFormat::Cfb, location.clone(), DdeKind::Field)
@@ -2252,7 +1810,7 @@ fn extract_xml_word_and_link_dde(
                     format!("{part_name}#ddeLink"),
                     DdeKind::Link,
                 )
-                .with_payload(crate::dde::DdePayload {
+                .with_payload(DdePayload {
                     application: application.clone(),
                     topic: topic.clone(),
                     item: None,
@@ -2267,7 +1825,7 @@ fn extract_xml_word_and_link_dde(
                         format!("{part_name}#ddeLink"),
                         DdeKind::Link,
                     )
-                    .with_payload(crate::dde::DdePayload {
+                    .with_payload(DdePayload {
                         application: application.clone(),
                         topic: topic.clone(),
                         item: Some(item),
@@ -2445,7 +2003,7 @@ fn attr_value<'a, 'input>(node: roxmltree::Node<'a, 'input>, name: &str) -> Opti
 fn extract_binary_dde_references(part_name: &str, bytes: &[u8]) -> Vec<DdeIndicator> {
     let mut indicators = Vec::new();
     for text in binary_text_candidates(bytes) {
-        if let Some(payload) = crate::dde::parse_dde_reference(&text) {
+        if let Some(payload) = parse_dde_reference(&text) {
             indicators.push(
                 DdeIndicator::new(DdeFormat::Ooxml, part_name.to_string(), DdeKind::Formula)
                     .with_expression(text)
@@ -2489,14 +2047,18 @@ fn relationship_text_has_dde_indicator(text: &str) -> bool {
         || bytes_have_dde_indicator(text.as_bytes())
 }
 
+const UTF8_BOM: &[u8] = b"\xEF\xBB\xBF";
+const UTF16_BE_BOM: &[u8] = b"\xFE\xFF";
+const UTF16_LE_BOM: &[u8] = b"\xFF\xFE";
+
 fn decode_package_text(bytes: &[u8]) -> String {
-    if let Some(stripped) = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]) {
+    if let Some(stripped) = bytes.strip_prefix(UTF8_BOM) {
         return String::from_utf8_lossy(stripped).into_owned();
     }
-    if let Some(stripped) = bytes.strip_prefix(&[0xFE, 0xFF]) {
+    if let Some(stripped) = bytes.strip_prefix(UTF16_BE_BOM) {
         return decode_utf16_units(stripped, true);
     }
-    if let Some(stripped) = bytes.strip_prefix(&[0xFF, 0xFE]) {
+    if let Some(stripped) = bytes.strip_prefix(UTF16_LE_BOM) {
         return decode_utf16_units(stripped, false);
     }
     // [XML] 4.3.3: XML entities may signal UTF-16 without a BOM through the
@@ -2824,7 +2386,7 @@ fn trim_trailing_nuls(bytes: &[u8]) -> &[u8] {
 }
 
 fn clean_property_string(text: &str) -> String {
-    text.trim_matches(char::from(0)).trim().to_string()
+    text.trim_matches('\0').trim().to_string()
 }
 
 fn assign_if_some(target: &mut Option<String>, value: Option<String>) {
@@ -2949,14 +2511,8 @@ fn looks_like_rtf(raw: &[u8]) -> bool {
 }
 
 fn looks_like_xml(raw: &[u8]) -> bool {
-    let raw = raw.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(raw);
-    let prefix = raw
-        .iter()
-        .copied()
-        .skip_while(|byte| byte.is_ascii_whitespace())
-        .take(64)
-        .collect::<Vec<_>>();
-    prefix.starts_with(b"<?xml") || prefix.starts_with(b"<")
+    let raw = raw.strip_prefix(UTF8_BOM).unwrap_or(raw);
+    raw.trim_ascii_start().starts_with(b"<")
 }
 
 fn looks_like_spreadsheet_xml(raw: &[u8]) -> bool {
@@ -3004,7 +2560,7 @@ fn extract_spreadsheet_xml_dde(raw: &[u8]) -> Vec<DdeIndicator> {
                 DdeKind::Path,
             )
             .with_target(target.clone());
-            if let Some(payload) = crate::dde::parse_dde_reference(&target) {
+            if let Some(payload) = parse_dde_reference(&target) {
                 indicator = indicator.with_payload(payload);
             }
             indicators.push(indicator);
@@ -3020,7 +2576,7 @@ fn extract_spreadsheet_xml_dde(raw: &[u8]) -> Vec<DdeIndicator> {
                     DdeKind::Formula,
                 )
                 .with_expression(expression.clone());
-                if let Some(payload) = crate::dde::parse_dde_reference(&expression) {
+                if let Some(payload) = parse_dde_reference(&expression) {
                     indicator = indicator.with_payload(payload);
                 }
                 indicators.push(indicator);
@@ -3038,7 +2594,7 @@ fn extract_csv_dde(raw: &[u8]) -> Vec<DdeIndicator> {
             if !looks_like_dde_reference_text(&cell) {
                 continue;
             }
-            let Some(payload) = crate::dde::parse_dde_reference(&cell) else {
+            let Some(payload) = parse_dde_reference(&cell) else {
                 continue;
             };
             indicators.push(
@@ -3094,18 +2650,27 @@ fn looks_like_internet_shortcut(raw: &[u8]) -> bool {
     let Some(text) = text_prefix(raw) else {
         return false;
     };
-    crate::internet_shortcut::looks_like_internet_shortcut_text(&text)
+    looks_like_internet_shortcut_text(&text)
 }
+
+// Shallow classification budgets, not limits on CSV parsing.
+const CSV_BINARY_PROBE_BYTES: usize = 512;
+const CSV_TEXT_PROBE_BYTES: usize = 4096;
+const CSV_DDE_PROBE_LINES: usize = 16;
 
 fn looks_like_csv(file_name: &str, raw: &[u8]) -> bool {
     let extension = Path::new(file_name)
         .extension()
         .and_then(|extension| extension.to_str())
         .map(|extension| extension.to_ascii_lowercase());
-    if raw.iter().take(512).any(|byte| *byte == 0) {
+    if raw
+        .iter()
+        .take(CSV_BINARY_PROBE_BYTES)
+        .any(|byte| *byte == 0)
+    {
         return false;
     }
-    let scan = String::from_utf8_lossy(&raw[..raw.len().min(4096)]);
+    let scan = String::from_utf8_lossy(&raw[..raw.len().min(CSV_TEXT_PROBE_BYTES)]);
     let Some(extension) = extension else {
         return csv_text_has_dde_formula(&scan);
     };
@@ -3120,11 +2685,9 @@ fn looks_like_csv(file_name: &str, raw: &[u8]) -> bool {
 
 fn csv_text_has_dde_formula(text: &str) -> bool {
     text.lines()
-        .take(16)
+        .take(CSV_DDE_PROBE_LINES)
         .flat_map(split_csv_like_cells)
-        .any(|cell| {
-            looks_like_dde_reference_text(&cell) && crate::dde::parse_dde_reference(&cell).is_some()
-        })
+        .any(|cell| looks_like_dde_reference_text(&cell) && parse_dde_reference(&cell).is_some())
 }
 
 fn looks_like_vba_source(file_name: &str, raw: &[u8]) -> bool {
@@ -3541,6 +3104,7 @@ mod tests {
     #[test]
     fn ooxml_altchunk_rtf_parts_are_scanned_for_exact_exploits() {
         use std::io::Write;
+
         use zip::ZipWriter;
         use zip::write::SimpleFileOptions;
 
@@ -3697,6 +3261,7 @@ mod tests {
     #[test]
     fn unsupported_ooxml_package_emits_machine_readable_feature() {
         use std::io::Write;
+
         use zip::ZipWriter;
         use zip::write::SimpleFileOptions;
 
@@ -4159,6 +3724,7 @@ sample,"=cmd|'/k \..\..\..\Windows\System32\calc.exe'!A0"
 
     fn ooxml_osf_sandbox_activex_package_for_detect_test() -> Vec<u8> {
         use std::io::{Cursor, Write};
+
         use zip::ZipWriter;
         use zip::write::SimpleFileOptions;
 

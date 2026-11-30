@@ -246,7 +246,7 @@ pub(crate) fn apply_pcode_dateadd(
 
 pub(crate) fn add_pcode_months(base: NaiveDateTime, months: i64) -> Option<NaiveDateTime> {
     let date = base.date();
-    let total = i64::from(date.year()) * 12 + i64::from(date.month0()) + months;
+    let total = date.year() as i64 * 12 + date.month0() as i64 + months;
     let year = total.div_euclid(12) as i32;
     let month0 = total.rem_euclid(12) as u32;
     let day = date.day().min(last_day_of_pcode_month(year, month0 + 1)?);

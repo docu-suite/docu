@@ -16,6 +16,7 @@
 //!   <https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxmsg/6761d755-f71b-400b-b529-9581d7bc57b0>
 
 use std::collections::BTreeMap;
+use std::mem::take;
 
 use sha2::{Digest, Sha256};
 
@@ -450,7 +451,7 @@ fn printable_ascii_strings(data: &[u8]) -> Vec<String> {
 
 fn push_ascii_run(strings: &mut Vec<String>, current: &mut Vec<u8>) {
     if current.len() >= 3
-        && let Ok(value) = String::from_utf8(std::mem::take(current))
+        && let Ok(value) = String::from_utf8(take(current))
     {
         strings.push(value);
     }

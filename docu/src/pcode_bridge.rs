@@ -1,6 +1,8 @@
 use docu_core::vba::{VbaModule, VbaPcodeInspection};
 use vba_pcode::{PcodeLineInput, PcodeModule, PcodeModuleInput, PcodeNameMap};
 
+use crate::DocuResult;
+
 pub(crate) fn pcode_decode_warnings(decoded: &PcodeModule) -> Vec<String> {
     decoded
         .diagnostics
@@ -16,7 +18,7 @@ pub(crate) fn decode_module_pcode(
     module: &VbaModule,
     pcode: &VbaPcodeInspection,
     codepage: Option<u16>,
-) -> Result<PcodeModule, Box<dyn std::error::Error>> {
+) -> DocuResult<PcodeModule> {
     let module_kind = module.kind.label().to_string();
     let line_inputs = pcode
         .lines
@@ -55,8 +57,9 @@ pub(crate) fn name_map_for_pcode(pcode: &VbaPcodeInspection) -> PcodeNameMap {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
     use docu_core::vba::{VbaModuleKind, VbaPcodeLine};
+
+    use super::*;
 
     pub(crate) fn module_with_unknown_pcode() -> VbaModule {
         let mut module = module_with_pcode("Example", "", &[], &[&[0xff, 0x03]]);

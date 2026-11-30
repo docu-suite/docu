@@ -1,6 +1,9 @@
 use docu_core::{ContainerKind, DocumentSummary, OfficeFamily};
-use xlm_macro::EnvironmentConfig;
-use xlm_macro::{AnalysisResult, AnalyzeOptions, LoadOptions, supports_document_format};
+use xlm_macro::{
+    AnalysisResult, AnalyzeOptions, EnvironmentConfig, LoadOptions, supports_document_format,
+};
+
+use crate::{DocuError, DocuResult};
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct XlmRuntimeOptions {
@@ -25,47 +28,37 @@ pub(crate) fn analyze_xlm_sources(
     embedded_package: Option<&[u8]>,
     container: ContainerKind,
     options: &XlmRuntimeOptions,
-) -> Result<AnalysisResult, Box<dyn std::error::Error>> {
+) -> DocuResult<AnalysisResult> {
     let load_options = LoadOptions {
         password: options.password.clone(),
     };
     let environment = xlm_environment_config(options)?;
     let primary = analyze_xlm_source(name, raw, &load_options, options, environment.clone());
 
+    let Some(package) = embedded_package else {
+        return primary;
+    };
     match primary {
-        Ok(analysis)
-            if analysis.has_records()
-                || embedded_package.is_none()
-                || container != ContainerKind::Cfb =>
-        {
-            Ok(analysis)
-        }
+        Ok(analysis) if analysis.has_records() || container != ContainerKind::Cfb => Ok(analysis),
         Ok(primary) => {
-            let package = embedded_package.expect("embedded package checked above");
             match analyze_xlm_source("Package", package, &load_options, options, environment) {
-                Ok(package_analysis) if package_analysis.has_records() => Ok(package_analysis),
+                Ok(embedded) if embedded.has_records() => Ok(embedded),
                 _ => Ok(primary),
             }
         }
-        Err(error) => {
-            if let Some(package) = embedded_package {
-                match analyze_xlm_source("Package", package, &load_options, options, environment) {
-                    Ok(package_analysis) => Ok(package_analysis),
-                    Err(_) => Err(error),
-                }
-            } else {
-                Err(error)
-            }
+        Err(primary_error) => {
+            analyze_xlm_source("Package", package, &load_options, options, environment)
+                .map_err(|_| primary_error)
         }
     }
 }
 
-fn xlm_environment_config(
-    options: &XlmRuntimeOptions,
-) -> Result<EnvironmentConfig, Box<dyn std::error::Error>> {
+fn xlm_environment_config(options: &XlmRuntimeOptions) -> DocuResult<EnvironmentConfig> {
     let mut environment = EnvironmentConfig::default();
     for assignment in &options.environment {
-        environment.apply_assignment(assignment)?;
+        environment
+            .apply_assignment(assignment)
+            .map_err(DocuError::Environment)?;
     }
     if options.trace_environment {
         environment.trace = true;
@@ -79,7 +72,7 @@ fn analyze_xlm_source(
     load_options: &LoadOptions,
     options: &XlmRuntimeOptions,
     environment: EnvironmentConfig,
-) -> Result<AnalysisResult, Box<dyn std::error::Error>> {
+) -> DocuResult<AnalysisResult> {
     Ok(xlm_macro::analyze_bytes(
         name,
         raw,

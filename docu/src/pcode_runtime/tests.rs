@@ -1,3 +1,6 @@
+use crate::pcode_project::collect_pcode_project_operations;
+use crate::pcode_trace_adapter::replay_path;
+
 mod call_scope;
 
 use docu_core::vba::{VbaModule, VbaModuleKind, VbaProject};
@@ -8,7 +11,6 @@ use super::{
     pcode_operation_to_vba_trace_record, pcode_operations_to_standalone_trace_text,
     pcode_operations_to_vba_trace_records,
 };
-
 use crate::pcode_bridge::tests::module_with_pcode;
 
 const FUNC_DEFN: &[u8] = &[0x96, 4, 0, 0, 0, 0];
@@ -148,12 +150,8 @@ fn select_fixture_entry(modules: Vec<VbaModule>) -> Vec<PcodeRuntimeOperation> {
 
 fn fixture_selection(modules: Vec<VbaModule>) -> vba_pcode::PcodeReplayPlan {
     let runtime = crate::DocumentRuntime::from_bytes("fixture", b"fixture").unwrap();
-    let project = crate::pcode_project::collect_pcode_project_operations(
-        &project_with_modules(modules),
-        &runtime,
-        true,
-    )
-    .unwrap();
+    let project =
+        collect_pcode_project_operations(&project_with_modules(modules), &runtime, true).unwrap();
     vba_pcode::plan_pcode_runtime_in_scope(
         &project.operations,
         &["Caller::Entry".into()],
@@ -203,7 +201,7 @@ fn compiled_allocations_bind_the_current_host_return_on_every_call() {
         ],
     );
     let selection = fixture_selection(vec![caller, worker, reporter]);
-    let records = crate::pcode_trace_adapter::replay_path(&selection.paths[0]);
+    let records = replay_path(&selection.paths[0]);
     let returns: Vec<_> = records
         .iter()
         .flat_map(|r| &r.winrt_calls)
@@ -245,7 +243,7 @@ fn unknown_assignment_invalidates_a_bound_parameter_before_its_next_use() {
         ],
     );
     let selection = fixture_selection(vec![caller, worker]);
-    let records = crate::pcode_trace_adapter::replay_path(&selection.paths[0]);
+    let records = replay_path(&selection.paths[0]);
     let last = records.last().unwrap();
     assert_eq!(last.module, "Worker");
     assert_eq!(last.text, "MsgBox(item)", "{records:?}");
@@ -260,7 +258,7 @@ fn replay_actions(
     selection
         .paths
         .iter()
-        .flat_map(|p| crate::pcode_trace_adapter::replay_path(p))
+        .flat_map(|p| replay_path(p))
         .collect()
 }
 

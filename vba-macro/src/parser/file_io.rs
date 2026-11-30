@@ -1,12 +1,10 @@
+use super::statements::parse_argument_list;
+use super::{split_keyword_top_level, split_top_level_once, strip_keyword};
 use crate::ast::{
     FileAccessMode, FileLockMode, FileLockOperation, FileOpenMode, FileRecordRange,
     FileStatementKind, FileSystemOperation, SettingsOperation, Statement, StatementKind,
 };
 use crate::expr::{Expression, parse_expression};
-
-use super::{
-    split_keyword_top_level, split_top_level_once, statements::parse_argument_list, strip_keyword,
-};
 
 pub(super) fn parse_file_statement(line: usize, code: &str) -> Option<Statement> {
     if let Some((path, mode, access, lock, file_number, record_length)) = parse_open_statement(code)

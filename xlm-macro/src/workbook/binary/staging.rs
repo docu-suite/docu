@@ -2,9 +2,8 @@ use std::collections::BTreeMap;
 
 use docu_core::excel::{Sheet as CoreSheet, SheetType, index_to_column};
 
-use crate::error::{Result, XlmError};
-
 use super::super::assembly::LoadedCell;
+use crate::error::{Result, XlmError};
 
 #[derive(Clone, Debug, Default)]
 pub(super) struct StagedBinaryWorkbook {

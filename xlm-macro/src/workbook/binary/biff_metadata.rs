@@ -3,9 +3,8 @@ use std::collections::BTreeMap;
 use docu_core::biff::{BiffCellStyle, BiffFontStyle};
 use docu_core::excel::{format_twips_as_quarter_points, format_twips_as_trimmed_points};
 
-use crate::error::Result;
-
 use super::staging::{StagedBinaryCell, staged_binary_cell_mut};
+use crate::error::Result;
 
 pub(super) fn set_biff_cell_metadata(
     cells: &mut BTreeMap<String, StagedBinaryCell>,
@@ -82,11 +81,11 @@ fn cell_attributes_for_biff_xf(
     // foreground color when a fill pattern exists, and 50 = vertical alignment + 1.
     attributes.insert(
         "get_cell.8".to_string(),
-        (u16::from(xf.hor_align) + 1).to_string(),
+        (xf.hor_align as u16 + 1).to_string(),
     );
     attributes.insert(
         "get_cell.50".to_string(),
-        (u16::from(xf.vert_align) + 1).to_string(),
+        (xf.vert_align as u16 + 1).to_string(),
     );
     if let Some(font) = fonts.get(xf.font_index) {
         if font.height_twips != 0 {

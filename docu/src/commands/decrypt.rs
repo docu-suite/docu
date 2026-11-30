@@ -1,4 +1,3 @@
-use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -6,8 +5,7 @@ use docu_core::DocumentFormat;
 use docu_core::crypto::decrypt_office_document;
 
 use crate::args::DecryptArgs;
-
-type CliResult<T> = std::result::Result<T, Box<dyn Error>>;
+use crate::cli_support::CliResult;
 
 pub(crate) fn run(args: &DecryptArgs) -> CliResult<()> {
     if !args.file.exists() {

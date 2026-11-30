@@ -1,22 +1,23 @@
 use std::collections::HashSet;
-use std::error::Error;
+use std::fs::{read_to_string, write};
 use std::path::PathBuf;
 
 use docu_core::excel::{CellRef, format_cell_ref};
 use serde_json::Value;
-use xlm_macro::{AnalyzeOptions, DiagnosticFlag, LoadOptions, load_workbook};
-use xlm_macro::{EnvironmentConfig, Workbook, collect_extract_records};
+use xlm_macro::{
+    AnalyzeOptions, DiagnosticFlag, EnvironmentConfig, LoadOptions, Workbook,
+    collect_extract_records, load_workbook,
+};
 
 use crate::args::TraceArgs;
+use crate::cli_support::CliResult;
 use crate::report::{
     extract_json_report, format_extract_record, format_interpretation_record, json_report,
 };
 
-type CliResult<T> = std::result::Result<T, Box<dyn Error>>;
-
 pub(crate) fn run(args: &mut TraceArgs, present_flags: &HashSet<String>) -> CliResult<()> {
     if let Some(config_file) = &args.config_file {
-        match std::fs::read_to_string(config_file) {
+        match read_to_string(config_file) {
             Ok(text) => match serde_json::from_str::<Value>(&text) {
                 Ok(config) => apply_config(args, present_flags, &config),
                 Err(_) => eprintln!("Config file cannot be parsed (must be a valid JSON file)"),
@@ -115,7 +116,7 @@ fn process_file(options: CliProcessOptions) -> CliResult<CliProcessResult> {
         }
         if let Some(path) = &options.export_json {
             let report = extract_json_report(&options.file, &workbook, &records)?;
-            std::fs::write(path, serde_json::to_string_pretty(&report)?)?;
+            write(path, serde_json::to_string_pretty(&report)?)?;
         }
         return Ok(CliProcessResult { lines });
     }
@@ -175,7 +176,7 @@ fn process_file(options: CliProcessOptions) -> CliResult<CliProcessResult> {
             analysis.files(),
             analysis.diagnostics(),
         )?;
-        std::fs::write(path, serde_json::to_string_pretty(&report)?)?;
+        write(path, serde_json::to_string_pretty(&report)?)?;
     }
 
     Ok(CliProcessResult { lines })

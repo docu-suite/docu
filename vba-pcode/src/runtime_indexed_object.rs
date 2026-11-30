@@ -1,4 +1,4 @@
-use crate::array_state::PcodeRuntimeArray;
+use crate::array_state::{PcodeRuntimeArray, array_contains};
 use crate::model::PcodeLiftedExpr;
 use crate::name_map::PcodeNameMap;
 use crate::object_model::pcode_create_object_prog_id;
@@ -93,7 +93,7 @@ pub(crate) fn process_indexed_object_assignment(
             .array_states
             .get(&id)
             .and_then(|array| array.bounds())
-            .is_none_or(|bounds| crate::array_state::array_contains(&bounds, indices))
+            .is_none_or(|bounds| array_contains(&bounds, indices))
     });
     let operation = match (known_indices, object_type) {
         (Some(indices), Some(object_type)) => {

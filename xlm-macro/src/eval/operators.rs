@@ -1,13 +1,12 @@
 use docu_core::excel::Value;
 
 use super::byte_string::{append_text_bytes, display_text_or_bytes};
-use super::coercion;
 use super::display_utils::{format_number, unwrap_str_literal};
 use super::formula_source::{
     compact_formula_source_parts, concat_formula_parts, format_formula_source_parts,
 };
 use super::result_utils::partial_text_result;
-use super::{EvalResult, EvalStatus};
+use super::{EvalResult, EvalStatus, coercion};
 
 pub(super) fn evaluate_unary_result(
     op: &str,

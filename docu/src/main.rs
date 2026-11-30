@@ -1,4 +1,7 @@
+mod cli_support;
+
 use std::collections::HashSet;
+use std::process::ExitCode;
 
 use clap::Parser;
 
@@ -8,7 +11,7 @@ mod report;
 
 use args::{Args, Command};
 
-fn main() {
+fn main() -> ExitCode {
     let raw_args = std::env::args().collect::<Vec<_>>();
     let present_flags = collect_present_flags(&raw_args);
     let args = Args::parse();
@@ -17,10 +20,7 @@ fn main() {
         Command::Trace(mut trace_args) => commands::trace::run(&mut trace_args, &present_flags),
     };
 
-    if let Err(error) = result {
-        eprintln!("Error: {error}");
-        std::process::exit(1);
-    }
+    cli_support::finish(result)
 }
 
 fn collect_present_flags(args: &[String]) -> HashSet<String> {

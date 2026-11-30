@@ -113,7 +113,7 @@ fn render_def_type_letters(operands: &[u16]) -> Option<String> {
     // operands, one bit per initial letter A-Z.
     let mut bits = 0u32;
     for (index, operand) in operands.iter().take(2).enumerate() {
-        bits |= u32::from(*operand) << (index * 16);
+        bits |= (*operand as u32) << (index * 16);
     }
     if bits == 0 {
         return None;
@@ -136,8 +136,8 @@ fn render_def_type_letters(operands: &[u16]) -> Option<String> {
 }
 
 fn render_letter_range(start: u8, end: u8) -> String {
-    let start = char::from(b'A' + start);
-    let end = char::from(b'A' + end);
+    let start = (b'A' + start) as char;
+    let end = (b'A' + end) as char;
     if start == end {
         start.to_string()
     } else {

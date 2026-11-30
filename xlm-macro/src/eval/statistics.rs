@@ -1,13 +1,11 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
-use super::coercion;
 use super::display_utils::format_number;
 use super::result_utils::{
     excel_div_zero_error, excel_num_error, excel_value_error, partial_text_result,
 };
-use super::{EvalResult, EvalStatus, Interpreter, binder};
+use super::{EvalResult, EvalStatus, Interpreter, binder, coercion};
+use crate::parser::Expr;
 
 impl Interpreter {
     // https://support.microsoft.com/en-us/office/skew-function-bdf49d86-b1ef-4804-a046-28eaea69c9fa

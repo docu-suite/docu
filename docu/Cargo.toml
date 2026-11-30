@@ -21,6 +21,7 @@ serde.workspace = true
 serde_json.workspace = true
 serde_yaml.workspace = true
 sha2.workspace = true
+thiserror.workspace = true
 vba-pcode = { version = "0.1.0", path = "../vba-pcode" }
 vba-macro = { version = "0.1.0", path = "../vba-macro" }
 xlm-macro = { version = "0.1.0", path = "../xlm-macro" }

@@ -1,5 +1,6 @@
-use serde::{Deserialize, Serialize};
 use std::fmt;
+
+use serde::{Deserialize, Serialize};
 
 /// Format-aware DDE evidence found during document-structure analysis.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]

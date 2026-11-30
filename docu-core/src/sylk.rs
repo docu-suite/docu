@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::str::from_utf8;
 
 use crate::detect::{DocuCoreError, Result};
 use crate::excel::{CellRef, index_to_column};
@@ -98,7 +99,7 @@ pub fn parse_sylk(raw: &[u8]) -> Result<SylkWorkbook> {
 fn decode_sylk_text(raw: &[u8]) -> String {
     // SYLK is an old line-oriented text interchange format. Most macro samples
     // are ASCII/UTF-8, but older workbooks may contain Windows ANSI bytes.
-    match std::str::from_utf8(raw) {
+    match from_utf8(raw) {
         Ok(text) => text.to_string(),
         Err(_) => {
             let (text, _, _) = encoding_rs::WINDOWS_1252.decode(raw);

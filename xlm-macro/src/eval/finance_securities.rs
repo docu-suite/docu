@@ -1,7 +1,5 @@
 use docu_core::excel::CellRef;
 
-use crate::parser::Expr;
-
 use super::finance_security_math::{
     maturity_security_price, maturity_security_yield, odd_coupon_yield, odd_first_coupon_price,
     odd_last_coupon_price, regular_bond_duration, regular_bond_price, regular_bond_yield,
@@ -9,6 +7,7 @@ use super::finance_security_math::{
 use super::finance_types::{BondPriceKind, BondYieldKind, DurationKind, OddCouponKind};
 use super::result_utils::{excel_num_error, number_result, partial_text_result};
 use super::{EvalResult, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     // Regular coupon bond helpers follow Excel's PRICE/YIELD/DURATION contract:

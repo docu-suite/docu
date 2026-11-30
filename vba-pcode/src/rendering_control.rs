@@ -1,4 +1,4 @@
-use crate::model::{PcodeLiftedExpr, PcodeLiftedStatement};
+use crate::model::{PcodeLiftedExpr, PcodeLiftedStatement, redim_preserves_values};
 use crate::name_map::PcodeNameMap;
 use crate::rendering::{
     render_identifier, render_lifted_args_with_names, render_lifted_expr_with_names,
@@ -99,9 +99,9 @@ pub(crate) fn render_redim_statement(
     type_name: Option<&str>,
 ) -> String {
     let target = render_identifier(fixed_operands[0], names);
-    let dimensions = usize::from(fixed_operands[1]).max(1);
+    let dimensions = (fixed_operands[1] as usize).max(1);
     let bounds = render_array_bounds(stack_operands, dimensions, names);
-    let preserve = if crate::model::redim_preserves_values(op_type) {
+    let preserve = if redim_preserves_values(op_type) {
         " Preserve"
     } else {
         ""

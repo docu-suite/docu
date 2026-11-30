@@ -12,6 +12,8 @@
 //! - [MS-OXTNEF] attAttachData and attAttachment:
 //!   <https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxtnef/b6770954-1a7f-47dd-8574-29a14318ca9e>
 
+use crate::ole::parse_ole_object;
+
 pub const TNEF_SIGNATURE: &[u8; 4] = &[0x78, 0x9f, 0x3e, 0x22];
 pub const LEVEL_ATTACHMENT: u8 = 0x02;
 pub const ATT_ATTACH_REND_DATA: u16 = 0x9002;
@@ -98,7 +100,7 @@ pub fn first_ole_attachment(bytes: &[u8]) -> Option<TnefOleAttachment<'_>> {
 }
 
 fn looks_like_ole_payload(bytes: &[u8]) -> bool {
-    crate::ole::parse_ole_object(bytes).is_some() || crate::cfb::looks_like_cfb(bytes)
+    parse_ole_object(bytes).is_some() || crate::cfb::looks_like_cfb(bytes)
 }
 
 fn read_u16_le(bytes: &[u8], offset: usize) -> Option<u16> {

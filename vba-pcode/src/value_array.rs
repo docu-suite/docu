@@ -181,8 +181,8 @@ pub(crate) fn evaluate_pcode_runtime_array_bound(
     let bounds = values.bounds()?;
     let &(lower, upper) = bounds.get(usize::try_from(dimension.checked_sub(1)?).ok()?)?;
     match normalize_pcode_runtime_call_name(callee).as_str() {
-        "fnlbound" | "lbound" => Some(PcodeRuntimeScalar::Number(f64::from(lower))),
-        "fnubound" | "ubound" => Some(PcodeRuntimeScalar::Number(f64::from(upper))),
+        "fnlbound" | "lbound" => Some(PcodeRuntimeScalar::Number(lower as f64)),
+        "fnubound" | "ubound" => Some(PcodeRuntimeScalar::Number(upper as f64)),
         _ => None,
     }
 }
@@ -211,9 +211,9 @@ pub(crate) fn evaluate_pcode_array_indices(
             };
             (index.is_finite()
                 && index.fract() == 0.0
-                && index >= f64::from(i32::MIN)
-                && index <= f64::from(i32::MAX))
-            .then_some(index as i32)
+                && index >= i32::MIN as f64
+                && index <= i32::MAX as f64)
+                .then_some(index as i32)
         })
         .collect()
 }

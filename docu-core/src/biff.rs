@@ -163,7 +163,12 @@ pub fn looks_like_raw_biff_workbook(bytes: &[u8]) -> bool {
 }
 
 pub fn looks_like_biff_workbook_stream(bytes: &[u8]) -> bool {
-    for (index, record) in BiffRecordIter::new(bytes).take(4096).enumerate() {
+    const MAX_BIFF_PROBE_RECORDS: usize = 4096;
+
+    for (index, record) in BiffRecordIter::new(bytes)
+        .take(MAX_BIFF_PROBE_RECORDS)
+        .enumerate()
+    {
         let Ok(record) = record else {
             return false;
         };

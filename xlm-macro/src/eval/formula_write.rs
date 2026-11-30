@@ -1,7 +1,5 @@
 use docu_core::excel::{CellRef, Value, parse_cell_addr};
 
-use crate::parser::{Expr, ExprKind};
-
 use super::name_utils::cell_like_defined_name;
 use super::reference_utils::{expand_range, format_relative_cell_ref};
 use super::{
@@ -10,6 +8,7 @@ use super::{
     formula_source_parts_have_expressions, partial_formula_source_installs_as_formula,
     should_install_partial_formula_source, value_source_display_text,
 };
+use crate::parser::{Expr, ExprKind};
 
 impl Interpreter {
     pub(super) fn evaluate_formula(

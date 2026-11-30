@@ -4,6 +4,7 @@ use crate::control_flow::{
     active_pcode_lines, line_positions, next_active_line, previous_active_line,
 };
 use crate::model::{PcodeLiftedLine, PcodeLiftedStatement};
+
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct PcodeLoopTargets {
     pub(crate) target_line: Option<usize>,

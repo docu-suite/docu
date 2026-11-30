@@ -1,12 +1,14 @@
-use crate::PcodeProjectScope;
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::PcodeProjectScope;
 use crate::host_api::{normalize_pcode_runtime_call_name, rendered_pcode_call_callee};
 use crate::input::{PcodeOwnedProcedureContext, PcodeProcedureContext};
+use crate::runtime_branches::BranchStates;
 use crate::runtime_model::{
     PcodeEmulationFlow, PcodeReplayPlan, PcodeReplayStep, PcodeRuntimeOperation,
     PcodeRuntimeOperationKind, PcodeRuntimeScalar, PcodeRuntimeSelection,
 };
+
 pub fn select_pcode_runtime_operations_for_entrypoints(
     operations: &[PcodeRuntimeOperation],
     entrypoints: &[String],
@@ -694,7 +696,7 @@ fn procedure_body(
         pcode_update_runtime_known_values(&mut local_state, &binding);
         body.push(PcodeReplayStep::Operation(binding));
     }
-    let mut branch_states = crate::runtime_branches::BranchStates::default();
+    let mut branch_states = BranchStates::default();
     for operation in operations {
         branch_states.advance(operation.line, &mut local_state, |state, other| {
             state.retain(|k, v| other.get(k) == Some(v))

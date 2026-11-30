@@ -1,5 +1,7 @@
-use super::HostActionBridge;
 use std::collections::BTreeMap;
+use std::mem::{replace, take};
+
+use super::HostActionBridge;
 
 #[derive(Clone, Debug, Default)]
 pub struct HostActionLocals {
@@ -183,7 +185,7 @@ impl HostActionBridge {
         inputs: &[(String, String)],
         references: &[(String, String)],
     ) -> HostActionLocals {
-        let mut parent = std::mem::take(&mut self.locals);
+        let mut parent = take(&mut self.locals);
         self.locals.depth = parent.depth + 1;
         for (source, parameter) in inputs {
             self.locals
@@ -209,7 +211,7 @@ impl HostActionBridge {
         parent: HostActionLocals,
         result: Option<&str>,
     ) -> Option<HostActionValue> {
-        let child = std::mem::replace(&mut self.locals, parent);
+        let child = replace(&mut self.locals, parent);
         self.cells
             .retain(|addr, _| !matches!(addr,SlotAddress::Local(depth,_) if *depth==child.depth));
         let refresh: Vec<_> = self

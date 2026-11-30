@@ -1,14 +1,12 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::byte_string::{
     append_text_bytes, char_code_from_number, display_text_or_bytes, format_bytes_literal,
     should_display_as_bytes, unicode_to_latin1,
 };
-use super::coercion;
 use super::result_utils::excel_value_error;
-use super::{EvalResult, EvalStatus, Interpreter, binder, format_number};
+use super::{EvalResult, EvalStatus, Interpreter, binder, coercion, format_number};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn code_handler(

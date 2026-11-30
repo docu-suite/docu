@@ -3,8 +3,6 @@ use docu_core::excel::{
     parse_cell_addr, parse_r1c1_cell_addr, parse_r1c1_range_addr, parse_range_addr,
 };
 
-use crate::parser::{Expr, ParsedCellRef};
-
 use super::display_utils::wrap_str_literal;
 use super::reference_address::{
     address_a1_local, address_r1c1_local, address_sheet_prefix, apply_r1c1_offset,
@@ -13,6 +11,7 @@ use super::reference_address::{
 use super::reference_utils::format_relative_cell_ref;
 use super::result_utils::{excel_ref_error, excel_value_error, partial_text_result};
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::{Expr, ParsedCellRef};
 
 impl Interpreter {
     pub(super) fn absref_handler(

@@ -1,6 +1,9 @@
+use std::collections::{HashMap, HashSet};
+
 use serde::Serialize;
 use sha2::{Digest, Sha256};
-use std::collections::{HashMap, HashSet};
+
+use crate::ooxml::ZIP_LOCAL_FILE_HEADER_SIGNATURE;
 
 // [MS-ONESTORE] 2.3.1 Header.guidFileType for OneNote revision store files.
 pub const ONENOTE_FILE_MAGIC: &[u8; 16] = &[
@@ -761,7 +764,7 @@ fn classify_payload(data: &[u8]) -> OneNotePayloadKind {
     if data.starts_with(b"MZ") {
         return OneNotePayloadKind::Pe;
     }
-    if data.starts_with(b"PK\x03\x04") {
+    if data.starts_with(ZIP_LOCAL_FILE_HEADER_SIGNATURE) {
         return OneNotePayloadKind::Zip;
     }
     if data.starts_with(b"%PDF-") {
@@ -885,17 +888,17 @@ fn read_file_node_chunk_reference(
         1 => {
             let value = read_u32_le(raw, *cursor)?;
             *cursor += 4;
-            (u64::from(value), value == u32::MAX)
+            (value as u64, value == u32::MAX)
         }
         2 => {
             let value = read_u16_le(raw, *cursor)?;
             *cursor += 2;
-            (u64::from(value) * 8, value == u16::MAX)
+            (value as u64 * 8, value == u16::MAX)
         }
         3 => {
             let value = read_u32_le(raw, *cursor)?;
             *cursor += 4;
-            (u64::from(value) * 8, value == u32::MAX)
+            (value as u64 * 8, value == u32::MAX)
         }
         _ => return None,
     };
@@ -903,7 +906,7 @@ fn read_file_node_chunk_reference(
         0 => {
             let value = read_u32_le(raw, *cursor)?;
             *cursor += 4;
-            (u64::from(value), false)
+            (value as u64, false)
         }
         1 => {
             let value = read_u64_le(raw, *cursor)?;
@@ -913,12 +916,12 @@ fn read_file_node_chunk_reference(
         2 => {
             let value = *raw.get(*cursor)?;
             *cursor += 1;
-            (u64::from(value) * 8, value == 0)
+            (value as u64 * 8, value == 0)
         }
         3 => {
             let value = read_u16_le(raw, *cursor)?;
             *cursor += 2;
-            (u64::from(value) * 8, value == 0)
+            (value as u64 * 8, value == 0)
         }
         _ => return None,
     };

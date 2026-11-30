@@ -11,18 +11,26 @@
 //! - [MS-CFB] Compound File Directory Entry
 //!   <https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cfb/>
 
+use crate::oxmsg::{analyze_outlook_file_attachment, analyze_outlook_message};
+
+mod directory_record;
 mod layout;
-pub use layout::{CfbDirectorySlot, CfbLayout, inspect_layout, read_named_stream};
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Cursor, Read};
 
+use directory_record::DirectoryRecord;
+pub use layout::{CfbDirectorySlot, CfbLayout, inspect_layout, read_named_stream};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use zip::ZipArchive;
 
 use crate::clsid::lookup_clsid;
 use crate::ole::{OleNativePackage, parse_ole_native_package, parse_ole_native_package_tolerant};
+use crate::ooxml::{
+    ZIP_END_OF_CENTRAL_DIRECTORY_BYTES, ZIP_END_OF_CENTRAL_DIRECTORY_SIGNATURE,
+    ZIP_LOCAL_FILE_HEADER_SIGNATURE, ZIP_RECORD_PREFIX,
+};
 use crate::oxmsg::{OutlookAttachmentObject, OutlookMessageObject};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -149,9 +157,17 @@ pub fn analyze_cfb_with_options(
     }
 }
 
+/// [MS-CFB] 2.2: signature at the start of a Compound File Header.
+pub(crate) const CFB_SIGNATURE: &[u8; 8] = &[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
+
 pub fn looks_like_cfb(raw: &[u8]) -> bool {
-    // [MS-CFB] 2.2 Compound File Header signature.
-    raw.starts_with(&[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1])
+    raw.starts_with(CFB_SIGNATURE)
+}
+
+/// Return the offset and remaining bytes at the first CFB signature, without validating the file.
+pub fn embedded_cfb_payload(bytes: &[u8]) -> Option<(usize, &[u8])> {
+    let offset = find_subslice(bytes, CFB_SIGNATURE)?;
+    Some((offset, &bytes[offset..]))
 }
 
 pub fn recover_cfb_streams(raw: &[u8]) -> Vec<CfbRecoveredStream> {
@@ -206,7 +222,7 @@ impl<'a> FlatCfbStreams<'a> {
     }
 }
 
-fn analyze_cfb_strict(raw: &[u8]) -> Result<CfbAnalysis, Box<dyn std::error::Error>> {
+fn analyze_cfb_strict(raw: &[u8]) -> std::io::Result<CfbAnalysis> {
     let header = cfb_header(raw);
     let mut compound = cfb::CompoundFile::open(Cursor::new(raw))?;
     let mut entries = Vec::new();
@@ -309,13 +325,13 @@ fn analyze_cfb_strict(raw: &[u8]) -> Result<CfbAnalysis, Box<dyn std::error::Err
             .map(|(path, clsid)| (path.as_str(), clsid.as_str()))
             .collect::<Vec<_>>(),
     );
-    let outlook_attachment = crate::oxmsg::analyze_outlook_file_attachment(
+    let outlook_attachment = analyze_outlook_file_attachment(
         root_clsid.as_deref(),
         stream_data
             .iter()
             .map(|(path, bytes)| (path.as_str(), bytes.as_slice())),
     );
-    let outlook_message = crate::oxmsg::analyze_outlook_message(
+    let outlook_message = analyze_outlook_message(
         root_clsid.as_deref(),
         stream_data
             .iter()
@@ -417,14 +433,10 @@ fn analyze_cfb_tolerant(raw: &[u8], error: String, recover_directory: bool) -> O
         parse_ole_native_package_tolerant(bytes, Some(stream.clone()), false)
     });
     let ole_objects = collect_ole_objects_tolerant(&stream_data_refs, &storage_clsid_refs);
-    let outlook_attachment = crate::oxmsg::analyze_outlook_file_attachment(
-        root_clsid.as_deref(),
-        stream_data_refs.iter().copied(),
-    );
-    let outlook_message = crate::oxmsg::analyze_outlook_message(
-        root_clsid.as_deref(),
-        stream_data_refs.iter().copied(),
-    );
+    let outlook_attachment =
+        analyze_outlook_file_attachment(root_clsid.as_deref(), stream_data_refs.iter().copied());
+    let outlook_message =
+        analyze_outlook_message(root_clsid.as_deref(), stream_data_refs.iter().copied());
     Some(CfbAnalysis {
         minor_version: header.map(|header| header.minor_version),
         major_version: header.map(|header| header.major_version),
@@ -583,9 +595,10 @@ struct CfbDirectoryEntry {
 impl CfbDirectory {
     fn parse(raw: &[u8]) -> Option<Self> {
         // [MS-CFB] 2.2 header byte offset 0x1E stores Sector Shift.
-        let sector_shift = read_u16_le(raw, 30)? as usize;
+        let sector_shift = read_u16_le(raw, 30)?;
+        let major_version = read_u16_le(raw, 26)?;
         let sector_size = 1usize.checked_shl(sector_shift as u32)?;
-        if sector_size < 512 || raw.len() < 512 + sector_size {
+        if sector_size < 512 || raw.len() < sector_size.checked_add(512)? {
             return None;
         }
         // [MS-CFB] 2.2 header offset 0x30: First Directory Sector Location.
@@ -599,16 +612,12 @@ impl CfbDirectory {
         }
 
         let mut entries = Vec::new();
-        for chunk in directory_bytes.chunks(128) {
-            if chunk.len() < 128 {
-                continue;
-            }
-            // [MS-CFB] 2.6.1 Directory Entry byte 0x42: Object Type.
-            let object_type = chunk[66];
+        for record in DirectoryRecord::iter(&directory_bytes) {
+            let object_type = record.object_type();
             if object_type == 0 {
                 continue;
             }
-            let Some(name) = read_cfb_directory_name(chunk) else {
+            let Some(name) = record.name() else {
                 entries.push(CfbDirectoryEntry {
                     name: String::new(),
                     object_type,
@@ -619,13 +628,9 @@ impl CfbDirectory {
                 });
                 continue;
             };
-            // [MS-CFB] 2.6.1 Directory Entry offset 0x50: Storage CLSID.
-            let clsid = parse_directory_clsid(chunk.get(80..96)?);
-            // [MS-CFB] 2.6.1 Directory Entry offset 0x74: Starting Sector Location.
-            let start_sector = read_u32_le(chunk, 116).unwrap_or(CFB_END_OF_CHAIN);
-            // [MS-CFB] 2.6.1 Directory Entry offsets 0x78/0x7C store stream size.
-            let size = read_u64_le(chunk, 120)
-                .unwrap_or_else(|| read_u32_le(chunk, 120).unwrap_or(0) as u64);
+            let clsid = record.clsid();
+            let start_sector = record.start_sector();
+            let size = record.stream_size(major_version);
             let plausible = is_plausible_cfb_name(&name);
             entries.push(CfbDirectoryEntry {
                 name,
@@ -793,11 +798,12 @@ fn cfb_sector_count(raw: &[u8], sector_size: usize) -> usize {
     raw.len().saturating_sub(sector_size) / sector_size
 }
 
-fn read_to_end_with_limit<R: Read>(
+pub(crate) fn read_to_end_with_limit<R: Read>(
     reader: &mut R,
     limit: usize,
     bytes: &mut Vec<u8>,
 ) -> std::io::Result<bool> {
+    // Probe one byte past the limit to distinguish an exact fit from a truncated stream.
     let mut limited = reader.take(limit.saturating_add(1) as u64);
     limited.read_to_end(bytes)?;
     if bytes.len() > limit {
@@ -981,13 +987,17 @@ fn read_cfb_minifat(raw: &[u8], sector_size: usize, fat: &[u32]) -> Option<Vec<u
         sector_size,
         fat,
         first_mini_fat_sector,
-        Some(mini_fat_sector_count * sector_size),
+        Some(mini_fat_sector_count.checked_mul(sector_size)?),
     );
-    let mut mini_fat = Vec::new();
-    for chunk in bytes.chunks_exact(4) {
-        mini_fat.push(u32::from_le_bytes(chunk.try_into().ok()?));
-    }
-    Some(mini_fat)
+    Some(
+        bytes
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .copied()
+            .map(u32::from_le_bytes)
+            .collect(),
+    )
 }
 
 fn read_cfb_mini_chain(
@@ -1003,8 +1013,7 @@ fn read_cfb_mini_chain(
         if !seen_sector_ids.insert(sector_id) {
             break;
         }
-        let offset = (sector_id as usize).saturating_mul(64);
-        let Some(sector) = mini_stream.get(offset..offset + 64) else {
+        let Some(sector) = mini_stream.as_chunks::<64>().0.get(sector_id as usize) else {
             break;
         };
         bytes.extend_from_slice(sector);
@@ -1025,15 +1034,13 @@ fn read_cfb_mini_chain(
 
 fn cfb_sector(raw: &[u8], sector_size: usize, sector_id: u32) -> Option<&[u8]> {
     let offset = sector_size.checked_add((sector_id as usize).checked_mul(sector_size)?)?;
-    raw.get(offset..offset + sector_size)
+    raw.get(offset..)?.get(..sector_size)
 }
 
 fn cfb_chain_sector(raw: &[u8], sector_size: usize, sector_id: u32) -> Option<&[u8]> {
     let offset = sector_size.checked_add((sector_id as usize).checked_mul(sector_size)?)?;
-    if offset >= raw.len() {
-        return None;
-    }
-    raw.get(offset..raw.len().min(offset + sector_size))
+    let tail = raw.get(offset..)?;
+    (!tail.is_empty()).then(|| &tail[..tail.len().min(sector_size)])
 }
 
 pub fn cfb_header(raw: &[u8]) -> Option<CfbHeader> {
@@ -1200,12 +1207,14 @@ fn is_embedded_package_stream(path: &str) -> bool {
 fn looks_like_embedded_document(bytes: &[u8]) -> bool {
     // [ECMA-376] OPC packages use ZIP records; [MS-CFB] embedded Office
     // documents may also be nested compound files; RTF objects may carry either.
-    bytes.starts_with(b"PK")
-        || bytes.starts_with(&[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1])
+    bytes.starts_with(ZIP_RECORD_PREFIX)
+        || looks_like_cfb(bytes)
         || bytes
             .get(..5)
             .is_some_and(|prefix| prefix.eq_ignore_ascii_case(br"{\rtf"))
 }
+
+const MAX_EMBEDDED_OPC_PACKAGES_PER_STREAM: usize = 16;
 
 fn embedded_opc_packages(bytes: &[u8]) -> Vec<CfbEmbeddedDocument> {
     // Fallback discovery only: prefer format-owned parsers when a containing
@@ -1214,13 +1223,14 @@ fn embedded_opc_packages(bytes: &[u8]) -> Vec<CfbEmbeddedDocument> {
     // valid ZIP payload with `[Content_Types].xml` before reporting it.
     let mut packages = Vec::new();
     let mut offset = 0usize;
-    while packages.len() < 16 {
-        let Some(relative) = find_subslice(&bytes[offset..], b"PK\x03\x04") else {
+    while packages.len() < MAX_EMBEDDED_OPC_PACKAGES_PER_STREAM {
+        let Some(relative) = find_subslice(&bytes[offset..], ZIP_LOCAL_FILE_HEADER_SIGNATURE)
+        else {
             break;
         };
         let start = offset + relative;
         let Some(end) = zip_payload_end(bytes, start) else {
-            offset = start + 4;
+            offset = start + ZIP_LOCAL_FILE_HEADER_SIGNATURE.len();
             continue;
         };
         let payload = &bytes[start..end];
@@ -1232,7 +1242,7 @@ fn embedded_opc_packages(bytes: &[u8]) -> Vec<CfbEmbeddedDocument> {
             });
             offset = end;
         } else {
-            offset = start + 4;
+            offset = start + ZIP_LOCAL_FILE_HEADER_SIGNATURE.len();
         }
     }
     packages
@@ -1256,17 +1266,21 @@ fn is_opc_zip(bytes: &[u8]) -> bool {
 
 fn zip_payload_end(bytes: &[u8], start: usize) -> Option<usize> {
     let mut offset = start;
-    while offset + 22 <= bytes.len() {
-        let Some(relative) = find_subslice(&bytes[offset..], b"PK\x05\x06") else {
+    while bytes.len() - offset >= ZIP_END_OF_CENTRAL_DIRECTORY_BYTES {
+        let Some(relative) =
+            find_subslice(&bytes[offset..], ZIP_END_OF_CENTRAL_DIRECTORY_SIGNATURE)
+        else {
             return None;
         };
         let eocd = offset + relative;
         let comment_len = read_u16_le(bytes, eocd + 20)? as usize;
-        let end = eocd.checked_add(22)?.checked_add(comment_len)?;
+        let end = eocd
+            .checked_add(ZIP_END_OF_CENTRAL_DIRECTORY_BYTES)?
+            .checked_add(comment_len)?;
         if end <= bytes.len() {
             return Some(end);
         }
-        offset = eocd + 4;
+        offset = eocd + ZIP_END_OF_CENTRAL_DIRECTORY_SIGNATURE.len();
     }
     None
 }
@@ -1281,20 +1295,11 @@ fn find_subslice(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 }
 
 fn read_u16_le(bytes: &[u8], offset: usize) -> Option<u16> {
-    let data = bytes.get(offset..offset + 2)?;
-    Some(u16::from_le_bytes([data[0], data[1]]))
+    Some(u16::from_le_bytes(*bytes.get(offset..)?.first_chunk()?))
 }
 
 fn read_u32_le(bytes: &[u8], offset: usize) -> Option<u32> {
-    let data = bytes.get(offset..offset + 4)?;
-    Some(u32::from_le_bytes([data[0], data[1], data[2], data[3]]))
-}
-
-fn read_u64_le(bytes: &[u8], offset: usize) -> Option<u64> {
-    let data = bytes.get(offset..offset + 8)?;
-    Some(u64::from_le_bytes([
-        data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7],
-    ]))
+    Some(u32::from_le_bytes(*bytes.get(offset..)?.first_chunk()?))
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -1303,8 +1308,27 @@ fn sha256_hex(bytes: &[u8]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use std::io::Write;
+
+    use super::*;
+
+    #[test]
+    fn stream_limit_distinguishes_exact_fit_and_reads_only_one_extra_byte() {
+        for (input, expected, exceeded, consumed) in [
+            (&b"ab"[..], &b"ab"[..], false, 2),
+            (&b"abc"[..], &b"abc"[..], false, 3),
+            (&b"abcde"[..], &b"abc"[..], true, 4),
+        ] {
+            let mut stream = Cursor::new(input);
+            let mut retained = Vec::new();
+            assert_eq!(
+                read_to_end_with_limit(&mut stream, 3, &mut retained).unwrap(),
+                exceeded
+            );
+            assert_eq!(retained, expected);
+            assert_eq!(stream.position(), consumed);
+        }
+    }
 
     #[test]
     fn cfb_header_reports_version_4_sector_geometry() {
@@ -1444,6 +1468,17 @@ mod tests {
                 && warning.contains("invalid first directory sector")
         }));
         assert!(recover_cfb_streams(&raw).is_empty());
+    }
+
+    #[test]
+    fn sector_readers_reject_out_of_range_offsets_and_distinguish_a_partial_sector() {
+        let raw = [0; 7];
+        assert!(cfb_sector(&raw, 4, 0).is_none());
+        assert_eq!(cfb_chain_sector(&raw, 4, 0), Some(&raw[4..]));
+        assert!(cfb_sector(&raw, usize::MAX, 1).is_none());
+        assert!(cfb_chain_sector(&raw, usize::MAX, 1).is_none());
+        assert!(read_u32_le(&raw, usize::MAX).is_none());
+        assert!(read_u16_le(&raw, usize::MAX).is_none());
     }
 
     #[test]

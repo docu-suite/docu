@@ -1,6 +1,11 @@
+#[path = "../cli_support.rs"]
+mod cli_support;
+
 use std::path::PathBuf;
+use std::process::ExitCode;
 
 use clap::Parser;
+use cli_support::CliResult;
 use docu::{
     DocumentEmulationOptions, FILE_INFO_PROTO, TRACE_PROTO, VbaExecutionSource,
     render_document_emulation,
@@ -79,15 +84,12 @@ struct Args {
     offsets: bool,
 }
 
-fn main() {
+fn main() -> ExitCode {
     let args = Args::parse();
-    if let Err(error) = run(&args) {
-        eprintln!("Error: {error}");
-        std::process::exit(1);
-    }
+    cli_support::finish(run(&args))
 }
 
-fn run(args: &Args) -> Result<(), Box<dyn std::error::Error>> {
+fn run(args: &Args) -> CliResult<()> {
     if args.file_info_schema {
         print!("{FILE_INFO_PROTO}");
         return Ok(());

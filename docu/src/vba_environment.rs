@@ -1,13 +1,17 @@
 use vba_macro::VbaEnvironmentConfig;
 
+use crate::{DocuError, DocuResult};
+
 pub(crate) fn vba_environment_config(
     assignments: &[String],
     trace_environment: bool,
-) -> Result<VbaEnvironmentConfig, Box<dyn std::error::Error>> {
+) -> DocuResult<VbaEnvironmentConfig> {
     let mut environment = VbaEnvironmentConfig::default();
     for assignment in assignments {
         if vba_environment_assignment_key(assignment).is_some_and(is_vba_environment_key) {
-            environment.apply_assignment(assignment)?;
+            environment
+                .apply_assignment(assignment)
+                .map_err(DocuError::Environment)?;
         }
     }
     if trace_environment {

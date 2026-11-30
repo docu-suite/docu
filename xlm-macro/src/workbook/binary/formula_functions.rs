@@ -1,7 +1,6 @@
+use super::formula_support::{ensure, read_u16, stack_error};
 use crate::error::{Result, XlmError};
 use crate::function_inventory::{FTAB_LEN, formula_function_argc, formula_function_name};
-
-use super::formula_support::{ensure, read_u16, stack_error};
 
 pub(super) fn parse_function_call(
     ptg: u8,
@@ -18,7 +17,7 @@ pub(super) fn parse_function_call(
             // of 12, which turned valid command formulas into stack errors.
             let cparams = rgce[0];
             let raw_iftab = read_u16(&rgce[1..]) as usize;
-            let mut argc = usize::from(cparams & 0x7F);
+            let mut argc = (cparams & 0x7F) as usize;
             let raw_iftab = if cparams & 0x80 != 0 {
                 raw_iftab | 0x8000
             } else {

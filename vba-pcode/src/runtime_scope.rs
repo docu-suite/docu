@@ -1,5 +1,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::object_model::pcode_declared_host_object_type;
+use crate::preview::render_pcode_preview_expr;
+use crate::preview_values::expression_children;
+use crate::value_state::pcode_array_bytes;
+
 #[derive(Debug, Default)]
 pub struct PcodeProjectScope {
     pub(crate) auto_entrypoints: Option<Vec<String>>,
@@ -162,7 +167,7 @@ pub(crate) struct ReplayExpression<'a> {
 
 impl ReplayExpression<'_> {
     pub(crate) fn render(&self, expr: &Expr, state: &PcodeRuntimeState) -> String {
-        crate::preview::render_pcode_preview_expr(
+        render_pcode_preview_expr(
             expr,
             &state.string_states,
             &state.scalar_states,
@@ -310,7 +315,7 @@ impl ReplayExpression<'_> {
     }
 
     fn collect(&self, expr: &Expr, state: &mut PcodeRuntimeState, out: &mut Vec<Op>) {
-        for child in crate::preview_values::expression_children(expr) {
+        for child in expression_children(expr) {
             self.collect(child, state, out);
         }
         let (id, args) = match expr {
@@ -430,10 +435,7 @@ impl ReplayExpression<'_> {
                     value: s.value.clone(),
                 });
             }
-        } else if let Some(bytes) = state
-            .array_states
-            .get(&id)
-            .and_then(crate::value_state::pcode_array_bytes)
+        } else if let Some(bytes) = state.array_states.get(&id).and_then(pcode_array_bytes)
             && state.emitted_byte_values.get(&id) != Some(&bytes)
         {
             state.emitted_byte_values.insert(id, bytes.clone());
@@ -448,7 +450,7 @@ fn clear_replay_value(state: &mut PcodeRuntimeState, id: u16, typ: Option<&str>)
     let previous = state.object_states.remove(&id);
     state.clear_value(id);
     // Rebinding a typed reference does not change an established COM interface.
-    if let Some(typ) = typ.and_then(crate::object_model::pcode_declared_host_object_type)
+    if let Some(typ) = typ.and_then(pcode_declared_host_object_type)
         && previous.as_deref() == Some(typ)
     {
         state.object_states.insert(id, typ.into());

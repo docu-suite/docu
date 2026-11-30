@@ -1,6 +1,8 @@
 // Probability helpers use standard mathematical definitions for the legacy
 // worksheet functions; public Excel 4 macro docs for these FTAB names are thin,
 // so generated fixtures compare rounded behavior against real Excel.
+use std::f64::consts::{PI, SQRT_2};
+
 pub(super) fn erf_approx(x: f64) -> f64 {
     let sign = if x < 0.0 { -1.0 } else { 1.0 };
     let x = x.abs();
@@ -25,11 +27,11 @@ pub(super) fn erfc_approx(x: f64) -> f64 {
 }
 
 pub(super) fn normal_pdf(z: f64) -> f64 {
-    (-0.5 * z * z).exp() / (2.0 * std::f64::consts::PI).sqrt()
+    (-0.5 * z * z).exp() / (2.0 * PI).sqrt()
 }
 
 pub(super) fn normal_cdf(z: f64) -> f64 {
-    0.5 * erfc_approx(-z / std::f64::consts::SQRT_2)
+    0.5 * erfc_approx(-z / SQRT_2)
 }
 
 pub(super) fn inverse_normal_cdf(p: f64) -> f64 {
@@ -100,9 +102,7 @@ pub(super) fn ln_gamma(x: f64) -> f64 {
         1.505_632_735_149_311_6e-7,
     ];
     if x < 0.5 {
-        return std::f64::consts::PI.ln()
-            - (std::f64::consts::PI * x).sin().ln()
-            - ln_gamma(1.0 - x);
+        return PI.ln() - (PI * x).sin().ln() - ln_gamma(1.0 - x);
     }
     let z = x - 1.0;
     let mut a = COEFFS[0];
@@ -110,7 +110,7 @@ pub(super) fn ln_gamma(x: f64) -> f64 {
         a += coeff / (z + index as f64);
     }
     let t = z + 7.5;
-    0.5 * (2.0 * std::f64::consts::PI).ln() + (z + 0.5) * t.ln() - t + a.ln()
+    0.5 * (2.0 * PI).ln() + (z + 0.5) * t.ln() - t + a.ln()
 }
 
 pub(super) fn regularized_gamma_p(alpha: f64, x: f64) -> f64 {

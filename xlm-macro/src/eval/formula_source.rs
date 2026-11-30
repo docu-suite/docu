@@ -1,9 +1,8 @@
 use docu_core::excel::{FormulaSourcePart, Value, parse_number_like};
 
-use crate::parser::{Expr, ExprKind, parse_formula};
-
 use super::display_utils::unwrap_str_literal;
 use super::{EvalResult, EvalStatus};
+use crate::parser::{Expr, ExprKind, parse_formula};
 
 pub(super) fn set_name_display_value(result: &EvalResult) -> String {
     let text = result.text_unwrapped();

@@ -1,8 +1,8 @@
-use std::fs;
+use std::env::var;
 use std::io::{Cursor, Read};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::thread;
+use std::{fs, thread};
 
 use xlm_macro::{AnalyzeOptions, DiagnosticFlag, EnvironmentConfig, LoadOptions};
 
@@ -113,7 +113,7 @@ fn load_cases() -> Vec<Case> {
         "public corpus is missing: {}",
         root.display()
     );
-    let filter = std::env::var("DOCU_TEST_CASE").ok();
+    let filter = var("DOCU_TEST_CASE").ok();
     let mut cases = fs::read_dir(&root)
         .unwrap_or_else(|error| {
             panic!(
@@ -364,7 +364,7 @@ where
 }
 
 fn test_jobs() -> usize {
-    std::env::var("DOCU_TEST_JOBS")
+    var("DOCU_TEST_JOBS")
         .ok()
         .and_then(|value| value.parse::<usize>().ok())
         .filter(|value| *value > 0)

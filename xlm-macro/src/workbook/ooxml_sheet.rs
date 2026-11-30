@@ -1,12 +1,11 @@
 use std::collections::BTreeMap;
 
+use docu_core::excel::{Cell, Sheet, SheetType, parse_cell_addr};
 use docu_core::spreadsheet::parse_spreadsheet_sheet_cells;
 use roxmltree::Document;
 
-use crate::error::Result;
-use docu_core::excel::{Cell, Sheet, SheetType, parse_cell_addr};
-
 use super::sheet_refs::quote_references_to_listed_sheets;
+use crate::error::Result;
 
 pub(super) fn load_spreadsheet_sheet(
     name: &str,
@@ -76,8 +75,9 @@ pub(super) fn load_spreadsheet_sheet(
 
 #[cfg(test)]
 mod tests {
-    use super::load_spreadsheet_sheet;
     use docu_core::excel::SheetType;
+
+    use super::load_spreadsheet_sheet;
 
     #[test]
     fn overlays_ooxml_formulas_attributes_and_macro_sheet_references() {

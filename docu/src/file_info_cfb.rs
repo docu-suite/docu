@@ -1,5 +1,10 @@
 use docu_core::AnalysisOptions;
-use docu_core::ole::OleObjectFormat;
+use docu_core::cfb::{
+    CfbAnalysis, CfbAnalysisOptions, CfbEntryKind, CfbOleObject, analyze_cfb_with_options,
+    looks_like_cfb,
+};
+use docu_core::clsid::{ClsidInfo, lookup_clsid, lookup_ole_class_clsid};
+use docu_core::ole::{OleObject, OleObjectCandidate, OleObjectFormat, parse_ole_native_package};
 use serde::Serialize;
 
 use crate::file_info_embedded::{
@@ -15,6 +20,8 @@ use crate::file_info_outlook::{
 use crate::file_info_tree::{
     MAX_STRUCTURE_DEPTH, analyze_raw_embedded_file, analyze_raw_embedded_package_file,
 };
+use crate::{DocuError, DocuResult};
+
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct CfbStructure {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -69,7 +76,7 @@ struct ClsidStructure {
 struct CfbEntryStructure {
     path: String,
     #[serde(rename = "type")]
-    kind: docu_core::cfb::CfbEntryKind,
+    kind: CfbEntryKind,
     #[serde(skip_serializing_if = "Option::is_none")]
     size: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -152,14 +159,14 @@ pub(crate) fn build_cfb_structure(
     depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
-) -> Result<Option<CfbStructure>, Box<dyn std::error::Error>> {
-    let Some(analysis) = docu_core::cfb::analyze_cfb_with_options(
+) -> DocuResult<Option<CfbStructure>> {
+    let Some(analysis) = analyze_cfb_with_options(
         raw,
-        docu_core::cfb::CfbAnalysisOptions {
+        CfbAnalysisOptions {
             strict: options.strict,
         },
     )
-    .map_err(|error| format!("strict CFB structure analysis failed: {error}"))?
+    .map_err(|error| DocuError::strict_failure("strict CFB structure analysis failed", error))?
     else {
         return Ok(None);
     };
@@ -167,11 +174,11 @@ pub(crate) fn build_cfb_structure(
 }
 
 pub(crate) fn build_ole_object_structure(
-    object: &docu_core::ole::OleObject,
+    object: &OleObject,
     depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
-) -> Result<Option<OleObjectStructure>, Box<dyn std::error::Error>> {
+) -> DocuResult<Option<OleObjectStructure>> {
     let mut warnings = Vec::new();
     if object.ole_version != 0x0000_0501 {
         warnings.push(format!(
@@ -179,17 +186,17 @@ pub(crate) fn build_ole_object_structure(
             object.ole_version
         ));
     }
-    let class_info = docu_core::clsid::lookup_ole_class_clsid(&object.class_name);
+    let class_info = lookup_ole_class_clsid(&object.class_name);
     let class_clsid = class_info.map(|info| info.clsid.to_string());
     let class_clsid_info = class_info.map(clsid_structure_from_info);
     let package = if object.class_name.eq_ignore_ascii_case("Package") {
-        if docu_core::cfb::looks_like_cfb(&object.data) {
+        if looks_like_cfb(&object.data) {
             warnings.push(
                 "Package object data is a nested CFB; Ole10Native package metadata is parsed from CFB streams"
                     .to_string(),
             );
         }
-        docu_core::ole::parse_ole_native_package(&object.data, None, true)
+        parse_ole_native_package(&object.data, None, true)
             .map(|native| {
                 ole_package_structure_from_core(
                     native,
@@ -221,7 +228,7 @@ pub(crate) fn build_ole_object_structure(
 }
 
 pub(crate) fn malformed_ole_structure_from_core(
-    candidate: docu_core::ole::OleObjectCandidate,
+    candidate: OleObjectCandidate,
 ) -> MalformedOleStructure {
     MalformedOleStructure {
         ole_version: candidate.ole_version,
@@ -236,11 +243,11 @@ pub(crate) fn malformed_ole_structure_from_core(
 }
 
 fn cfb_structure_from_core(
-    analysis: docu_core::cfb::CfbAnalysis,
+    analysis: CfbAnalysis,
     depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
-) -> Result<Option<CfbStructure>, Box<dyn std::error::Error>> {
+) -> DocuResult<Option<CfbStructure>> {
     let root_clsid_info = analysis
         .root_clsid
         .as_deref()
@@ -364,7 +371,7 @@ fn cfb_structure_from_core(
                     embedded_documents,
                 })
             })
-            .collect::<Result<Vec<_>, Box<dyn std::error::Error>>>()?,
+            .collect::<DocuResult<Vec<_>>>()?,
         package,
         embedded_package,
         ole_objects: analysis
@@ -389,11 +396,11 @@ fn cfb_non_default_header_field<T>(major_version: Option<u16>, value: Option<T>)
 }
 
 fn cfb_ole_object_structure_from_core(
-    object: docu_core::cfb::CfbOleObject,
+    object: CfbOleObject,
     depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
-) -> Result<CfbOleObjectStructure, Box<dyn std::error::Error>> {
+) -> DocuResult<CfbOleObjectStructure> {
     let clsid_info = object.clsid.as_deref().and_then(clsid_structure_from_value);
     let native_streams = object
         .native_streams
@@ -412,7 +419,7 @@ fn cfb_ole_object_structure_from_core(
                 })
                 .transpose()?
                 .flatten();
-            Ok::<_, Box<dyn std::error::Error>>(CfbOleNativeStreamStructure {
+            Ok::<_, DocuError>(CfbOleNativeStreamStructure {
                 stream: stream.stream,
                 size: stream.size,
                 sha256: stream.sha256,
@@ -438,11 +445,11 @@ fn cfb_ole_object_structure_from_core(
 }
 
 fn clsid_structure_from_value(value: &str) -> Option<ClsidStructure> {
-    let info = docu_core::clsid::lookup_clsid(value)?;
+    let info = lookup_clsid(value)?;
     Some(clsid_structure_from_info(info))
 }
 
-fn clsid_structure_from_info(info: &docu_core::clsid::ClsidInfo) -> ClsidStructure {
+fn clsid_structure_from_info(info: &ClsidInfo) -> ClsidStructure {
     ClsidStructure {
         name: info.name.to_string(),
         references: info

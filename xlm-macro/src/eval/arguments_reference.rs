@@ -2,11 +2,10 @@ use docu_core::excel::{
     CellRef, DefinedNameValue, RangeRef, Value, column_to_index, parse_cell_addr, parse_range_addr,
 };
 
-use crate::parser::{Expr, ExprKind};
-
 use super::display_utils::unwrap_str_literal;
 use super::name_utils::{cell_like_defined_name, runtime_defined_name_key};
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::{Expr, ExprKind};
 
 pub(super) enum BoundReferenceOrValue {
     Missing,

@@ -1,12 +1,12 @@
+use std::fs::File;
 use std::io::{Cursor, Read, Seek};
 use std::path::Path;
 
 mod pictures;
 
-use crate::detect::{DocuCoreError, Result};
-
 use super::common::{hex_bytes, read_u16_at, read_u32_at, write_u32_at};
 use super::rc4::{Rc4CryptoApiInfo, parse_cryptoapi_encryption_payload};
+use crate::detect::{DocuCoreError, Result};
 
 // [MS-PPT] 2.3 record types used to locate `CryptSession10Container`.
 const PPT_RECORD_USER_EDIT_ATOM: u16 = 0x0FF5;
@@ -51,7 +51,7 @@ pub fn decrypt_ppt_document(raw: &[u8], password: &str) -> Result<Vec<u8>> {
 
 impl PptPasswordVerifier {
     pub fn open(path: &Path) -> Result<Self> {
-        let mut input = cfb::CompoundFile::open(std::fs::File::open(path)?)?;
+        let mut input = cfb::CompoundFile::open(File::open(path)?)?;
         Self::from_compound(&mut input)
     }
 
@@ -457,6 +457,7 @@ fn ppt_persist_object_offsets(
 #[cfg(test)]
 mod tests {
     use super::*;
+
     #[test]
     fn encrypted_record_length_excludes_gaps_and_rejects_overlaps() {
         let mut plain = vec![0; 12];

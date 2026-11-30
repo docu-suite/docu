@@ -1,15 +1,20 @@
-use docu_core::vba::{VbaModuleKind, VbaProject};
-use vba_pcode::{PcodeRuntimeOperation, bind_pcode_project_calls};
+use std::collections::BTreeSet;
 
-use crate::pcode_artifacts::prepare_module_pcode_artifacts_with_source_scope;
+use docu_core::vba::{VbaModule, VbaModuleKind, VbaProject};
+use vba_macro::ast::{DeclarationKind, ParameterMode, StatementKind};
+use vba_macro::{ModuleItem, ProcedureKind, Visibility};
+use vba_pcode::{
+    PcodeProjectScope, PcodeRuntimeOperation, PcodeScopeParameter, PcodeScopeProcedure,
+    bind_pcode_project_calls,
+};
+
+use crate::pcode_artifacts::{
+    PreparedPcodeModule, prepare_module_pcode_artifacts_with_source_scope,
+};
 use crate::pcode_source::parsed_procedure_names;
 use crate::runtime::DocumentRuntime;
 use crate::vba_project::vba_project_source_text;
-use vba_macro::{
-    ModuleItem, Visibility,
-    ast::{DeclarationKind, ParameterMode, StatementKind},
-};
-use vba_pcode::{PcodeProjectScope, PcodeScopeParameter, PcodeScopeProcedure};
+use crate::{DocuError, DocuResult};
 
 pub(crate) struct PcodeProjectOperations {
     pub(crate) scope: PcodeProjectScope,
@@ -37,7 +42,7 @@ pub(crate) fn collect_pcode_project_operations(
     project: &VbaProject,
     runtime: &DocumentRuntime,
     strict: bool,
-) -> Result<PcodeProjectOperations, Box<dyn std::error::Error>> {
+) -> DocuResult<PcodeProjectOperations> {
     let mut saw_pcode_module = false;
     let mut operations = Vec::new();
     let mut warnings = Vec::new();
@@ -73,9 +78,9 @@ pub(crate) fn collect_pcode_project_operations(
             headers,
         )?;
         if strict {
-            prepared
-                .validate_decoding()
-                .map_err(|error| format!("strict VBA P-code decoding failed: {error}"))?;
+            prepared.validate_decoding().map_err(|error| {
+                DocuError::strict_failure("strict VBA P-code decoding failed", error)
+            })?;
         }
         warnings.extend(
             pcode
@@ -115,9 +120,9 @@ pub(crate) fn collect_pcode_project_operations(
 // https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-scope-and-visibility
 fn add_module_scope(
     scope: &mut PcodeProjectScope,
-    module: &docu_core::vba::VbaModule,
+    module: &VbaModule,
     parsed: &vba_macro::Module,
-    prepared: &crate::pcode_artifacts::PreparedPcodeModule,
+    prepared: &PreparedPcodeModule,
 ) {
     let standard = module.kind == VbaModuleKind::Procedural;
     for item in &parsed.items {
@@ -139,7 +144,7 @@ fn add_module_scope(
                 }
             }
             ModuleItem::Procedure { procedure: p } if prepared.matches_procedure(&p.name) => {
-                let mut locals = std::collections::BTreeSet::from([p.name.to_ascii_lowercase()]);
+                let mut locals = BTreeSet::from([p.name.to_ascii_lowercase()]);
                 let parameters = p
                     .parameters
                     .iter()
@@ -156,7 +161,7 @@ fn add_module_scope(
                 scope.declare_procedure(PcodeScopeProcedure {
                     module: module.name.clone(),
                     name: p.name.clone(),
-                    function: p.kind == vba_macro::ProcedureKind::Function,
+                    function: p.kind == ProcedureKind::Function,
                     exported: standard
                         && matches!(p.visibility, Visibility::Default | Visibility::Public),
                     locals,
@@ -168,10 +173,7 @@ fn add_module_scope(
     }
 }
 
-fn collect_local_declarations(
-    body: &[vba_macro::Statement],
-    names: &mut std::collections::BTreeSet<String>,
-) {
+fn collect_local_declarations(body: &[vba_macro::Statement], names: &mut BTreeSet<String>) {
     for s in body {
         match &s.kind {
             StatementKind::Declaration { declarators, .. } => {

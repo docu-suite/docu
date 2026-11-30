@@ -1,7 +1,10 @@
 use docu_core::AnalysisOptions;
+use docu_core::cfb::embedded_cfb_payload;
+use docu_core::ole::{OleObject, OleObjectCandidate, parse_ole_object, parse_ole_object_candidate};
+use docu_core::rtf::{analyze_rtf_bytes, extract_objdata};
 use serde::Serialize;
 
-use crate::embedded_runtime::embedded_cfb_payload;
+use crate::DocuResult;
 use crate::file_info_cfb::{CfbStructure, MalformedOleStructure, OleObjectStructure};
 use crate::file_info_hash::sha256_hex;
 use crate::file_info_model::FileInfoRenderOptions;
@@ -45,39 +48,39 @@ pub(crate) fn build_rtf_structure<BuildOle, BuildMalformedOle, BuildCfb, Analyze
     mut malformed_ole_structure: BuildMalformedOle,
     mut build_cfb: BuildCfb,
     mut analyze_embedded_file: AnalyzeEmbedded,
-) -> Result<Option<RtfStructure>, Box<dyn std::error::Error>>
+) -> DocuResult<Option<RtfStructure>>
 where
     BuildOle: FnMut(
-        &docu_core::ole::OleObject,
+        &OleObject,
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<Option<OleObjectStructure>, Box<dyn std::error::Error>>,
-    BuildMalformedOle: FnMut(docu_core::ole::OleObjectCandidate) -> MalformedOleStructure,
+    ) -> DocuResult<Option<OleObjectStructure>>,
+    BuildMalformedOle: FnMut(OleObjectCandidate) -> MalformedOleStructure,
     BuildCfb: FnMut(
         &[u8],
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<Option<CfbStructure>, Box<dyn std::error::Error>>,
+    ) -> DocuResult<Option<CfbStructure>>,
     AnalyzeEmbedded: FnMut(
         &str,
         &[u8],
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<Option<Box<FileStructure>>, Box<dyn std::error::Error>>,
+    ) -> DocuResult<Option<Box<FileStructure>>>,
 {
-    let Some(summary) = docu_core::rtf::analyze_rtf_bytes(raw) else {
+    let Some(summary) = analyze_rtf_bytes(raw) else {
         return Ok(None);
     };
     let objects = if depth >= max_depth {
         Vec::new()
     } else {
-        docu_core::rtf::extract_objdata(raw)
+        extract_objdata(raw)
             .into_iter()
             .map(|object| {
-                let parsed_ole = docu_core::ole::parse_ole_object(&object.bytes);
+                let parsed_ole = parse_ole_object(&object.bytes);
                 let ole = parsed_ole
                     .as_ref()
                     .and_then(|ole| {
@@ -86,8 +89,7 @@ where
                     })
                     .transpose()?;
                 let malformed_ole = if parsed_ole.is_none() {
-                    docu_core::ole::parse_ole_object_candidate(&object.bytes)
-                        .map(&mut malformed_ole_structure)
+                    parse_ole_object_candidate(&object.bytes).map(&mut malformed_ole_structure)
                 } else {
                     None
                 };
@@ -139,7 +141,7 @@ where
                     file,
                 })
             })
-            .collect::<Result<Vec<_>, Box<dyn std::error::Error>>>()?
+            .collect::<DocuResult<Vec<_>>>()?
     };
 
     Ok(Some(RtfStructure {

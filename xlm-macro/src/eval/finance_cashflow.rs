@@ -1,7 +1,5 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
 use super::display_utils::format_number;
 use super::finance_cashflow_math::{irr_value, mirr_value, rate_value, xirr_value, xnpv_value};
 use super::finance_types::FinancialValueKind;
@@ -9,6 +7,7 @@ use super::result_utils::{
     excel_div_zero_error, excel_num_error, excel_value_error, partial_text_result,
 };
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     // Excel documents these as deterministic worksheet formulas over numeric

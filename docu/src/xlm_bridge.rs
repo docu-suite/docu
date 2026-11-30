@@ -1,3 +1,4 @@
+use docu_core::vba::{VbaExtractionOptions, extract_vba_projects_bytes_with_options};
 use docu_win_rt::WindowsCall;
 
 use crate::runtime::DocumentRuntime;
@@ -39,10 +40,10 @@ pub(crate) fn xlm_run_vba_target(formula: &str) -> Option<(String, String)> {
 }
 
 fn vba_entrypoint_exists(runtime: &DocumentRuntime, module_name: &str, procedure: &str) -> bool {
-    docu_core::vba::extract_vba_projects_bytes_with_options(
+    extract_vba_projects_bytes_with_options(
         runtime.file_name(),
         runtime.raw(),
-        &docu_core::vba::VbaExtractionOptions {
+        &VbaExtractionOptions {
             project_codepage_hint: runtime.summary().metadata.codepage,
         },
     )

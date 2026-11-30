@@ -1,12 +1,10 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::Expr;
-
-use super::coercion;
 use super::display_utils::{unwrap_str_literal, wrap_str_literal};
 use super::result_utils::partial_text_result;
 use super::text_format::{format_fixed_decimal, from_full_width_ascii, to_full_width_ascii};
-use super::{EvalResult, EvalStatus, Interpreter, binder, format_number};
+use super::{EvalResult, EvalStatus, Interpreter, binder, coercion, format_number};
+use crate::parser::Expr;
 
 impl Interpreter {
     pub(super) fn text_handler(

@@ -1,7 +1,5 @@
 use docu_core::excel::CellRef;
 
-use crate::parser::Expr;
-
 use super::result_utils::{
     excel_div_zero_error, excel_na_error, excel_num_error, number_result, partial_text_result,
 };
@@ -10,6 +8,7 @@ use super::statistics_distribution::{
     f_distribution_right_tail, regularized_gamma_p, sample_mean, student_t_two_tail,
 };
 use super::{EvalResult, Interpreter, binder};
+use crate::parser::Expr;
 
 impl Interpreter {
     // Legacy Excel statistical test functions share the same array coercion and

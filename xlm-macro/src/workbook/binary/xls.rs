@@ -1,17 +1,6 @@
 use std::collections::BTreeMap;
+use std::io::Cursor;
 
-// Binary `.xls` workbooks are Compound File Binary containers with a BIFF stream.
-// Primary references:
-// - [MS-CFB]: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cfb/
-// - [MS-XLS]: https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xls/
-// This reader intentionally implements only the records needed for XLM macro
-// extraction and cell values used by the evaluator.
-
-use super::formula_defined_name::parse_biff_defined_name;
-use super::formula_refs::{ExternalName, Xti};
-use super::staging::{StagedBinarySheet, StagedBinaryWorkbook};
-use super::xls_sheet::{is_truncated_biff_record_error, parse_sheet};
-use crate::error::{Result, XlmError};
 use docu_core::biff::{
     BiffCellStyle as BiffXf, BiffFontStyle as BiffFont, BiffRecord as Record,
     BiffRecordIter as RecordIter, BiffSheetKind, BiffTextEncoding as Encoding, BiffVersion,
@@ -21,9 +10,22 @@ use docu_core::biff::{
     parse_biff_bound_sheet, parse_biff_cell_format, parse_biff_cell_style, parse_biff_codepage,
     parse_biff_date_mode, parse_biff_defined_name_record, parse_biff_extern_name_record,
     parse_biff_extern_sheet_refs, parse_biff_font_style, parse_biff_shared_strings,
-    parse_biff_version, read_biff_workbook_stream_from_cfb,
+    parse_biff_version, parse_biff4_workbook_sheets, read_biff_workbook_stream_from_cfb,
 };
+use docu_core::crypto::decrypt_xls_workbook_stream;
 use docu_core::excel::{CellFormat, SheetType};
+
+// Binary `.xls` workbooks are Compound File Binary containers with a BIFF stream.
+// Primary references:
+// - [MS-CFB]: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cfb/
+// - [MS-XLS]: https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-xls/
+// This reader intentionally implements only the records needed for XLM macro
+// extraction and cell values used by the evaluator.
+use super::formula_defined_name::parse_biff_defined_name;
+use super::formula_refs::{ExternalName, Xti};
+use super::staging::{StagedBinarySheet, StagedBinaryWorkbook};
+use super::xls_sheet::{is_truncated_biff_record_error, parse_sheet};
+use crate::error::{Result, XlmError};
 
 pub(super) fn load_bytes(
     name: &str,
@@ -44,7 +46,7 @@ fn load_workbook_stream_with_decryption(
         Err(direct_error) => {
             let mut decrypt_errors = Vec::new();
             for candidate in decryption_password_candidates(password) {
-                match docu_core::crypto::decrypt_xls_workbook_stream(direct_stream, candidate) {
+                match decrypt_xls_workbook_stream(direct_stream, candidate) {
                     Ok(decrypted) => match parse_workbook_stream(workbook_name, &decrypted) {
                         Ok(mut workbook) => {
                             workbook.set_applied_password(candidate.to_string());
@@ -83,9 +85,7 @@ fn read_workbook_stream_bytes(raw: &[u8]) -> Result<Vec<u8>> {
     if looks_like_raw_biff_workbook(raw) {
         return Ok(raw.to_vec());
     }
-    Ok(read_biff_workbook_stream_from_cfb(std::io::Cursor::new(
-        raw,
-    ))?)
+    Ok(read_biff_workbook_stream_from_cfb(Cursor::new(raw))?)
 }
 
 fn parse_workbook_stream(workbook_name: &str, stream: &[u8]) -> Result<StagedBinaryWorkbook> {
@@ -190,7 +190,7 @@ fn parse_workbook_stream(workbook_name: &str, stream: &[u8]) -> Result<StagedBin
     }
 
     if let Some(offset) = biff4_sheets_offset {
-        for sheet in docu_core::biff::parse_biff4_workbook_sheets(stream, offset, encoding)? {
+        for sheet in parse_biff4_workbook_sheets(stream, offset, encoding)? {
             let kind = match sheet.kind {
                 BiffSheetKind::Macro => SheetType::Macro,
                 _ => SheetType::Worksheet,
@@ -408,8 +408,9 @@ fn parse_extern_sheet(record: &Record<'_>, biff: BiffVersion) -> Vec<Xti> {
 
 #[cfg(test)]
 mod tests {
-    use super::{load_bytes, normalize_formula_defined_name};
     use docu_core::excel::SheetType;
+
+    use super::{load_bytes, normalize_formula_defined_name};
 
     #[test]
     fn formula_defined_name_normalizes_zero_padded_decomposed_alias() {

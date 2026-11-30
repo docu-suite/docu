@@ -1,4 +1,7 @@
-use docu_core::{DocumentMetadata, DocumentSummary};
+use docu_core::{
+    AnalysisOptions, ContainerKind, DocumentFormat, DocumentMetadata, DocumentSignals,
+    DocumentSummary, OfficeFamily,
+};
 
 use crate::file_info_crypto::{build_encryption_structure, build_powerpoint_decryption_structure};
 use crate::file_info_model::StructureFeatures;
@@ -18,9 +21,9 @@ fn file_info_projection_marks_password_presence_only_for_encrypted_files() {
         file_name: "sample".to_string(),
         size: 0,
         metadata: DocumentMetadata::default(),
-        container: docu_core::ContainerKind::Unknown,
-        format: docu_core::DocumentFormat::Unknown,
-        office_family: docu_core::OfficeFamily::Unknown,
+        container: ContainerKind::Unknown,
+        format: DocumentFormat::Unknown,
+        office_family: OfficeFamily::Unknown,
         encrypted: false,
         vba_project: false,
         xlm_macros: None,
@@ -29,7 +32,7 @@ fn file_info_projection_marks_password_presence_only_for_encrypted_files() {
         exploits: Vec::new(),
         embedded_objects: 0,
         external_relationships: 0,
-        recursive_signals: docu_core::DocumentSignals::default(),
+        recursive_signals: DocumentSignals::default(),
         part_count: None,
         stream_count: None,
         storage_count: None,
@@ -49,9 +52,9 @@ fn file_info_projection_maps_direct_and_inherited_features() {
         file_name: "sample".to_string(),
         size: 0,
         metadata: DocumentMetadata::default(),
-        container: docu_core::ContainerKind::Unknown,
-        format: docu_core::DocumentFormat::Unknown,
-        office_family: docu_core::OfficeFamily::Unknown,
+        container: ContainerKind::Unknown,
+        format: DocumentFormat::Unknown,
+        office_family: OfficeFamily::Unknown,
         encrypted: false,
         vba_project: true,
         xlm_macros: Some(false),
@@ -60,7 +63,7 @@ fn file_info_projection_maps_direct_and_inherited_features() {
         exploits: Vec::new(),
         embedded_objects: 2,
         external_relationships: 0,
-        recursive_signals: docu_core::DocumentSignals::default(),
+        recursive_signals: DocumentSignals::default(),
         part_count: None,
         stream_count: None,
         storage_count: None,
@@ -105,9 +108,9 @@ fn powerpoint_decryption_projection_is_only_attempted_for_encrypted_ppt_with_pas
         file_name: "sample.ppt".to_string(),
         size: 0,
         metadata: DocumentMetadata::default(),
-        container: docu_core::ContainerKind::Unknown,
-        format: docu_core::DocumentFormat::Ppt,
-        office_family: docu_core::OfficeFamily::PowerPoint,
+        container: ContainerKind::Unknown,
+        format: DocumentFormat::Ppt,
+        office_family: OfficeFamily::PowerPoint,
         encrypted: false,
         vba_project: false,
         xlm_macros: None,
@@ -116,7 +119,7 @@ fn powerpoint_decryption_projection_is_only_attempted_for_encrypted_ppt_with_pas
         exploits: Vec::new(),
         embedded_objects: 0,
         external_relationships: 0,
-        recursive_signals: docu_core::DocumentSignals::default(),
+        recursive_signals: DocumentSignals::default(),
         part_count: None,
         stream_count: None,
         storage_count: None,
@@ -144,9 +147,9 @@ fn sylk_projection_reports_workbook_shape() {
         file_name: "macro.slk".to_string(),
         size: 0,
         metadata: DocumentMetadata::default(),
-        container: docu_core::ContainerKind::Unknown,
-        format: docu_core::DocumentFormat::Sylk,
-        office_family: docu_core::OfficeFamily::Excel,
+        container: ContainerKind::Unknown,
+        format: DocumentFormat::Sylk,
+        office_family: OfficeFamily::Excel,
         encrypted: false,
         vba_project: false,
         xlm_macros: Some(true),
@@ -155,7 +158,7 @@ fn sylk_projection_reports_workbook_shape() {
         exploits: Vec::new(),
         embedded_objects: 0,
         external_relationships: 0,
-        recursive_signals: docu_core::DocumentSignals::default(),
+        recursive_signals: DocumentSignals::default(),
         part_count: None,
         stream_count: None,
         storage_count: None,
@@ -165,7 +168,7 @@ fn sylk_projection_reports_workbook_shape() {
     };
     let raw = b"ID;Pdocu\r\nO;L;E;D\r\nC;X1;Y1;E1+1\r\nNN;NStart;ER1C1\r\nE\r\n";
 
-    let structure = build_sylk_structure(raw, &summary, &docu_core::AnalysisOptions::default())
+    let structure = build_sylk_structure(raw, &summary, &AnalysisOptions::default())
         .unwrap()
         .expect("valid SYLK should project");
 

@@ -1,6 +1,9 @@
 use docu_core::AnalysisOptions;
+use docu_core::cfb::{CfbEmbeddedDocument, CfbEmbeddedPackage};
+use docu_core::ole::OleNativePackage;
 use serde::Serialize;
 
+use crate::DocuResult;
 use crate::file_info_model::FileInfoRenderOptions;
 use crate::file_info_structure::FileStructure;
 
@@ -44,12 +47,12 @@ pub(crate) struct EmbeddedDocumentStructure {
 }
 
 pub(crate) fn ole_package_structure_from_core<F>(
-    package: docu_core::ole::OleNativePackage,
+    package: OleNativePackage,
     depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
     mut analyze_embedded_file: F,
-) -> Result<Option<OlePackageStructure>, Box<dyn std::error::Error>>
+) -> DocuResult<Option<OlePackageStructure>>
 where
     F: FnMut(
         &str,
@@ -57,7 +60,7 @@ where
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<Option<Box<FileStructure>>, Box<dyn std::error::Error>>,
+    ) -> DocuResult<Option<Box<FileStructure>>>,
 {
     let name = package
         .source_path
@@ -80,12 +83,12 @@ where
 }
 
 pub(crate) fn embedded_package_structure_from_core<F>(
-    package: docu_core::cfb::CfbEmbeddedPackage,
+    package: CfbEmbeddedPackage,
     depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
     mut analyze_embedded_package_file: F,
-) -> Result<Option<EmbeddedPackageStructure>, Box<dyn std::error::Error>>
+) -> DocuResult<Option<EmbeddedPackageStructure>>
 where
     F: FnMut(
         &str,
@@ -93,7 +96,7 @@ where
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<(Option<Box<FileStructure>>, Vec<String>), Box<dyn std::error::Error>>,
+    ) -> DocuResult<(Option<Box<FileStructure>>, Vec<String>)>,
 {
     let (file, warnings) =
         analyze_embedded_package_file("Package", &package.data, depth, options, render_options)?;
@@ -107,12 +110,12 @@ where
 }
 
 pub(crate) fn embedded_document_structure_from_core<F>(
-    document: docu_core::cfb::CfbEmbeddedDocument,
+    document: CfbEmbeddedDocument,
     depth: usize,
     options: &AnalysisOptions,
     render_options: FileInfoRenderOptions,
     mut analyze_embedded_file: F,
-) -> Result<Option<EmbeddedDocumentStructure>, Box<dyn std::error::Error>>
+) -> DocuResult<Option<EmbeddedDocumentStructure>>
 where
     F: FnMut(
         &str,
@@ -120,7 +123,7 @@ where
         usize,
         &AnalysisOptions,
         FileInfoRenderOptions,
-    ) -> Result<Option<Box<FileStructure>>, Box<dyn std::error::Error>>,
+    ) -> DocuResult<Option<Box<FileStructure>>>,
 {
     let file = analyze_embedded_file("", &document.data, depth, options, render_options.clone())?;
     Ok(Some(EmbeddedDocumentStructure {

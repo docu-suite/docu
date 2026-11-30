@@ -1,6 +1,7 @@
 use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
+use std::sync::Arc;
 
 use crate::document_input::{effective_document, emulation_analysis_options};
 use crate::embedded_runtime::{
@@ -12,20 +13,21 @@ use crate::macro_emulation::emulate_macro_engines;
 use crate::passwords::password_for_bytes;
 use crate::runtime::DocumentRuntime;
 use crate::trace_model::{Trace, TraceStatus as DocTraceStatus};
+use crate::{DocuError, DocuResult};
 
 pub fn render_document_emulation(
     path: &Path,
     options: &DocumentEmulationOptions,
-) -> Result<String, Box<dyn std::error::Error>> {
+) -> DocuResult<String> {
     Ok(render_document_emulation_output(path, options)?.render_trace_section())
 }
 
 pub(crate) fn render_document_emulation_output(
     path: &Path,
     options: &DocumentEmulationOptions,
-) -> Result<DocumentEmulationOutput, Box<dyn std::error::Error>> {
+) -> DocuResult<DocumentEmulationOutput> {
     if !path.exists() {
-        return Err("input file does not exist".into());
+        return Err(DocuError::MissingInput);
     }
     let raw = fs::read(path)?;
     let file_name = path
@@ -41,7 +43,7 @@ pub fn render_document_emulation_bytes_output(
     file_name: &str,
     raw: &[u8],
     options: &DocumentEmulationOptions,
-) -> Result<DocumentEmulationOutput, Box<dyn std::error::Error>> {
+) -> DocuResult<DocumentEmulationOutput> {
     let analysis_options = emulation_analysis_options(options.strict);
     let outer_summary =
         docu_core::analyze_document_bytes_with_options(file_name, raw, &analysis_options)?;
@@ -53,7 +55,7 @@ pub fn render_document_emulation_bytes_output(
         effective_document(file_name, raw, &outer_summary, &analysis_options, password)?;
     let runtime = DocumentRuntime::from_bytes_with_summary_and_options(
         &effective.file_name,
-        &effective.raw,
+        effective.raw,
         effective.summary,
         &analysis_options,
         password,
@@ -73,7 +75,7 @@ pub fn render_document_emulation_bytes_output(
         &analysis_options,
         password,
         options.file_info_offsets,
-        std::sync::Arc::new(options.passwords.clone()),
+        Arc::new(options.passwords.clone()),
         false,
     )?;
     let mut trace = Trace::document();

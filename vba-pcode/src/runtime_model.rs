@@ -1,6 +1,7 @@
 use crate::environment::expand_pcode_percent_environment_vars;
 use crate::rendering::{escape_text, pcode_trace_context_name, push_rendered_trace_record};
 use crate::value_state::render_pcode_bytes;
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PcodeExecutionTraceRecord {
     pub module: String,

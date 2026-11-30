@@ -1,8 +1,5 @@
 use chrono::{Datelike, Timelike};
-
 use docu_core::excel::{CellRef, Value};
-
-use crate::parser::Expr;
 
 use super::date_time_serial::{
     excel_date_serial, excel_date_serial_from_date, excel_serial_datetime,
@@ -11,6 +8,7 @@ use super::date_time_serial::{
 use super::display_utils::format_number;
 use super::result_utils::{excel_num_error, excel_value_error, partial_text_result};
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum DatePart {

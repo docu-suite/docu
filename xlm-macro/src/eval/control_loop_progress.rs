@@ -1,9 +1,8 @@
 use docu_core::excel::{CellRef, DefinedNameValue, format_cell_ref};
 
-use crate::parser::{Expr, ExprKind};
-
 use super::types::LoopFrame;
 use super::{Interpreter, MAX_STAGNANT_WHILE_ITERATIONS};
+use crate::parser::{Expr, ExprKind};
 
 impl Interpreter {
     pub(super) fn while_loop_made_progress(&mut self, frame: &LoopFrame) -> bool {

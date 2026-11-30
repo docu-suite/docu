@@ -1,4 +1,5 @@
 use crate::PcodeLiftedExpr;
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct PcodeStringFunctionSummary {
     pub(crate) parameter_id: u16,

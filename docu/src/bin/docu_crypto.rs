@@ -1,3 +1,8 @@
+#[path = "../cli_support.rs"]
+mod cli_support;
+
+use std::process::ExitCode;
+
 use clap::{Parser, Subcommand};
 
 #[path = "../args.rs"]
@@ -29,15 +34,12 @@ enum CryptoCommand {
     Decrypt(DecryptArgs),
 }
 
-fn main() {
+fn main() -> ExitCode {
     let args = CryptoArgs::parse();
     let result = match args.command {
         CryptoCommand::BrutePass(brute_args) => brute_pass::run(&brute_args),
         CryptoCommand::Decrypt(decrypt_args) => decrypt::run(&decrypt_args),
     };
 
-    if let Err(error) = result {
-        eprintln!("Error: {error}");
-        std::process::exit(1);
-    }
+    cli_support::finish(result)
 }

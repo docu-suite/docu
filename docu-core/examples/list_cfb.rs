@@ -134,7 +134,7 @@ fn ascii_preview(bytes: &[u8], max: usize) -> String {
         .iter()
         .take(max)
         .map(|byte| match byte {
-            0x20..=0x7e => char::from(*byte),
+            0x20..=0x7e => *byte as char,
             _ => '.',
         })
         .collect()

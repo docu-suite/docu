@@ -1,9 +1,10 @@
-use docu_core::excel::{CellRef, Value};
+use std::cmp::Ordering;
 
-use crate::parser::Expr;
+use docu_core::excel::{CellRef, Value};
 
 use super::result_utils::{excel_num_error, excel_value_error, number_result, partial_text_result};
 use super::{EvalResult, EvalStatus, Interpreter, binder};
+use crate::parser::Expr;
 
 pub(super) fn numeric_matrix_result(matrix: Vec<Vec<f64>>) -> EvalResult {
     let values = matrix
@@ -164,7 +165,7 @@ fn matrix_determinant(matrix: &[Vec<f64>]) -> f64 {
             work[*left][pivot_index]
                 .abs()
                 .partial_cmp(&work[*right][pivot_index].abs())
-                .unwrap_or(std::cmp::Ordering::Equal)
+                .unwrap_or(Ordering::Equal)
         }) else {
             return 0.0;
         };
@@ -201,7 +202,7 @@ fn invert_matrix(matrix: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
             work[*left][pivot_index]
                 .abs()
                 .partial_cmp(&work[*right][pivot_index].abs())
-                .unwrap_or(std::cmp::Ordering::Equal)
+                .unwrap_or(Ordering::Equal)
         })?;
         if work[pivot_row][pivot_index].abs() <= f64::EPSILON {
             return None;

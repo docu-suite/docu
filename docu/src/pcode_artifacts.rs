@@ -5,6 +5,7 @@ use vba_pcode::{
     PcodeProcedureName, PcodeProcedureParameter, PcodeRuntimeOperation, PcodeStringStateSummary,
 };
 
+use crate::DocuResult;
 use crate::pcode_bridge::{decode_module_pcode, name_map_for_pcode, pcode_decode_warnings};
 use crate::pcode_code_model::inferred_code_model_call_target_names;
 use crate::pcode_runtime::pcode_operations_to_standalone_trace_text;
@@ -27,7 +28,7 @@ pub fn prepare_module_pcode_artifacts(
     module: &VbaModule,
     pcode: &VbaPcodeInspection,
     runtime: Option<&DocumentRuntime>,
-) -> Result<PreparedPcodeModule, Box<dyn std::error::Error>> {
+) -> DocuResult<PreparedPcodeModule> {
     let source_procedures = source_procedure_names(&module.source);
     prepare_module_pcode_artifacts_with_source_scope(
         project,
@@ -46,7 +47,7 @@ pub(crate) fn prepare_module_pcode_artifacts_with_source_scope(
     runtime: Option<&DocumentRuntime>,
     source_for_stomping_check: &str,
     source_procedures: &[PcodeSourceProcedureName],
-) -> Result<PreparedPcodeModule, Box<dyn std::error::Error>> {
+) -> DocuResult<PreparedPcodeModule> {
     let decoded = decode_module_pcode(module, pcode, project.codepage)?;
     let name_map = match runtime {
         Some(runtime) => name_map_for_pcode(pcode)

@@ -1,7 +1,6 @@
-use crate::detect::{DocuCoreError, Result};
-
 use super::super::common::{read_u16_at, read_u32_at};
 use super::super::rc4::{Rc4, Rc4CryptoApiInfo};
+use crate::detect::{DocuCoreError, Result};
 
 // [MS-PPT] 2.3.7 restarts RC4 with block number zero for each picture field,
 // including the record header, each UID, tag/metafile header, and image data.

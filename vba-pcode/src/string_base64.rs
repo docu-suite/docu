@@ -2,6 +2,7 @@ use crate::host_api::normalize_pcode_runtime_call_name;
 use crate::input::PcodeProcedureName;
 use crate::model::{PcodeLiftedExpr, PcodeLiftedLine, PcodeLiftedStatement};
 use crate::name_map::PcodeNameMap;
+
 pub(crate) fn pcode_base64_decode_function_parameter_id(
     lifted_lines: &[PcodeLiftedLine],
     function_name: &str,

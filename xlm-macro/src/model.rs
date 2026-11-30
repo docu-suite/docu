@@ -1,10 +1,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde::{Deserialize, Serialize};
-
 use docu_core::excel::{
     Cell, CellRef, DefinedNameValue, FormulaSourcePart, Sheet, SheetType, parse_cell_addr,
 };
+use serde::{Deserialize, Serialize};
+
+use crate::eval::unwrap_str_literal;
+use crate::parser::parse_formula;
 
 pub(crate) type MacroSheetSnapshot = BTreeMap<String, Sheet>;
 
@@ -215,11 +217,11 @@ impl Workbook {
             .cells
             .entry(addr)
             .or_insert_with(|| Cell::new(sheet_name.clone(), cell_ref.col.clone(), cell_ref.row));
-        let unwrapped = crate::eval::unwrap_str_literal(&text);
+        let unwrapped = unwrap_str_literal(&text);
         let mut next_value = Some(unwrapped.clone());
         if !set_value_only {
             if unwrapped.starts_with('=') {
-                if crate::parser::parse_formula(&unwrapped).is_ok() {
+                if parse_formula(&unwrapped).is_ok() {
                     cell.formula = Some(unwrapped.clone());
                     next_value = None;
                 } else {
@@ -287,9 +289,7 @@ fn generated_function_formula(text: &str) -> Option<String> {
         return None;
     }
     let formula = format!("={trimmed}");
-    crate::parser::parse_formula(&formula)
-        .is_ok()
-        .then_some(formula)
+    parse_formula(&formula).is_ok().then_some(formula)
 }
 
 fn is_xlm_name_assignment_label(label: &str) -> bool {

@@ -1,12 +1,11 @@
 use docu_core::biff::{BiffTextEncoding as Encoding, BiffVersion};
 
-use crate::error::{Result, XlmError};
-
 use super::formula_support::{
     biff8_column_index, ensure, error_literal, parse_biff_array_constant_payload,
-    parse_biff_ptg_str_payload, push_formula_string_literal, read_f64, read_u16, read_u32,
-    write_absolute_cell_ref,
+    parse_biff_ptg_str_payload, pre_biff8_row_index, push_formula_string_literal, read_f64,
+    read_u16, read_u32, write_absolute_cell_ref,
 };
+use crate::error::{Result, XlmError};
 
 pub(super) fn parse_biff_defined_name(
     rgce: &[u8],
@@ -29,7 +28,7 @@ pub(super) fn parse_biff_defined_name(
                 ensure(rgce, 18, "defined-name PtgRef3d")?;
                 (
                     read_u16(&rgce[11..13]) as usize,
-                    read_u16(&rgce[15..17]) as u32 & 0x3FFF,
+                    pre_biff8_row_index(read_u16(&rgce[15..17])) as u32,
                     rgce[17] as u32,
                 )
             } else {
@@ -50,8 +49,8 @@ pub(super) fn parse_biff_defined_name(
                 ensure(rgce, 21, "defined-name PtgArea3d")?;
                 (
                     read_u16(&rgce[11..13]) as usize,
-                    read_u16(&rgce[15..17]) as u32 & 0x3FFF,
-                    read_u16(&rgce[17..19]) as u32 & 0x3FFF,
+                    pre_biff8_row_index(read_u16(&rgce[15..17])) as u32,
+                    pre_biff8_row_index(read_u16(&rgce[17..19])) as u32,
                     rgce[19] as u32,
                     rgce[20] as u32,
                 )

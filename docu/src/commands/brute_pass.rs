@@ -1,4 +1,3 @@
-use std::error::Error;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -7,8 +6,7 @@ use docu_core::crypto::OfficePasswordVerifier;
 use indicatif::{ProgressBar, ProgressDrawTarget, ProgressStyle};
 
 use crate::args::BrutePassArgs;
-
-type CliResult<T> = std::result::Result<T, Box<dyn Error>>;
+use crate::cli_support::CliResult;
 
 pub(crate) fn run(args: &BrutePassArgs) -> CliResult<()> {
     if !args.file.exists() {

@@ -21,6 +21,7 @@ use crate::{
     PCODE_SIMPLE_FOR_REPLAY_MAX_ITERATIONS, evaluate_pcode_string_expr, pcode_expr_identifier_id,
     render_pcode_preview_arg_for_member,
 };
+
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn replay_pcode_aggregate_base64_write_loop(
     operations: &mut Vec<PcodeRuntimeOperation>,

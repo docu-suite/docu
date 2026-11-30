@@ -2,14 +2,12 @@ use docu_core::excel::{
     CellRef, DefinedNameValue, RangeRef, Value, column_to_index, format_cell_ref, parse_number_like,
 };
 
-use crate::parser::{Expr, ExprKind};
-
-use super::coercion;
 use super::display_utils::{format_number, unwrap_str_literal, wrap_str_literal};
 use super::reference_utils::{expand_range, format_relative_cell_ref};
 use super::result_utils::partial_text_result;
 use super::types::{DiagnosticFlag, EvalResult, EvalStatus, ForLoopState, LoopFrame};
-use super::{Interpreter, binder};
+use super::{Interpreter, binder, coercion};
+use crate::parser::{Expr, ExprKind};
 
 impl Interpreter {
     pub(super) fn for_handler(

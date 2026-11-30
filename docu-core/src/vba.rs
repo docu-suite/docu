@@ -8,18 +8,14 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use zip::ZipArchive;
 
+use crate::cfb::{FlatCfbStreams, looks_like_cfb};
 use crate::detect::{DocuCoreError, Result};
-use crate::ooxml::is_zip_checksum_error;
+use crate::ooxml::{ZIP_RECORD_PREFIX, is_zip_checksum_error, recover_zip_local_file_entries};
 
 mod references;
 
 // VBA module source streams use the compressed container described in [MS-OVBA]:
 // https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-ovba/4742b896-b32b-4eb0-8372-fbf01e3c65fd
-// [MS-CFB] 2.2 Compound File Header signature.
-const CFB_MAGIC: &[u8] = &[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
-// [ECMA-376] OOXML packages are ZIP/OPC containers.
-const ZIP_MAGIC: &[u8] = &[0x50, 0x4B];
-// [MS-OVBA] compressed container signature byte.
 const VBA_COMPRESSION_SIGNATURE: u8 = 0x01;
 // [MS-PPT] 2.3.1 RecordHeader stores recVer in the low 4 bits and
 // recInstance in the high 12 bits of the first WORD.
@@ -325,13 +321,13 @@ fn extract_vba_projects_bytes_with_options_depth(
     options: &VbaExtractionOptions,
     depth: usize,
 ) -> Result<Vec<VbaProject>> {
-    if raw.starts_with(CFB_MAGIC) {
+    if looks_like_cfb(raw) {
         let mut projects = extract_cfb_vba_projects(name, raw, options)?;
         if projects.is_empty() {
             projects = extract_powerpoint_vba_projects_bytes(name, raw, options)?;
         }
         Ok(projects)
-    } else if raw.starts_with(ZIP_MAGIC) {
+    } else if raw.starts_with(ZIP_RECORD_PREFIX) {
         extract_ooxml_vba_projects(raw, options, depth)
     } else {
         Ok(Vec::new())
@@ -343,7 +339,7 @@ pub fn extract_powerpoint_vba_projects_bytes(
     raw: &[u8],
     options: &VbaExtractionOptions,
 ) -> Result<Vec<VbaProject>> {
-    if !raw.starts_with(CFB_MAGIC) {
+    if !looks_like_cfb(raw) {
         return Ok(Vec::new());
     }
     let mut compound = cfb::CompoundFile::open(Cursor::new(raw))
@@ -484,7 +480,7 @@ pub(crate) fn is_ooxml_embedded_document_name(lower_name: &str) -> bool {
 }
 
 fn local_zip_entries(raw: &[u8]) -> Vec<(String, Vec<u8>)> {
-    crate::ooxml::recover_zip_local_file_entries(raw, None)
+    recover_zip_local_file_entries(raw, None)
         .into_iter()
         .map(|entry| (entry.name, entry.bytes))
         .collect()
@@ -537,7 +533,7 @@ fn extract_powerpoint_vba_storage_blobs(power_point_document: &[u8]) -> Vec<Powe
                 // [MS-PPT] 2.10.41 `VbaProjectStgUncompressedAtom` stores the
                 // embedded VBA CFB bytes directly in the record payload.
                 let data = power_point_document[record_data_start..record_end].to_vec();
-                data.starts_with(CFB_MAGIC).then_some(PowerPointVbaStorage {
+                looks_like_cfb(&data).then_some(PowerPointVbaStorage {
                     offset,
                     record_kind: "VbaProjectStgUncompressedAtom",
                     source: format!(
@@ -560,8 +556,8 @@ fn best_effort_zlib_decode(bytes: &[u8]) -> Option<Vec<u8>> {
     let mut decoder = ZlibDecoder::new(bytes);
     let mut decoded = Vec::new();
     match decoder.read_to_end(&mut decoded) {
-        Ok(_) => decoded.starts_with(CFB_MAGIC).then_some(decoded),
-        Err(_) if decoded.starts_with(CFB_MAGIC) => {
+        Ok(_) => looks_like_cfb(&decoded).then_some(decoded),
+        Err(_) if looks_like_cfb(&decoded) => {
             // special case: some binary PowerPoint samples contain a zlib
             // stream that reaches the expected VBA CFB size but lacks a clean
             // zlib end marker. Keep the produced CFB bytes only after the CFB
@@ -784,7 +780,7 @@ fn extract_orphaned_cfb_vba_projects(
     raw: &[u8],
     options: &VbaExtractionOptions,
 ) -> Vec<VbaProject> {
-    let Some(streams) = crate::cfb::FlatCfbStreams::open(raw) else {
+    let Some(streams) = FlatCfbStreams::open(raw) else {
         return Vec::new();
     };
     // special case: VBA project CFB directory tree may orphan valid VBA streams.
@@ -2154,7 +2150,7 @@ fn inspect_pcode_lines(
     endian: Endian,
     warnings: &mut Vec<String>,
 ) -> Option<(usize, Option<usize>, Vec<VbaPcodeLine>)> {
-    let line_count = usize::from(read_u16(module, offset.checked_add(4)?, endian)?);
+    let line_count = read_u16(module, offset.checked_add(4)?, endian)? as usize;
     let line_entries_offset = offset.checked_add(6)?;
     let pcode_start = line_entries_offset.checked_add(line_count * 12 + 10)?;
     if pcode_start > module.len() {
@@ -2223,7 +2219,7 @@ fn excel97_line_table(compiled: &[u8]) -> Option<usize> {
         let mut remaining = body_len;
         let (rows, _) = compiled[start..end].as_chunks::<12>();
         let valid = rows.iter().all(|row| {
-            let len = usize::from(u16::from_le_bytes([row[4], row[5]]));
+            let len = u16::from_le_bytes([row[4], row[5]]) as usize;
             let offset = u32::from_le_bytes([row[8], row[9], row[10], row[11]]);
             let Some(left) = remaining.checked_sub(len) else {
                 return false;
@@ -2601,18 +2597,14 @@ fn decode_vba_text(data: &[u8], codepage: Option<u16>) -> String {
         return decode_utf16le(data);
     }
     if codepage == Some(65001) {
-        return String::from_utf8_lossy(data)
-            .trim_matches(char::from(0))
-            .to_string();
+        return String::from_utf8_lossy(data).trim_matches('\0').to_string();
     }
     let label = codepage.and_then(codepage_label).unwrap_or("windows-1252");
     let Some(encoding) = Encoding::for_label(label.as_bytes()) else {
-        return String::from_utf8_lossy(data)
-            .trim_matches(char::from(0))
-            .to_string();
+        return String::from_utf8_lossy(data).trim_matches('\0').to_string();
     };
     let (text, _, _) = encoding.decode(data);
-    text.trim_matches(char::from(0)).to_string()
+    text.trim_matches('\0').to_string()
 }
 
 fn decode_utf16le(data: &[u8]) -> String {
@@ -2672,8 +2664,9 @@ pub fn safe_module_file_name(index: usize, module: &VbaModule) -> PathBuf {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use std::io::Write;
+
+    use super::*;
 
     mod orphan_cache;
 

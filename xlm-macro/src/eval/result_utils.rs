@@ -1,9 +1,8 @@
 use docu_core::excel::{Value, parse_bool_like, parse_number_like};
 
-use crate::parser::Expr;
-
 use super::display_utils::unwrap_str_literal;
 use super::{EvalResult, EvalStatus, format_number};
+use crate::parser::Expr;
 
 pub(super) fn excel_num_error() -> EvalResult {
     EvalResult::new(

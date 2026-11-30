@@ -1,13 +1,12 @@
 use docu_core::excel::{CellRef, Value};
 
-use crate::parser::{Expr, ExprKind};
-
 use super::display_utils::unwrap_str_literal;
 use super::name_utils::runtime_defined_name_key;
 use super::result_utils::{
     excel_value_error, partial_text_result, result_text_for_string_function,
 };
 use super::{EvalResult, EvalStatus, Interpreter, binder, coercion};
+use crate::parser::{Expr, ExprKind};
 
 impl Interpreter {
     pub(super) fn eval_bound_numeric_args(

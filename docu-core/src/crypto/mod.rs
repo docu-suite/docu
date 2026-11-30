@@ -1,3 +1,4 @@
+use std::fs::read;
 use std::io::Cursor;
 use std::path::Path;
 
@@ -58,7 +59,7 @@ pub enum OfficePasswordVerifier {
 
 impl OfficePasswordVerifier {
     pub fn open(path: &Path) -> Result<Self> {
-        let raw = std::fs::read(path)?;
+        let raw = read(path)?;
         Self::from_bytes(&raw)
     }
 

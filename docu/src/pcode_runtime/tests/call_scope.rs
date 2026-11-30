@@ -1,3 +1,8 @@
+use docu_core::OfficeFamily;
+
+use crate::pcode_project::configure_host_entrypoints;
+use crate::pcode_trace_adapter::replay_path;
+
 mod branches;
 
 use super::*;
@@ -77,7 +82,7 @@ fn actions(modules: Vec<VbaModule>) -> Vec<String> {
     fixture_selection(modules)
         .paths
         .iter()
-        .flat_map(|p| crate::pcode_trace_adapter::replay_path(p))
+        .flat_map(|p| replay_path(p))
         .filter(|r| r.status == TraceStatus::HostAction)
         .map(|r| r.text)
         .collect()
@@ -123,7 +128,7 @@ fn caller_parameters_keep_object_provenance_across_calls_and_writes() {
     ];
     let plan =
         plan_pcode_runtime_in_scope(&ops, &["One::Entry".into()], &PcodeProjectScope::default());
-    let bound: Vec<_> = crate::pcode_trace_adapter::replay_path(&plan.paths[0])
+    let bound: Vec<_> = replay_path(&plan.paths[0])
         .into_iter()
         .filter(|r| {
             r.procedure.as_deref() == Some("ReadIt") && r.status == TraceStatus::FullEvaluation
@@ -154,7 +159,7 @@ fn word_and_excel_use_different_automatic_but_not_manual_roots() {
         })
         .collect();
     let mut scope = PcodeProjectScope::default();
-    crate::pcode_project::configure_host_entrypoints(&mut scope, docu_core::OfficeFamily::Word);
+    configure_host_entrypoints(&mut scope, OfficeFamily::Word);
     assert_eq!(
         plan_pcode_runtime_in_scope(&ops, &[], &scope)
             .flow
@@ -167,7 +172,7 @@ fn word_and_excel_use_different_automatic_but_not_manual_roots() {
             .entrypoints,
         ["Main::Workbook_Open"]
     );
-    crate::pcode_project::configure_host_entrypoints(&mut scope, docu_core::OfficeFamily::Excel);
+    configure_host_entrypoints(&mut scope, OfficeFamily::Excel);
     assert_eq!(
         plan_pcode_runtime_in_scope(&ops, &[], &scope).paths.len(),
         2
@@ -259,7 +264,7 @@ fn byte_return_forwarded_by_value_keeps_the_full_buffer() {
             result: None,
         },
     ];
-    let records = crate::pcode_trace_adapter::replay_path(&path);
+    let records = replay_path(&path);
     assert_eq!(
         records.last().unwrap().text,
         format!("MsgBox({})", vba_macro::render_host_bytes_literal(&bytes))
@@ -330,7 +335,7 @@ fn grouped_byte_return_survives_assignment_and_copy_through_byref() {
             },
         ),
     ];
-    let seen: Vec<_> = crate::pcode_trace_adapter::replay_path(&path)
+    let seen: Vec<_> = replay_path(&path)
         .into_iter()
         .filter(|r| r.status == TraceStatus::HostAction)
         .map(|r| r.text)
