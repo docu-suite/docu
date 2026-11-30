@@ -53,8 +53,8 @@ pub(crate) fn prepare_module_pcode_artifacts_with_source_scope(
             .with_host_data(runtime.pcode_host_data_for_vba_project(project)),
         None => name_map_for_pcode(pcode),
     };
-    let source_labels_trusted =
-        !compare_source_with_pcode(&decoded, source_for_stomping_check, &name_map)
+    let source_labels_trusted = pcode.identifier_table_readable
+        && !compare_source_with_pcode(&decoded, source_for_stomping_check, &name_map)
             .possible_stomping;
 
     let compiled = if pcode.vba_version == Some(5) || !source_labels_trusted {

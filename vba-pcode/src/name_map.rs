@@ -112,7 +112,7 @@ impl PcodeNameMap {
         self.constructor_types.get(&id).map(String::as_str)
     }
 
-    pub(crate) fn identifier(&self, id: u16) -> Option<&str> {
+    pub fn identifier(&self, id: u16) -> Option<&str> {
         self.identifiers.get(&id).map(String::as_str).or_else(|| {
             self.render_internal_names
                 .then(|| internal_vba_identifier_name(id, self.vba_version))
@@ -143,7 +143,7 @@ impl PcodeNameMap {
         self.identifiers.get(&id).map(String::as_str)
     }
 
-    pub(crate) fn member(&self, id: u16) -> Option<&str> {
+    pub fn member(&self, id: u16) -> Option<&str> {
         self.members.get(&id).map(String::as_str).or_else(|| {
             self.render_internal_names
                 .then(|| internal_vba_member_name(id, self.vba_version))

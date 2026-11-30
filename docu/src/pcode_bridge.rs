@@ -118,6 +118,7 @@ pub(crate) mod tests {
                 line_table_offset: None,
                 pcode_start: Some(0),
                 lines,
+                identifier_table_readable: true,
                 identifier_base: None,
                 identifiers: identifiers.iter().map(|name| name.to_string()).collect(),
                 warnings: Vec::new(),

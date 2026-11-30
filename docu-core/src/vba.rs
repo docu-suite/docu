@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{Cursor, Read};
 use std::path::{Path, PathBuf};
@@ -86,6 +85,7 @@ pub struct VbaPcodeInspection {
     pub line_table_offset: Option<usize>,
     pub pcode_start: Option<usize>,
     pub lines: Vec<VbaPcodeLine>,
+    pub identifier_table_readable: bool,
     pub identifier_base: Option<u16>,
     pub identifiers: Vec<String>,
     pub warnings: Vec<String>,
@@ -723,12 +723,15 @@ fn extract_cfb_vba_projects(
                 }
             };
             let source = decode_vba_text(&source_bytes, codepage);
-            let pcode = inspect_pcode_module(
-                &stream_raw,
-                offset,
-                vba_project_raw.as_deref(),
-                is_64bit,
-                codepage,
+            let pcode = report_module_pcode(
+                inspect_pcode_module(
+                    &stream_raw,
+                    offset,
+                    vba_project_raw.as_deref().ok_or(NO_PROJECT_STREAM),
+                    is_64bit,
+                    codepage,
+                ),
+                &mut module_warnings,
             );
             extracted.push(VbaModule {
                 name: module.name.unwrap_or_else(|| stream_name.clone()),
@@ -781,22 +784,20 @@ fn extract_orphaned_cfb_vba_projects(
     raw: &[u8],
     options: &VbaExtractionOptions,
 ) -> Vec<VbaProject> {
-    let recovered = crate::cfb::recover_cfb_streams(raw);
-    if recovered.is_empty() {
-        return Vec::new();
-    }
-    let streams = recovered
-        .into_iter()
-        .map(|stream| (stream.path.to_ascii_lowercase(), stream))
-        .collect::<BTreeMap<_, _>>();
-    let Some(dir_stream) = streams.get("/dir") else {
+    let Some(streams) = crate::cfb::FlatCfbStreams::open(raw) else {
         return Vec::new();
     };
     // special case: VBA project CFB directory tree may orphan valid VBA streams.
     // sha256: 42c9491a576ec29dac88698fd62972d6f42fb7286bd9e62d12b2a86f3e8b7634
-    let dir = match decompress_vba_stream(&dir_stream.data) {
+    let dir = match streams.read("dir") {
+        Ok(None) => return Vec::new(),
+        Ok(Some(bytes)) => decompress_vba_stream(&bytes)
+            .map_err(|error| format!("orphaned dir stream decompression failed: {error}")),
+        Err(reason) => Err(format!("orphaned dir stream not attributed: {reason}")),
+    };
+    let dir = match dir {
         Ok(dir) => dir,
-        Err(error) => {
+        Err(warning) => {
             return vec![VbaProject {
                 source_path: source_path.to_string(),
                 source_sha256: sha256_hex(raw),
@@ -813,18 +814,33 @@ fn extract_orphaned_cfb_vba_projects(
                 form_controls: Vec::new(),
                 form_strings: Vec::new(),
                 modules: Vec::new(),
-                warnings: vec![format!("orphaned dir stream decompression failed: {error}")],
+                warnings: vec![warning],
             }];
         }
     };
     let (modules, codepage, is_64bit) = parse_dir_stream(&dir);
     let metadata_codepage = codepage.or(options.project_codepage_hint);
-    let mut project_metadata = streams
-        .get("/project")
-        .map(|stream| parse_project_metadata(&decode_vba_text(&stream.data, metadata_codepage)))
-        .unwrap_or_default();
     let mut warnings =
         vec!["recovered VBA project from orphaned CFB directory streams; normal storage traversal did not establish a reachable VBA project".to_string()];
+    let mut project_metadata = match streams.read("PROJECT") {
+        Ok(bytes) => bytes
+            .map(|data| parse_project_metadata(&decode_vba_text(&data, metadata_codepage)))
+            .unwrap_or_default(),
+        Err(reason) => {
+            warnings.push(format!("orphaned PROJECT stream not attributed: {reason}"));
+            Default::default()
+        }
+    };
+    let cache = streams.read("_VBA_PROJECT");
+    let project_header = match &cache {
+        Ok(data) => data.as_deref().ok_or(NO_PROJECT_STREAM),
+        Err(_) => Err("_VBA_PROJECT could not be attributed or read"),
+    };
+    if let Err(reason) = cache.as_ref() {
+        warnings.push(format!(
+            "orphaned _VBA_PROJECT stream not attributed: {reason}"
+        ));
+    }
     references::merge_dir_references(
         &dir,
         metadata_codepage,
@@ -843,20 +859,26 @@ fn extract_orphaned_cfb_vba_projects(
             ));
             continue;
         };
-        let stream_key = format!("/{}", stream_name.to_ascii_lowercase());
-        let Some(stream) = streams.get(&stream_key) else {
-            warnings.push(format!("orphaned module stream {stream_name:?} not found"));
-            continue;
+        let stream = match streams.read(&stream_name) {
+            Ok(Some(data)) => data,
+            Ok(None) => {
+                warnings.push(format!("orphaned module stream {stream_name:?} not found"));
+                continue;
+            }
+            Err(reason) => {
+                warnings.push(format!("orphaned module {stream_name:?} skipped: {reason}"));
+                continue;
+            }
         };
-        if offset > stream.data.len() {
+        if offset > stream.len() {
             warnings.push(format!(
                 "orphaned module stream {stream_name:?} source offset {offset} is past stream length {}",
-                stream.data.len()
+                stream.len()
             ));
             continue;
         }
         let mut module_warnings = Vec::new();
-        let compressed = &stream.data[offset..];
+        let compressed = &stream[offset..];
         let source_bytes = match decompress_vba_stream(compressed) {
             Ok(bytes) => bytes,
             Err(error) => {
@@ -868,14 +890,17 @@ fn extract_orphaned_cfb_vba_projects(
             }
         };
         let source = decode_vba_text(&source_bytes, codepage);
-        let pcode = inspect_pcode_module(&stream.data, offset, None, is_64bit, codepage);
+        let pcode = report_module_pcode(
+            inspect_pcode_module(&stream, offset, project_header, is_64bit, codepage),
+            &mut module_warnings,
+        );
         extracted.push(VbaModule {
             name: module.name.unwrap_or_else(|| stream_name.clone()),
             stream_name,
             doc_string: module.doc_string,
             kind: module.kind,
-            stream_size: stream.data.len(),
-            stream_sha256: sha256_hex(&stream.data),
+            stream_size: stream.len(),
+            stream_sha256: sha256_hex(&stream),
             source_offset: offset,
             source,
             source_bytes,
@@ -952,10 +977,16 @@ fn append_project_entry_pcode_modules(
         let mut pcode = inspect_pcode_module(
             &stream_raw,
             source_offset,
-            vba_project_raw,
+            vba_project_raw.ok_or(NO_PROJECT_STREAM),
             is_64bit,
             codepage,
-        );
+        )
+        .unwrap_or_else(|reason| {
+            warnings.push(format!(
+                "module {stream_name:?}: P-code inspection skipped: {reason}"
+            ));
+            None
+        });
         let Some(pcode_inspection) = pcode.as_mut() else {
             continue;
         };
@@ -1044,8 +1075,15 @@ fn recover_project_entry_modules_from_orphaned_sources(
             stream_size: stream_raw.len(),
             stream_sha256: sha256_hex(&stream_raw),
             source_offset: offset,
-            pcode: inspect_pcode_module(&stream_raw, offset, None, false, codepage),
-            warnings: Vec::new(),
+            pcode: None,
+            warnings: if offset == 0 {
+                Vec::new()
+            } else {
+                vec![
+                    "P-code inspection skipped: unreadable dir stream; project platform is unknown"
+                        .into(),
+                ]
+            },
         });
     }
     modules
@@ -2007,34 +2045,43 @@ fn is_plausible_vba_identifier(value: &str) -> bool {
     (first.is_alphabetic() || first == '_') && chars.all(|ch| ch.is_alphanumeric() || ch == '_')
 }
 
+const NO_PROJECT_STREAM: &str = "_VBA_PROJECT stream is missing or unreadable";
+type ModulePcode = std::result::Result<Option<VbaPcodeInspection>, &'static str>;
+
+fn report_module_pcode(
+    inspection: ModulePcode,
+    warnings: &mut Vec<String>,
+) -> Option<VbaPcodeInspection> {
+    inspection.unwrap_or_else(|reason| {
+        warnings.push(format!("P-code inspection skipped: {reason}"));
+        None
+    })
+}
+
 fn inspect_pcode_module(
     stream: &[u8],
     source_offset: usize,
-    vba_project: Option<&[u8]>,
+    vba_project: std::result::Result<&[u8], &'static str>,
     is_64bit: bool,
     codepage: Option<u16>,
-) -> Option<VbaPcodeInspection> {
-    if stream.is_empty() || source_offset == 0 {
-        return None;
+) -> ModulePcode {
+    if source_offset == 0 {
+        return Ok(None);
     }
-    let compiled_size = source_offset.min(stream.len());
-    if compiled_size < 8 {
-        return None;
-    }
-    let compiled_bytes = stream[..compiled_size].to_vec();
-
-    let mut warnings = Vec::new();
+    let compiled = stream
+        .get(..source_offset)
+        .ok_or("source offset exceeds module size")?;
     let project = vba_project?;
     if read_u16_le(project, 0) != Some(0x61cc) {
-        return None;
+        return Err("invalid _VBA_PROJECT header");
     }
-    let big_endian = project.get(5) == Some(&0x0e);
+    let big_endian = *project.get(5).ok_or("truncated _VBA_PROJECT header")? == 0x0e;
     let endian = if big_endian {
         Endian::Big
     } else {
         Endian::Little
     };
-    let version = read_u16(project, 2, endian)?;
+    let version = read_u16(project, 2, endian).ok_or("truncated _VBA_PROJECT header")?;
     // [MS-OVBA] 1.6: 0xffff is the interoperable version, not a VBA7 version.
     let vba_version = match version {
         0xffff => None,
@@ -2042,33 +2089,42 @@ fn inspect_pcode_module(
         0x6b.. => Some(6),
         _ => Some(5),
     };
+    if compiled.len() < 8 {
+        return Err("compiled prefix is too short for a P-code layout");
+    }
     let table_offset = if vba_version == Some(5) {
-        if version != 0x5e || big_endian || !compiled_bytes.starts_with(&[1, 0x16, 1, 0]) {
-            return None;
+        if version != 0x5e || big_endian || !compiled.starts_with(&[1, 0x16, 1, 0]) {
+            return Err("unrecognized VBA5 cache layout");
         }
-        excel97_line_table(&compiled_bytes)?
+        excel97_line_table(compiled)
     } else {
-        let indirect_length = (read_u32(&compiled_bytes, 0x11, endian)? as usize)
-            .checked_add(if is_64bit { 12 } else { 10 })?;
-        read_u32(&compiled_bytes, indirect_length, endian)?;
-        let offset = (read_u32(&compiled_bytes, 0x19, endian)? as usize).checked_add(0x3c)?;
-        if read_u16(&compiled_bytes, offset, endian)? != 0xcafe {
-            return None;
-        }
-        offset
-    };
+        compiled_line_table(compiled, endian, is_64bit)
+    }
+    .ok_or("no recognized P-code line table")?;
+    let mut warnings = Vec::new();
     let (line_count, pcode_start, lines) =
-        inspect_pcode_lines(&compiled_bytes, table_offset, endian, &mut warnings)?;
-    let (identifier_base, identifiers) =
-        parse_pcode_project_identifiers(project, codepage, big_endian, Some(version));
+        inspect_pcode_lines(compiled, table_offset, endian, &mut warnings)
+            .ok_or("truncated P-code line table")?;
+    let table = parse_pcode_project_identifiers(project, codepage, big_endian, version);
+    let identifier_table_readable = table.is_some();
+    if !identifier_table_readable
+        && version != u16::MAX
+        && lines.iter().any(|line| line.length != 0)
+    {
+        warnings.push(
+            "_VBA_PROJECT identifier table could not be read; project identifiers remain numeric"
+                .into(),
+        );
+    }
+    let (identifier_base, identifiers) = table.unwrap_or_default();
 
-    Some(VbaPcodeInspection {
+    Ok(Some(VbaPcodeInspection {
         stream_size: stream.len(),
         stream_sha256: sha256_hex(stream),
         source_offset,
-        compiled_size,
-        compiled_sha256: sha256_hex(&compiled_bytes),
-        compiled_bytes,
+        compiled_size: compiled.len(),
+        compiled_sha256: sha256_hex(compiled),
+        compiled_bytes: compiled.to_vec(),
         version: Some(version),
         vba_version,
         big_endian,
@@ -2077,10 +2133,19 @@ fn inspect_pcode_module(
         line_table_offset: Some(table_offset),
         pcode_start,
         lines,
+        identifier_table_readable,
         identifier_base,
         identifiers,
         warnings,
-    })
+    }))
+}
+
+fn compiled_line_table(compiled: &[u8], endian: Endian, is_64bit: bool) -> Option<usize> {
+    let indirect_length =
+        (read_u32(compiled, 0x11, endian)? as usize).checked_add(if is_64bit { 12 } else { 10 })?;
+    read_u32(compiled, indirect_length, endian)?;
+    let offset = (read_u32(compiled, 0x19, endian)? as usize).checked_add(0x3c)?;
+    (read_u16(compiled, offset, endian)? == 0xcafe).then_some(offset)
 }
 
 fn inspect_pcode_lines(
@@ -2183,18 +2248,15 @@ fn parse_pcode_project_identifiers(
     project: &[u8],
     codepage: Option<u16>,
     big_endian: bool,
-    version: Option<u16>,
-) -> (Option<u16>, Vec<String>) {
+    version: u16,
+) -> Option<(Option<u16>, Vec<String>)> {
     // The `_VBA_PROJECT` identifier table used by compiled p-code is not
     // documented by [MS-OVBA]. This is a deliberately narrow, data-only parser
     // for the community reverse-engineered table layout. If any cursor step
     // fails, callers keep raw p-code ids.
     if read_u16_le(project, 0) != Some(0x61cc) {
-        return Default::default();
+        return None;
     }
-    let Some(version) = version else {
-        return Default::default();
-    };
     let endian = if big_endian {
         Endian::Big
     } else {
@@ -2217,7 +2279,6 @@ fn parse_pcode_project_identifiers(
         unicode_name,
         non_unicode_name,
     )
-    .unwrap_or_default()
 }
 
 fn parse_pcode_project_identifiers_inner(
@@ -2614,6 +2675,8 @@ mod tests {
     use super::*;
     use std::io::Write;
 
+    mod orphan_cache;
+
     #[test]
     fn decompresses_raw_vba_chunk() {
         let compressed = [VBA_COMPRESSION_SIGNATURE, 0x02, 0x30, b'a', b'b', b'c'];
@@ -2790,12 +2853,16 @@ mod tests {
     }
 
     fn minimal_vba_dir_stream() -> Vec<u8> {
+        minimal_vba_dir_at(0)
+    }
+
+    fn minimal_vba_dir_at(offset: u32) -> Vec<u8> {
         let mut dir = Vec::new();
         push_record(&mut dir, PROJECT_SYSKIND, &3u32.to_le_bytes());
         push_record(&mut dir, PROJECT_CODEPAGE, &1252u16.to_le_bytes());
         push_record(&mut dir, MODULE_NAME, b"Sheet1");
         push_record(&mut dir, MODULE_STREAM_NAME, b"Sheet1");
-        push_record(&mut dir, MODULE_OFFSET, &0u32.to_le_bytes());
+        push_record(&mut dir, MODULE_OFFSET, &offset.to_le_bytes());
         push_record(&mut dir, MODULE_TYPE_DOCUMENT, &[]);
         push_record(&mut dir, MODULE_TERMINATOR, &[]);
         dir
@@ -2810,7 +2877,9 @@ mod tests {
         stream[at + 2] = 1;
         let header = [0xcc, 0x61, 0x5e, 0, 0, 0, 0];
         let inspect = |b: &[u8], boundary| {
-            inspect_pcode_module(b, boundary, Some(&header), false, Some(1252))
+            inspect_pcode_module(b, boundary, Ok(&header), false, Some(1252))
+                .ok()
+                .flatten()
         };
         let result = inspect(&stream, stream.len()).unwrap();
         assert_eq!(result.vba_version, Some(5));
@@ -2834,8 +2903,8 @@ mod tests {
     fn project_identifier_header_requires_complete_records() {
         let mut header = vec![0; 0xa4];
         header[..4].copy_from_slice(&[0xcc, 0x61, 0x97, 0]);
-        let read = |p: &[u8]| parse_pcode_project_identifiers(p, Some(1252), false, Some(0x97));
-        assert_eq!(read(&header[..7]), (None, vec![]));
+        let read = |p: &[u8]| parse_pcode_project_identifiers(p, Some(1252), false, 0x97);
+        assert_eq!(read(&header[..7]), None);
         for (base, expected) in [
             (0x100u16, Some(0x100)),
             (0x104, Some(0x104)),
@@ -2848,8 +2917,8 @@ mod tests {
             }
             project.extend([0; 4]);
             project.extend([4, 0, b'N', b'a', b'm', b'e', 0, 0, 0, 0]);
-            assert_eq!(read(&project), (expected, vec!["Name".to_string()]));
-            assert_eq!(read(&project[..project.len() - 1]), (None, vec![]));
+            assert_eq!(read(&project), Some((expected, vec!["Name".to_string()])));
+            assert_eq!(read(&project[..project.len() - 1]), None);
         }
     }
 
@@ -2951,17 +3020,21 @@ mod tests {
     fn a_source_only_module_and_an_unversioned_cache_remain_distinct() {
         let header = [0xcc, 0x61, 0xff, 0xff, 0, 1, 0];
         let stream = minimal_pcode_stream();
-        assert!(inspect_pcode_module(b"source", 0, Some(&header), false, None).is_none());
-        let cache =
-            inspect_pcode_module(&stream, stream.len(), Some(&header), false, None).unwrap();
+        assert!(
+            inspect_pcode_module(b"source", 0, Err(NO_PROJECT_STREAM), false, None)
+                .unwrap()
+                .is_none()
+        );
+        let cache = inspect_pcode_module(&stream, stream.len(), Ok(&header), false, None)
+            .unwrap()
+            .unwrap();
         assert_eq!(cache.vba_version, None);
         assert_eq!(cache.version, Some(0xffff));
         assert_eq!(cache.line_count, Some(1));
         assert!(cache.identifiers.is_empty());
         assert_eq!(cache.compiled_bytes, stream);
         assert!(
-            inspect_pcode_module(&stream, stream.len(), Some(&[0, 0, 0x97, 0]), false, None)
-                .is_none()
+            inspect_pcode_module(&stream, stream.len(), Ok(&[0, 0, 0x97, 0]), false, None).is_err()
         );
         assert!(read_u32(&stream, usize::MAX, Endian::Little).is_none());
     }

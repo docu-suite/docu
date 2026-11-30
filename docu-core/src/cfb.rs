@@ -160,6 +160,49 @@ pub fn recover_cfb_streams(raw: &[u8]) -> Vec<CfbRecoveredStream> {
         .unwrap_or_default()
 }
 
+// Directory-sector recovery has names, not storage paths. Only attribute a stream
+// when its name occurs once, counting empty and unreadable entries as well.
+pub(crate) struct FlatCfbStreams<'a> {
+    raw: &'a [u8],
+    directory: CfbDirectory,
+    names: BTreeMap<String, Option<usize>>,
+}
+
+impl<'a> FlatCfbStreams<'a> {
+    pub(crate) fn open(raw: &'a [u8]) -> Option<Self> {
+        if strict_cfb_preflight_error(raw).is_some() {
+            return None;
+        }
+        let directory = CfbDirectory::parse(raw)?;
+        let mut names = BTreeMap::new();
+        for (index, entry) in directory.entries.iter().enumerate() {
+            if entry.plausible && entry.object_type == 2 {
+                names
+                    .entry(entry.name.to_ascii_lowercase())
+                    .and_modify(|slot| *slot = None)
+                    .or_insert(Some(index));
+            }
+        }
+        Some(Self {
+            raw,
+            directory,
+            names,
+        })
+    }
+
+    pub(crate) fn read(&self, name: &str) -> Result<Option<Vec<u8>>, &'static str> {
+        match self.names.get(&name.to_ascii_lowercase()) {
+            None => Ok(None),
+            Some(None) => Err("multiple directory entries have this name"),
+            Some(Some(i)) => self
+                .directory
+                .read_stream(self.raw, &self.directory.entries[*i])
+                .map(Some)
+                .ok_or("stream data could not be read"),
+        }
+    }
+}
+
 fn analyze_cfb_strict(raw: &[u8]) -> Result<CfbAnalysis, Box<dyn std::error::Error>> {
     let header = cfb_header(raw);
     let mut compound = cfb::CompoundFile::open(Cursor::new(raw))?;

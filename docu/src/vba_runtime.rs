@@ -232,7 +232,7 @@ fn selected_vba_execution_source(
             } else if has_explicit_entrypoints {
                 VbaExecutionSource::Source
             } else if project.protection.is_some()
-                && project.modules.iter().any(|module| module.pcode.is_some())
+                && project.modules.iter().any(has_pcode_body)
                 && !project_has_source_auto_entrypoint(project)
             {
                 VbaExecutionSource::Pcode
@@ -242,6 +242,18 @@ fn selected_vba_execution_source(
         }
         explicit => explicit,
     }
+}
+
+fn has_pcode_body(module: &docu_core::vba::VbaModule) -> bool {
+    module.pcode.as_ref().is_some_and(|cache| {
+        cache.lines.iter().any(|line| {
+            line.length != 0
+                && line
+                    .offset
+                    .and_then(|at| at.checked_add(line.length))
+                    .is_some_and(|end| end <= cache.compiled_size)
+        })
+    })
 }
 
 fn project_has_possible_vba_stomping(project: &VbaProject) -> bool {
@@ -259,7 +271,18 @@ fn project_has_possible_vba_stomping(project: &VbaProject) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::VbaExecutionSource;
+    use super::{VbaExecutionSource, has_pcode_body};
+    use crate::pcode_bridge::tests::module_with_pcode;
+
+    #[test]
+    fn protected_source_fallback_needs_a_nonempty_compiled_line() {
+        let mut module = module_with_pcode("Example", "", &[], &[&[]]);
+        assert!(!has_pcode_body(&module));
+        module = module_with_pcode("Example", "", &[], &[&[0x6f, 0]]);
+        assert!(has_pcode_body(&module));
+        module.pcode.as_mut().unwrap().lines[0].offset = Some(usize::MAX);
+        assert!(!has_pcode_body(&module));
+    }
 
     #[test]
     fn parses_vba_execution_source_aliases() {

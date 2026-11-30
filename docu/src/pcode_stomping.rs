@@ -58,11 +58,11 @@ fn collect_statement_tokens(
 ) {
     match statement {
         PcodeLiftedStatement::Assign { target, value, .. } => {
-            collect_name(names.render_identifier_name(*target), name_tokens);
+            collect_name(names.identifier(*target), name_tokens);
             collect_expr_tokens(value, names, name_tokens, string_tokens);
         }
         PcodeLiftedStatement::IndexedSet { id, args, value } => {
-            collect_name(names.render_identifier_name(*id), name_tokens);
+            collect_name(names.identifier(*id), name_tokens);
             for arg in args {
                 collect_expr_tokens(arg, names, name_tokens, string_tokens);
             }
@@ -70,14 +70,14 @@ fn collect_statement_tokens(
         }
         PcodeLiftedStatement::Call { id, args, .. }
         | PcodeLiftedStatement::RaiseEvent { id, args } => {
-            collect_name(names.render_identifier_name(*id), name_tokens);
+            collect_name(names.identifier(*id), name_tokens);
             for arg in args {
                 collect_expr_tokens(arg, names, name_tokens, string_tokens);
             }
         }
         PcodeLiftedStatement::MemberCall { id, args, .. }
         | PcodeLiftedStatement::WithMemberCall { id, args, .. } => {
-            collect_name(names.render_member_name(*id), name_tokens);
+            collect_name(names.member(*id), name_tokens);
             for arg in args {
                 collect_expr_tokens(arg, names, name_tokens, string_tokens);
             }
@@ -85,7 +85,7 @@ fn collect_statement_tokens(
         PcodeLiftedStatement::TargetedMemberCall {
             id, target, args, ..
         } => {
-            collect_name(names.render_member_name(*id), name_tokens);
+            collect_name(names.member(*id), name_tokens);
             collect_expr_tokens(target, names, name_tokens, string_tokens);
             for arg in args {
                 collect_expr_tokens(arg, names, name_tokens, string_tokens);
@@ -95,7 +95,7 @@ fn collect_statement_tokens(
         | PcodeLiftedStatement::MemberSet { id, value }
         | PcodeLiftedStatement::IndexedMemberAssign { id, value, .. }
         | PcodeLiftedStatement::IndexedMemberSet { id, value, .. } => {
-            collect_name(names.render_member_name(*id), name_tokens);
+            collect_name(names.member(*id), name_tokens);
             collect_expr_tokens(value, names, name_tokens, string_tokens);
         }
         PcodeLiftedStatement::TargetedMemberAssign { id, target, value }
@@ -106,7 +106,7 @@ fn collect_statement_tokens(
         | PcodeLiftedStatement::TargetedIndexedMemberSet {
             id, target, value, ..
         } => {
-            collect_name(names.render_member_name(*id), name_tokens);
+            collect_name(names.member(*id), name_tokens);
             collect_expr_tokens(target, names, name_tokens, string_tokens);
             collect_expr_tokens(value, names, name_tokens, string_tokens);
         }
@@ -116,7 +116,7 @@ fn collect_statement_tokens(
             args,
             value,
         } => {
-            collect_name(names.render_member_name(*id), name_tokens);
+            collect_name(names.member(*id), name_tokens);
             collect_expr_tokens(target, names, name_tokens, string_tokens);
             for arg in args {
                 collect_expr_tokens(arg, names, name_tokens, string_tokens);
@@ -168,17 +168,17 @@ fn collect_expr_tokens(
 ) {
     match expr {
         PcodeLiftedExpr::Id { id } => {
-            collect_name(names.render_identifier_name(*id), name_tokens);
+            collect_name(names.identifier(*id), name_tokens);
         }
         PcodeLiftedExpr::Member { id } => {
-            collect_name(names.render_member_name(*id), name_tokens);
+            collect_name(names.member(*id), name_tokens);
         }
         PcodeLiftedExpr::WithMember { id } => {
-            collect_name(names.render_member_name(*id), name_tokens);
+            collect_name(names.member(*id), name_tokens);
         }
         PcodeLiftedExpr::MemberAccess { id, target }
         | PcodeLiftedExpr::DictionaryAccess { id, target } => {
-            collect_name(names.render_member_name(*id), name_tokens);
+            collect_name(names.member(*id), name_tokens);
             collect_expr_tokens(target, names, name_tokens, string_tokens);
         }
         PcodeLiftedExpr::String { text } => {
@@ -196,20 +196,20 @@ fn collect_expr_tokens(
             collect_expr_tokens(right, names, name_tokens, string_tokens);
         }
         PcodeLiftedExpr::Call { id, args } => {
-            collect_name(names.render_identifier_name(*id), name_tokens);
+            collect_name(names.identifier(*id), name_tokens);
             for arg in args {
                 collect_expr_tokens(arg, names, name_tokens, string_tokens);
             }
         }
         PcodeLiftedExpr::MemberCall { id, args } => {
-            collect_name(names.render_member_name(*id), name_tokens);
+            collect_name(names.member(*id), name_tokens);
             for arg in args {
                 collect_expr_tokens(arg, names, name_tokens, string_tokens);
             }
         }
         PcodeLiftedExpr::TargetedMemberCall { id, target, args }
         | PcodeLiftedExpr::DictionaryCall { id, target, args } => {
-            collect_name(names.render_member_name(*id), name_tokens);
+            collect_name(names.member(*id), name_tokens);
             collect_expr_tokens(target, names, name_tokens, string_tokens);
             for arg in args {
                 collect_expr_tokens(arg, names, name_tokens, string_tokens);
@@ -233,7 +233,8 @@ fn collect_expr_tokens(
     }
 }
 
-fn collect_name(name: String, tokens: &mut BTreeSet<String>) {
+fn collect_name(name: Option<&str>, tokens: &mut BTreeSet<String>) {
+    let Some(name) = name else { return };
     let token = name.to_lowercase();
     if token.len() < 3 || token.starts_with("id_") || token.starts_with('<') {
         return;
@@ -279,7 +280,26 @@ fn collect_string(value: &str, tokens: &mut BTreeSet<String>) {
 
 #[cfg(test)]
 mod tests {
-    use super::has_stomping_evidence;
+    use super::*;
+    use crate::pcode_bridge::{decode_module_pcode, name_map_for_pcode, tests::module_with_pcode};
+
+    #[test]
+    fn unresolved_operands_are_not_names_missing_from_source() {
+        let module = module_with_pcode(
+            "Example",
+            "",
+            &[],
+            &[
+                &[0x20, 0, 0, 2, 0x27, 0, 2, 2],
+                &[0x20, 0, 4, 2, 0x27, 0, 6, 2],
+            ],
+        );
+        let cache = module.pcode.as_ref().unwrap();
+        let decoded = decode_module_pcode(&module, cache, Some(1252)).unwrap();
+        let comparison = compare_source_with_pcode(&decoded, "", &name_map_for_pcode(cache));
+        assert_eq!(comparison.pcode_token_count, 0);
+        assert!(!comparison.possible_stomping);
+    }
 
     #[test]
     fn high_risk_missing_names_force_stomping() {
