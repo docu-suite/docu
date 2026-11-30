@@ -55,8 +55,9 @@ mod xlm_runtime;
 pub use common_schema::COMMON_PROTO;
 pub use emul::{render_document_emulation, render_document_emulation_bytes_output};
 pub use emul_model::{DocumentEmulationOptions, DocumentEmulationOutput, FileInfoOptions};
-pub use file_info_render::{render_file_info, render_file_info_bytes};
+pub use file_info_render::{analyze_file_info_bytes, render_file_info, render_file_info_bytes};
 pub use file_info_schema::FILE_INFO_PROTO;
+pub use file_info_structure::FileInfoSnapshot;
 pub use pcode_artifacts::{PreparedPcodeModule, prepare_module_pcode_artifacts};
 pub use runtime::DocumentRuntime;
 pub use trace_model::{

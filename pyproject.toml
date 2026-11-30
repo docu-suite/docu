@@ -1,0 +1,22 @@
+[build-system]
+requires = ["maturin==1.16.0"]
+build-backend = "maturin"
+
+[project]
+name = "docu-suite"
+dynamic = ["version"]
+description = "Inspect, unpack and emulate Office documents with the docu Rust engine"
+requires-python = ">=3.11"
+readme = "docu-python/README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/docu-suite/docu"
+Homepage = "https://docu-suite.github.io/"
+
+[tool.maturin]
+manifest-path = "docu-python/Cargo.toml"
+python-source = "docu-python/python"
+module-name = "docu_suite._native"
+locked = true

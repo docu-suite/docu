@@ -62,6 +62,19 @@ docu path/to/document.docm
 
 The summary identifies the format and suggests what to inspect next. You do not need the sample corpus to use the tools.
 
+### Python
+
+The [Python API](docu-python/README.md) exposes the same analysis engine without invoking the CLIs. Install the wheel for your platform from a CI run or a release that includes Python assets; no Rust toolchain is needed.
+
+```python
+from docu_suite import Document
+
+doc = Document.open("sample.docm")
+print(doc.summary().format)
+for event in doc.emulate().host_actions():
+    print(event.location, event.text)
+```
+
 ## CLI tools
 
 | Tool | What you get | Example |

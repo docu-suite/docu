@@ -101,7 +101,7 @@ pub struct VbaPcodeLine {
     pub offset: Option<usize>,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct VbaFormControlValue {
     pub form: String,
     pub index: usize,
@@ -110,21 +110,21 @@ pub struct VbaFormControlValue {
     pub value: String,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct VbaFormPropertyValue {
     pub form: String,
     pub property: String,
     pub value: String,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct VbaFormString {
     pub form: String,
     pub index: usize,
     pub value: String,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct VbaProjectUnknownRecord {
     pub key: String,
     pub value: String,
@@ -172,7 +172,7 @@ impl VbaProjectReferenceKind {
     }
 }
 
-#[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Debug, Default, Eq, PartialEq, serde::Serialize)]
 pub struct VbaProjectProperties {
     pub id: Option<String>,
     pub name: Option<String>,
@@ -182,7 +182,7 @@ pub struct VbaProjectProperties {
     pub version_compatible32: Option<String>,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct VbaProjectEntry {
     pub kind: VbaProjectEntryKind,
     pub name: String,
@@ -211,13 +211,13 @@ impl VbaProjectEntryKind {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct VbaProjectWorkspaceEntry {
     pub name: String,
     pub raw_value: String,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct VbaProjectHostExtender {
     pub id: String,
     pub guid: Option<String>,
@@ -225,7 +225,7 @@ pub struct VbaProjectHostExtender {
     pub raw_value: String,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct VbaProjectProtection {
     pub cmg_len: usize,
     pub dpb_len: usize,

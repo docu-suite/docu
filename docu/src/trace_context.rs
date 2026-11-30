@@ -1,4 +1,4 @@
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub enum TraceContext {
     Document(DocumentContext),
     Xlm(XlmContext),
@@ -54,7 +54,7 @@ impl TraceContext {
         })
     }
 
-    pub(crate) fn render_label(&self) -> String {
+    pub fn render_label(&self) -> String {
         match self {
             Self::Document(context) => format!("DOC:{}", context.name),
             Self::Xlm(context) => {
@@ -97,7 +97,7 @@ impl TraceContext {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct DocumentContext {
     name: String,
 }
@@ -108,7 +108,7 @@ impl DocumentContext {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct XlmContext {
     sheet: Option<String>,
     cell: Option<String>,
@@ -129,7 +129,7 @@ impl XlmContext {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct VbaContext {
     module: String,
     line: Option<usize>,
@@ -150,7 +150,7 @@ impl VbaContext {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct VbaPcodeContext {
     module: String,
     line: Option<usize>,
@@ -171,7 +171,7 @@ impl VbaPcodeContext {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct WindowsRuntimeContext {
     runtime: String,
 }

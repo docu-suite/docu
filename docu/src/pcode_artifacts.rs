@@ -122,6 +122,11 @@ impl PreparedPcodeModule {
             })
     }
 
+    /// Decoded instructions and diagnostics before lifting or source-name inference.
+    pub fn decoded(&self) -> &PcodeModule {
+        &self.decoded
+    }
+
     pub fn validate_decoding(&self) -> vba_pcode::Result<()> {
         self.decoded.validate_decoding()
     }

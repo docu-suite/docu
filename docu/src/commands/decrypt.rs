@@ -3,9 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use docu_core::DocumentFormat;
-use docu_core::crypto::{
-    OfficePasswordVerifier, decrypt_ooxml_package, decrypt_ppt_document, decrypt_word95_document,
-};
+use docu_core::crypto::decrypt_office_document;
 
 use crate::args::DecryptArgs;
 
@@ -16,20 +14,7 @@ pub(crate) fn run(args: &DecryptArgs) -> CliResult<()> {
         return Err("input file does not exist".into());
     }
     let raw = fs::read(&args.file)?;
-    let (bytes, scheme) = if let Some(decrypted) =
-        decrypt_ooxml_package(&raw, Some(&args.password))?
-    {
-        (decrypted.package, "OOXML encrypted package")
-    } else {
-        let verifier = OfficePasswordVerifier::from_bytes(&raw)?;
-        let scheme = verifier.password_scheme()?;
-        let bytes = match verifier {
-            OfficePasswordVerifier::Word(_) => decrypt_word95_document(&raw, &args.password)?,
-            OfficePasswordVerifier::Ppt(_) => decrypt_ppt_document(&raw, &args.password)?,
-            _ => return Err("complete file decryption supports OOXML, Word 95 XOR, and PowerPoint RC4 CryptoAPI".into()),
-        };
-        (bytes, scheme)
-    };
+    let (bytes, scheme) = decrypt_office_document(&raw, &args.password)?;
     let summary = docu_core::analyze_document_bytes(
         args.file
             .file_name()

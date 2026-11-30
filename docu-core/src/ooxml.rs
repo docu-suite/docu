@@ -271,6 +271,40 @@ pub fn read_ooxml_package_entries(raw: &[u8]) -> Result<OoxmlPackageEntries> {
     }
 }
 
+/// Read complete embedded parts from an indexed package without inflating unrelated members.
+pub fn embedded_package_parts(raw: &[u8]) -> Result<Vec<OoxmlPackageEntry>> {
+    fn bounded<R: Read>(reader: R, limit: usize) -> Result<Vec<u8>> {
+        let mut bytes = Vec::new();
+        reader.take(limit as u64 + 1).read_to_end(&mut bytes)?;
+        if bytes.len() > limit {
+            return Err(crate::DocuCoreError::InvalidInput(
+                "embedded package extraction limit exceeded".into(),
+            ));
+        }
+        Ok(bytes)
+    }
+    let mut zip = ZipArchive::new(Cursor::new(raw))?;
+    let types = match zip.by_name(CONTENT_TYPES_PART) {
+        Ok(part) => parse_content_types(&String::from_utf8_lossy(&bounded(part, 4 * 1024 * 1024)?)),
+        Err(zip::result::ZipError::FileNotFound) => OoxmlContentTypes::default(),
+        Err(e) => return Err(e.into()),
+    };
+    let mut remaining = 64 * 1024 * 1024;
+    let mut children = Vec::new();
+    for i in 0..zip.len() {
+        let info = zip.by_index_raw(i)?;
+        let name = info.name().replace('\\', "/");
+        if info.is_dir() || !is_embedded_document_part(&name, &types) {
+            continue;
+        }
+        drop(info);
+        let bytes = bounded(zip.by_index(i)?, remaining)?;
+        remaining -= bytes.len();
+        children.push(OoxmlPackageEntry { name, bytes });
+    }
+    Ok(children)
+}
+
 pub fn is_embedded_document_part(path: &str, content_types: &OoxmlContentTypes) -> bool {
     let lower_path = path.replace('\\', "/").to_ascii_lowercase();
     if lower_path.ends_with(".rtf") {

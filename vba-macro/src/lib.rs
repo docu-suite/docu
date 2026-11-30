@@ -9,6 +9,7 @@ mod host_data;
 pub mod identifiers;
 pub mod lexer;
 pub mod parser;
+pub mod triage;
 
 pub use ast::{Module, ModuleItem, Procedure, ProcedureKind, Statement, Visibility};
 pub use diagnostic::{Diagnostic, Span, VbaError};

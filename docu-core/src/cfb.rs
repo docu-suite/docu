@@ -11,6 +11,9 @@
 //! - [MS-CFB] Compound File Directory Entry
 //!   <https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cfb/>
 
+mod layout;
+pub use layout::{CfbDirectorySlot, CfbLayout, inspect_layout, read_named_stream};
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Cursor, Read};
 

@@ -7,7 +7,8 @@ use crate::env::EnvironmentConfig;
 use crate::eval::{AnalysisDiagnostics, FileRecord, InterpretationRecord};
 use crate::model::Workbook;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(default, deny_unknown_fields)]
 pub struct AnalyzeOptions {
     pub start_point: String,
     pub environment: EnvironmentConfig,
@@ -34,7 +35,7 @@ impl Default for AnalyzeOptions {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize)]
 pub struct AnalysisResult {
     workbook: Workbook,
     entry_point: Option<CellRef>,

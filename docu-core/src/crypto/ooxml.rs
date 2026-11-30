@@ -86,7 +86,10 @@ impl OoxmlPasswordVerifier {
     }
 
     pub fn verify_loads(&self, password: &str) -> Result<bool> {
-        Ok(decrypt_ooxml_package(&self.raw, Some(password)).is_ok())
+        Ok(matches!(
+            decrypt_ooxml_package(&self.raw, Some(password)),
+            Ok(Some(_))
+        ))
     }
 
     pub fn password_scheme(&self) -> Result<&'static str> {

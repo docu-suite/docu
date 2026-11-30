@@ -69,7 +69,7 @@ impl Default for EmulationOptions {
     }
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct EmulationResult {
     pub records: Vec<TraceRecord>,
     pub warnings: Vec<String>,
@@ -86,7 +86,7 @@ impl EmulationResult {
     }
 }
 
-#[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Debug, Default, Eq, PartialEq, serde::Serialize)]
 pub enum EmulationFlowKind {
     #[default]
     NoEntryPoint,
@@ -95,7 +95,7 @@ pub enum EmulationFlowKind {
     Preview,
 }
 
-#[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Debug, Default, Eq, PartialEq, serde::Serialize)]
 pub struct EmulationFlow {
     pub kind: EmulationFlowKind,
     pub entrypoints: Vec<String>,
@@ -140,7 +140,7 @@ impl EmulationFlow {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
 pub struct TraceRecord {
     pub module: String,
     pub line: usize,
@@ -166,7 +166,7 @@ impl TraceRecord {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize)]
 pub enum TraceStatus {
     FullEvaluation,
     PartialEvaluation,
@@ -639,16 +639,10 @@ impl<'a> Runtime<'a> {
     fn run(&mut self) {
         let explicit_entrypoints = !self.options.entrypoints.is_empty();
         let entrypoints = if !explicit_entrypoints {
-            [
-                "AutoOpen",
-                "Auto_Open",
-                "Document_Open",
-                "Workbook_Open",
-                "AutoExec",
-            ]
-            .into_iter()
-            .map(ToString::to_string)
-            .collect::<Vec<_>>()
+            crate::triage::AUTO_ENTRYPOINTS
+                .into_iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
         } else {
             self.options.entrypoints.clone()
         };

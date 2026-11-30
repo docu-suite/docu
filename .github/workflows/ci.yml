@@ -85,9 +85,59 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  wheels:
+    name: Python wheel (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            platform: manylinux_2_28_x86_64
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+            platform: win_amd64
+          - os: macos-15
+            target: aarch64-apple-darwin
+            platform: macosx_*_arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.11'
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          target: ${{ matrix.target }}
+          manylinux: '2_28'
+          rust-toolchain: '1.99.0'
+          maturin-version: 'v1.16.0'
+          args: --release --locked --out dist
+      - name: Test installed wheel on minimum CPython
+        run: python docu-python/tests/check_wheel.py dist "${{ matrix.platform }}"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.15'
+      - name: Check Python annotations and extension stubs
+        if: runner.os == 'Linux'
+        run: |
+          python -m pip install mypy==2.4.1
+          python -m mypy --strict docu-python/python
+      - name: Test the same wheel on current CPython
+        run: python docu-python/tests/check_wheel.py dist "${{ matrix.platform }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/*.whl
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+
   release-draft:
     name: Prepare draft release
-    needs: [checks, native]
+    needs: [checks, native, wheels]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -101,7 +151,14 @@ jobs:
           path: archives
           merge-multiple: true
           skip-decompress: true
-      - name: Create an unpublished release with all three archives
+      - name: Download tested Python wheels from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: docu_suite-*.whl
+          path: archives
+          merge-multiple: true
+          skip-decompress: true
+      - name: Create an unpublished release with three CLI archives and three wheels
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -111,6 +168,13 @@ jobs:
           tar -tzf "${assets[0]}" > /dev/null
           tar -tzf "${assets[1]}" > /dev/null
           unzip -tq "${assets[2]}"
+          shopt -s nullglob
+          for platform in manylinux_2_28_x86_64 win_amd64 'macosx_*_arm64'; do
+            wheels=(archives/docu_suite-"${GITHUB_REF_NAME#v}"-cp311-abi3-$platform.whl)
+            [[ ${#wheels[@]} -eq 1 ]] || { echo "Missing or ambiguous wheel: $platform" >&2; exit 1; }
+            unzip -tq "${wheels[0]}"
+            assets+=("${wheels[0]}")
+          done
 
           tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
           if grep -Fxq -- "$GITHUB_REF_NAME" <<< "$tags"; then

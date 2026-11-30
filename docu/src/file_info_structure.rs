@@ -20,7 +20,7 @@ use crate::vba_file_info::VbaProjectStructure;
 // structs are the manual recursive YAML projection used for analyst snapshots;
 // add, remove, or rename file-info fields in the proto first.
 #[derive(Clone, Debug, Serialize)]
-pub(crate) struct FileInfoSnapshot {
+pub struct FileInfoSnapshot {
     pub(crate) file: FileStructure,
 }
 

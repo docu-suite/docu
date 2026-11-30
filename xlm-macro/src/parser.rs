@@ -9,14 +9,14 @@ const PARSER_STEPS_PER_TOKEN: usize = 96;
 // BIFF formulas are parsed by the internal workbook formula-token renderer from
 // [MS-XLS] Ptg records; this text parser covers the user-visible formula
 // language (`A1`, `R1C1`, arrays, operators, strings, and function calls).
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
 pub enum Coord {
     Absolute(i32),
     Relative(i32),
     Current,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
 pub enum ParsedCellRef {
     A1(CellRef),
     R1C1 {
@@ -99,7 +99,7 @@ fn canonical_raw_argument_text(text: &str) -> String {
     canonical
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
 pub enum ExprKind {
     Empty,
     Number(f64),
@@ -134,7 +134,7 @@ pub enum ExprKind {
     },
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
 pub struct Expr {
     pub kind: ExprKind,
     pub text: String,

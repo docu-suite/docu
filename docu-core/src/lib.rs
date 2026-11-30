@@ -4,6 +4,7 @@ pub mod clsid;
 pub mod crypto;
 pub mod dde;
 pub mod detect;
+pub mod embedded;
 pub mod excel;
 pub mod exploit;
 pub mod internet_shortcut;

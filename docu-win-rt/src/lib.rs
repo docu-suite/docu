@@ -36,7 +36,7 @@ impl WindowsValue {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub enum WindowsStatus {
     FullEvaluation,
     PartialEvaluation,
@@ -100,7 +100,7 @@ pub struct WindowsWarning {
     pub message: String,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
 pub struct WindowsCall {
     pub module: String,
     pub procedure: String,

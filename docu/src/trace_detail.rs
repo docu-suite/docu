@@ -1,6 +1,6 @@
 use crate::trace_windows::WindowsRuntimeCall;
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub enum TraceDetail {
     DocumentLoad(DocumentLoad),
     BranchDecision(BranchDecision),
@@ -12,7 +12,7 @@ pub enum TraceDetail {
     RuntimeWarning(RuntimeWarning),
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct DocumentLoad {
     pub(crate) format: docu_core::DocumentFormat,
     pub(crate) container: docu_core::ContainerKind,
@@ -45,7 +45,7 @@ impl DocumentLoad {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct BranchDecision {
     pub(crate) expression: String,
     pub(crate) rendered_value: Option<String>,
@@ -66,7 +66,7 @@ impl BranchDecision {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct UnresolvedValue {
     pub(crate) name: String,
     pub(crate) expression: Option<String>,
@@ -87,7 +87,7 @@ impl UnresolvedValue {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct EnvironmentValue {
     pub(crate) expression: String,
     pub(crate) rendered_value: String,
@@ -103,7 +103,7 @@ impl EnvironmentValue {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct HostAction {
     pub(crate) rendered: String,
     pub(crate) kind: Option<HostActionKind>,
@@ -119,7 +119,7 @@ impl HostAction {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize)]
 pub enum HostActionKind {
     ShellExecute,
     FileIo,
@@ -128,7 +128,7 @@ pub enum HostActionKind {
     Dialog,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct InlineXlmBridge {
     pub(crate) formula: String,
     pub(crate) fallback_rendering: bool,
@@ -151,7 +151,7 @@ impl InlineXlmBridge {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct RuntimeWarning {
     pub(crate) message: String,
     pub(crate) code: Option<String>,

@@ -30,6 +30,25 @@ pub use xls::{
 
 use crate::detect::{DocuCoreError, Result};
 
+/// Decrypt a complete file in one of the layouts supported by the suite CLI.
+/// A decrypted BIFF workbook stream is not a replacement for its outer CFB.
+pub fn decrypt_office_document(raw: &[u8], password: &str) -> Result<(Vec<u8>, &'static str)> {
+    if let Some(package) = decrypt_ooxml_package(raw, Some(password))? {
+        return Ok((package.package, "OOXML encrypted package"));
+    }
+    let verifier = OfficePasswordVerifier::from_bytes(raw)?;
+    let scheme = verifier.password_scheme()?;
+    let bytes = match verifier {
+        OfficePasswordVerifier::Word(_) => decrypt_word95_document(raw, password)?,
+        OfficePasswordVerifier::Ppt(_) => decrypt_ppt_document(raw, password)?,
+        _ => return Err(DocuCoreError::Unsupported(
+            "complete file decryption supports OOXML, Word 95 XOR, and PowerPoint RC4 CryptoAPI"
+                .into(),
+        )),
+    };
+    Ok((bytes, scheme))
+}
+
 pub enum OfficePasswordVerifier {
     Xls(XlsPasswordVerifier),
     Word(WordPasswordVerifier),
@@ -99,6 +118,12 @@ impl OfficePasswordVerifier {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn missing_encrypted_package_never_verifies_a_password() {
+        let verifier = OoxmlPasswordVerifier::from_bytes(Vec::new());
+        assert!(!verifier.verify_loads("example").unwrap());
+    }
 
     #[test]
     fn office_verifier_accepts_raw_biff_xor_filepass() {

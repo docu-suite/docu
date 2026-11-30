@@ -53,11 +53,15 @@ cargo test -p xlm-macro --test generated generated_outputs_match_expected --lock
 
 Never run a blanket `--ignored` command: ignored tests also include snapshot writers and Office automation. Regeneration commands belong to the relevant test guide, and must be followed by diff review. Strict static processing and dynamic semantic checks are enabled by default; do not relax them to approve unexplained output.
 
+## Python bindings
+
+Use standard CPython 3.11 or newer and run `python -m pip wheel --no-deps . -w target/python-wheels` from the root. The PEP 517 backend uses the workspace lockfile. Test the installed wheel, not the source directory: `python docu-python/tests/check_wheel.py target/python-wheels win_amd64` (Linux CI uses `manylinux_2_28_x86_64`; macOS uses `'macosx_*_arm64'`). The wheel directory should contain only the artifact under test. Run `python -m mypy docu-python/python` to check annotations and the private extension stub.
+
 ## Releases
 
 CI names each CLI archive `docu-v<version>-<rust-target>`, using the version reported by `docu --version`. Linux and macOS use `.tar.gz`; Windows uses `.zip`. For example: `docu-v0.1.0-aarch64-apple-darwin.tar.gz` and `docu-v0.1.0-x86_64-pc-windows-msvc.zip`. A release tag must match the CLI version in `docu/Cargo.toml`.
 
-Tag the release commit (for example, `git tag v0.1.1`) and push that tag (`git push <remote> v0.1.1`). Once all CI checks pass, the tag run creates a draft with generated release notes and the three CLI archives. Review the notes and assets under **Releases**, then select **Publish release**. CI never publishes a release or overwrites an existing draft. If an upload fails partway through, inspect the draft and attach any missing archives from that run before publishing.
+Tag the release commit (for example, `git tag v0.1.1`) and push that tag (`git push <remote> v0.1.1`). Once all CI checks pass, the tag run creates a draft with generated release notes and six assets: the three CLI archives and three CPython wheels tested on 3.11 and 3.15. Review the notes and assets under **Releases**, then select **Publish release**. CI never publishes a release or overwrites an existing draft. If an upload fails partway through, inspect the draft and attach any missing assets from that run before publishing. Wheel filenames retain their Python compatibility tags. Keep the versions in `docu/Cargo.toml` and `docu-python/Cargo.toml` in sync. CI does not publish to PyPI.
 
 ## Research and contribution policy
 

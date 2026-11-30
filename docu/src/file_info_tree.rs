@@ -23,16 +23,15 @@ use crate::vba_file_info::build_vba_structure;
 
 pub(crate) const MAX_STRUCTURE_DEPTH: usize = 8;
 
-pub(crate) fn render_document_file_info(
+pub(crate) fn build_document_file_info(
     file_name: &str,
     raw: &[u8],
     summary: &DocumentSummary,
     options: &AnalysisOptions,
     password: Option<&str>,
     render_options: FileInfoRenderOptions,
-) -> Result<String, Box<dyn std::error::Error>> {
-    let full = render_options.full;
-    let file_info = FileInfoSnapshot {
+) -> Result<FileInfoSnapshot, Box<dyn std::error::Error>> {
+    Ok(FileInfoSnapshot {
         file: build_file_structure(
             file_name,
             raw,
@@ -42,11 +41,10 @@ pub(crate) fn render_document_file_info(
             password,
             render_options,
         )?,
-    };
-    render_file_info_yaml(&file_info, full)
+    })
 }
 
-fn render_file_info_yaml(
+pub(crate) fn render_file_info_yaml(
     file_info: &FileInfoSnapshot,
     full: bool,
 ) -> Result<String, Box<dyn std::error::Error>> {

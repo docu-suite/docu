@@ -14,7 +14,8 @@ pub struct PcodeModuleInput<'a> {
     pub compiled: &'a [u8],
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct PcodeLineInput {
     pub index: usize,
     pub flags: u32,

@@ -6,7 +6,6 @@ use serde::Serialize;
 #[derive(Clone, Debug, Default)]
 pub(crate) struct FileInfoRenderOptions {
     pub(crate) offsets: bool,
-    pub(crate) full: bool,
     pub(crate) passwords: Arc<BTreeMap<String, String>>,
 }
 

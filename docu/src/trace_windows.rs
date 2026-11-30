@@ -1,6 +1,6 @@
 use docu_win_rt::{WindowsCall, WindowsStatus};
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct WindowsRuntimeCall {
     pub(crate) module: String,
     pub(crate) procedure: String,
@@ -65,7 +65,7 @@ impl From<WindowsCall> for WindowsRuntimeCall {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct CallArgument {
     pub(crate) name: Option<String>,
     pub(crate) rendered_value: String,
@@ -88,7 +88,7 @@ impl CallArgument {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize)]
 pub enum EvaluationCompleteness {
     Full,
     Partial,

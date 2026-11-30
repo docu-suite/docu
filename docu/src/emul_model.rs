@@ -3,7 +3,8 @@ use std::collections::BTreeMap;
 use crate::trace_model::Trace;
 use crate::vba_runtime::VbaExecutionSource;
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, serde::Deserialize)]
+#[serde(default, deny_unknown_fields)]
 pub struct DocumentEmulationOptions {
     pub password: Option<String>,
     pub passwords: BTreeMap<String, String>,
@@ -21,7 +22,8 @@ pub struct DocumentEmulationOptions {
     pub file_info_offsets: bool,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, serde::Deserialize)]
+#[serde(default, deny_unknown_fields)]
 pub struct FileInfoOptions {
     pub password: Option<String>,
     pub passwords: BTreeMap<String, String>,

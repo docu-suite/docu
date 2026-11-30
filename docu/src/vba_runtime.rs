@@ -15,7 +15,8 @@ use crate::vba_project::{
 };
 use crate::vba_trace_bridge::push_vba_record;
 
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum VbaExecutionSource {
     #[default]
     Auto,
